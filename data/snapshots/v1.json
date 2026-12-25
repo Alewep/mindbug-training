@@ -1,0 +1,615 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "cards": [
+    {
+      "id": "pom_bot",
+      "name": "Pom' Bot",
+      "power": 3,
+      "keywords": [
+        "sneaky"
+      ],
+      "octonite": 0,
+      "effect": "Détruit : gagnez 2 PV.",
+      "mechanic": "heal2",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "baleine",
+      "name": "Baleinoptère (nom à confirmer)",
+      "power": 7,
+      "keywords": [
+        "swift"
+      ],
+      "octonite": 0,
+      "effect": "Détruit : détruisez les ennemis de puissance 7 ou plus.",
+      "mechanic": "destroy_big",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "myrtille",
+      "name": "Myrtille atomique",
+      "power": 1,
+      "keywords": [],
+      "octonite": 1,
+      "effect": "Attaque (octonite) : détruisez les créatures ennemies.",
+      "mechanic": "wipe",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "sardine",
+      "name": "Le huitième sardine (nom à confirmer)",
+      "power": 4,
+      "keywords": [
+        "swift",
+        "poisonous"
+      ],
+      "octonite": 1,
+      "effect": "Attaque (octonite) : l'adversaire défausse selon les jetons alliés.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "klepto",
+      "name": "Végétaux klept (nom à confirmer)",
+      "power": 2,
+      "keywords": [
+        "sneaky"
+      ],
+      "octonite": 0,
+      "effect": "Détruit : volez une carte au hasard dans la main adverse.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "lance_maissi",
+      "name": "Lance-maïsse (nom à confirmer)",
+      "power": 3,
+      "keywords": [
+        "hunter"
+      ],
+      "octonite": 0,
+      "effect": "Jouer : effet à confirmer.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "sentinelle",
+      "name": "Sentinelle de la crevette (nom à confirmer)",
+      "power": 6,
+      "keywords": [
+        "hunter"
+      ],
+      "octonite": 0,
+      "effect": "",
+      "mechanic": "none",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "poireaux",
+      "name": "Poireaux mutants",
+      "power": 5,
+      "keywords": [
+        "frenzy"
+      ],
+      "octonite": 0,
+      "effect": "Attaque : détruisez les ennemis Furtifs ou Venimeux.",
+      "mechanic": "wipe_keywords",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "drones",
+      "name": "Drones olive",
+      "power": 1,
+      "keywords": [
+        "sneaky"
+      ],
+      "octonite": 0,
+      "effect": "Détruit : si vous n'avez plus de créature, détruisez les ennemis.",
+      "mechanic": "last_wipe",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "noistronaute",
+      "name": "Noistronaute",
+      "power": 3,
+      "keywords": [
+        "poisonous"
+      ],
+      "octonite": 0,
+      "effect": "Détruit : récupérez un Mindbug si vous n'en avez plus.",
+      "mechanic": "recover_bug",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "haricoide",
+      "name": "Haricoïde",
+      "power": 5,
+      "keywords": [
+        "poisonous"
+      ],
+      "octonite": 0,
+      "effect": "Jouer : si vos PV sont inférieurs, volez 1 PV.",
+      "mechanic": "steal_life",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "oignons",
+      "name": "Oignons-Cyborg",
+      "power": 4,
+      "keywords": [],
+      "octonite": 1,
+      "effect": "Action (octonite) : détruisez un ennemi et effectuez un autre tour.",
+      "mechanic": "extra_destroy",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "chou",
+      "name": "Chou-fleur bionique",
+      "power": 1,
+      "keywords": [
+        "frenzy",
+        "tough"
+      ],
+      "octonite": 0,
+      "effect": "Attaque : gagnez +8 de puissance pendant le tour.",
+      "mechanic": "boost8",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "moine",
+      "name": "Moine cannelle",
+      "power": 7,
+      "keywords": [
+        "tough"
+      ],
+      "octonite": 0,
+      "effect": "Jouer : jouez une carte avec un effet Détruit depuis une défausse.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "figue",
+      "name": "Figue gourou",
+      "power": 3,
+      "keywords": [
+        "poisonous"
+      ],
+      "octonite": 0,
+      "effect": "Action : renvoyez cette créature en main ; jouez une carte aléatoire de la main adverse.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "kiwaie",
+      "name": "Kiwaïe",
+      "power": 8,
+      "keywords": [
+        "swift"
+      ],
+      "octonite": 2,
+      "effect": "Attaque (octonite) : reprenez une carte de votre défausse.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "maitre_melo",
+      "name": "Maître Mélo",
+      "power": 7,
+      "keywords": [
+        "tough"
+      ],
+      "octonite": 0,
+      "effect": "Jouer : l'adversaire défausse une carte ; si puissance ≥ 4, il perd 1 PV.",
+      "mechanic": "discard4",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "gardien",
+      "name": "Gardien de la pêche",
+      "power": 4,
+      "keywords": [
+        "tough"
+      ],
+      "octonite": 0,
+      "effect": "Les effets Détruit adverses ne se résolvent pas.",
+      "mechanic": "suppress_death",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "objet_fruite",
+      "name": "Objet fruité non identifié",
+      "power": 5,
+      "keywords": [
+        "hunter"
+      ],
+      "octonite": 0,
+      "effect": "Jouer : vous pouvez révéler une carte de votre main et copier son effet Jouer.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "grenade",
+      "name": "Grenade-grenade",
+      "power": 6,
+      "keywords": [
+        "swift",
+        "poisonous"
+      ],
+      "octonite": 2,
+      "effect": "Détruit : détruisez un ennemi portant de l'octonite.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "tuberkhulu",
+      "name": "Tuberkhulu",
+      "power": 9,
+      "keywords": [],
+      "octonite": 0,
+      "effect": "Hors de votre tour, gagne Furtif.",
+      "mechanic": "offturn_sneaky",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "psycho",
+      "name": "Psycho romanesco",
+      "power": 5,
+      "keywords": [
+        "poisonous"
+      ],
+      "octonite": 0,
+      "effect": "Jouer : vous pouvez défausser 2 cartes pour prendre le contrôle d'une créature.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "portail",
+      "name": "Portail de téléportation",
+      "power": 3,
+      "keywords": [
+        "sneaky"
+      ],
+      "octonite": 2,
+      "effect": "Attaque (octonite) : piochez une carte de la pile inutilisée.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "marmite",
+      "name": "Marmite Trooper",
+      "power": 6,
+      "keywords": [],
+      "octonite": 0,
+      "effect": "Attaque : placez un jeton sur une créature. Détruit : l'adversaire perd 1 PV par jeton sur cette créature.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "orange",
+      "name": "Orange mécanique",
+      "power": 3,
+      "keywords": [],
+      "octonite": 2,
+      "effect": "Action (octonite) : prenez le contrôle d'une créature portant de l'octonite.",
+      "mechanic": null,
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "commando",
+      "name": "Commando Quetsche",
+      "power": 2,
+      "keywords": [
+        "frenzy",
+        "hunter"
+      ],
+      "octonite": 1,
+      "effect": "Attaque (octonite) : gagnez +8 de puissance pendant le tour.",
+      "mechanic": "paid_boost8",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "chloro",
+      "name": "Chlorogriffe",
+      "power": 8,
+      "keywords": [
+        "frenzy"
+      ],
+      "octonite": 0,
+      "effect": "Jouer : détruisez une créature alliée et une ennemie.",
+      "mechanic": "sacrifice",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "rhub",
+      "name": "Rhubarbare",
+      "power": 10,
+      "keywords": [
+        "swift"
+      ],
+      "octonite": 0,
+      "effect": "Détruit : défaussez une carte.",
+      "mechanic": "discard_self",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "octopulpe",
+      "name": "Octopulpe",
+      "power": 4,
+      "keywords": [
+        "hunter"
+      ],
+      "octonite": 2,
+      "effect": "Les mots-clés des ennemis portant de l'octonite sont neutralisés.",
+      "mechanic": "suppress_keywords",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "ninja",
+      "name": "Ninja shurigrain (nom à confirmer)",
+      "power": 7,
+      "keywords": [],
+      "octonite": 2,
+      "effect": "Attaque (octonite) : gagne Furtif pendant le tour.",
+      "mechanic": "paid_sneaky",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "topinambour",
+      "name": "Topinambour",
+      "power": 6,
+      "keywords": [],
+      "octonite": 1,
+      "effect": "Les autres alliés gagnent +1 puissance par jeton sur cette créature.",
+      "mechanic": "boost_allies",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    },
+    {
+      "id": "vannihile",
+      "name": "Vannihile",
+      "power": 9,
+      "keywords": [
+        "tough"
+      ],
+      "octonite": 0,
+      "effect": "",
+      "mechanic": "none",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 1
+    }
+  ],
+  "rotations": [
+    {
+      "id": "online_capture",
+      "revision": 1,
+      "name": "Online — captures utilisateur",
+      "type": "observed",
+      "complete": false,
+      "cards": [
+        {
+          "id": "pom_bot",
+          "copies": 2
+        },
+        {
+          "id": "baleine",
+          "copies": 2
+        },
+        {
+          "id": "myrtille",
+          "copies": 1
+        },
+        {
+          "id": "sardine",
+          "copies": 1
+        },
+        {
+          "id": "klepto",
+          "copies": 2
+        },
+        {
+          "id": "lance_maissi",
+          "copies": 1
+        },
+        {
+          "id": "sentinelle",
+          "copies": 2
+        },
+        {
+          "id": "poireaux",
+          "copies": 2
+        },
+        {
+          "id": "drones",
+          "copies": 1
+        },
+        {
+          "id": "noistronaute",
+          "copies": 1
+        },
+        {
+          "id": "haricoide",
+          "copies": 2
+        },
+        {
+          "id": "oignons",
+          "copies": 1
+        },
+        {
+          "id": "chou",
+          "copies": 2
+        },
+        {
+          "id": "moine",
+          "copies": 2
+        },
+        {
+          "id": "figue",
+          "copies": 1
+        },
+        {
+          "id": "kiwaie",
+          "copies": 1
+        },
+        {
+          "id": "maitre_melo",
+          "copies": 2
+        },
+        {
+          "id": "gardien",
+          "copies": 1
+        },
+        {
+          "id": "objet_fruite",
+          "copies": 1
+        },
+        {
+          "id": "grenade",
+          "copies": 1
+        },
+        {
+          "id": "tuberkhulu",
+          "copies": 2
+        },
+        {
+          "id": "psycho",
+          "copies": 1
+        },
+        {
+          "id": "portail",
+          "copies": 2
+        },
+        {
+          "id": "marmite",
+          "copies": 1
+        },
+        {
+          "id": "orange",
+          "copies": 1
+        },
+        {
+          "id": "commando",
+          "copies": 1
+        },
+        {
+          "id": "chloro",
+          "copies": 1
+        },
+        {
+          "id": "rhub",
+          "copies": 1
+        },
+        {
+          "id": "octopulpe",
+          "copies": 1
+        },
+        {
+          "id": "ninja",
+          "copies": 2
+        },
+        {
+          "id": "topinambour",
+          "copies": 2
+        },
+        {
+          "id": "vannihile",
+          "copies": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Données versionnées
+Les snapshots contiennent séparément le catalogue et les rotations. Un manifest référence un snapshot immuable. Incrémenter la révision pour chaque publication. Les données v1 viennent des deux captures : 32 identifiants, noms/effets incertains marqués, aucune affirmation de composition complète ou d'origine d'extension. Validation structurelle et HTTPS ; empreinte cryptographique et authentification de la publication restent à ajouter.
