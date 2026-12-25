@@ -9,10 +9,8 @@ class MindbugTrainingApp extends StatelessWidget {
   const MindbugTrainingApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Mindbug Training',
-    debugShowCheckedModeBanner: false,
-    theme: AppTheme.dark,
-    home: const AppShell(),
+    title: 'Mindbug Training', debugShowCheckedModeBanner: false,
+    theme: AppTheme.dark, home: const AppShell(),
   );
 }
 class AppShell extends StatefulWidget {
@@ -27,12 +25,11 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(labels[tab]), actions: const [
-      Padding(padding: EdgeInsets.all(16), child: Text('V0.1.0')),
+      Padding(padding: EdgeInsets.all(16), child: Text('V0.2.0')),
     ]),
     body: SafeArea(child: IndexedStack(index: tab, children: pages)),
     bottomNavigationBar: NavigationBar(
-      selectedIndex: tab,
-      onDestinationSelected: (index) => setState(() => tab = index),
+      selectedIndex: tab, onDestinationSelected: (index) => setState(() => tab = index),
       destinations: const [
         NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Accueil'),
         NavigationDestination(icon: Icon(Icons.menu_book_outlined), label: 'Catalogue'),

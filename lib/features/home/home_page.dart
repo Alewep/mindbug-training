@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/section_panel.dart';
+import '../battle/battle_demo_page.dart';
+
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
-  static const modules = <(String,String,String)>[
-    ('Jouer','Affronter le moteur IA','V0.8'),
-    ('Puzzles','Résoudre des positions tactiques','V0.12'),
-    ('Analyser','Étudier les coups et les variantes','V0.11'),
-    ('Éditeur','Construire une position','V0.14'),
+  static const modules = <(String,String,String,IconData)>[
+    ('Jouer','Découvrir le plateau de démonstration','V0.8',LucideIcons.swords),
+    ('Puzzles','Résoudre des positions tactiques','V0.12',LucideIcons.puzzle),
+    ('Analyser','Étudier les coups et les variantes','V0.11',LucideIcons.chartLine),
+    ('Éditeur','Construire une position','V0.14',LucideIcons.layoutGrid),
   ];
   @override
   Widget build(BuildContext context) => ListView(
@@ -22,25 +25,27 @@ class HomePage extends StatelessWidget {
         Text('Aucune rotation jouable dans cette version.'),
       ])),
       const SizedBox(height: 20),
-      for (final (title,subtitle,version) in modules) ...[
+      for (final (title,subtitle,version,glyph) in modules) ...[
         Card(color: AppTheme.surface,child: ListTile(
-          contentPadding: const EdgeInsets.all(16),
+          contentPadding: const EdgeInsets.all(12),
+          leading: Icon(glyph,color: AppTheme.accent),
           title: Text(title,style: const TextStyle(fontSize: 20,fontWeight: FontWeight.w600)),
           subtitle: Text(subtitle),trailing: const Icon(Icons.chevron_right,color: AppTheme.accent),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => Scaffold(appBar: AppBar(title: Text(title)),
+            builder: (_) => title == 'Jouer' ? const BattleDemoPage() :
+              Scaffold(appBar: AppBar(title: Text(title)),
               body: SafeArea(child: ListView(padding: const EdgeInsets.all(16),children: [
                 SectionPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
                   Text(subtitle),const SizedBox(height: 12),
                   Text('Prévu en $version',style: const TextStyle(color: AppTheme.accent)),
-                  const Text('Cet écran valide uniquement la navigation de la V0.1. Fonctionnalité non implémentée.'),
+                  const Text('Fonctionnalité non implémentée.'),
                 ])),
               ]))),
           )),
         )),
         const SizedBox(height: 8),
       ],
-      const Text('Prototype non officiel · V0.1.0 · Hors ligne',style: TextStyle(color: AppTheme.muted)),
+      const Text('Prototype non officiel · V0.2.0 · Hors ligne',style: TextStyle(color: AppTheme.muted)),
     ],
   );
 }
