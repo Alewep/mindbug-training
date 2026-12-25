@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../data/data_store.dart';
+import '../../data/game_data.dart';
 class RotationsPage extends StatefulWidget {
   const RotationsPage({super.key});
   @override State<RotationsPage> createState()=>_RotationsPageState();
@@ -22,7 +23,7 @@ class _RotationsPageState extends State<RotationsPage>{
     return ListView(padding:const EdgeInsets.all(12),children:[
       const Text('Rotations proposées',style:TextStyle(fontSize:20,fontWeight:FontWeight.w700)),
       Text('Données révision ${data?.revision??0}'),
-      for(final r in data?.rotations.values??[]) Card(child:ListTile(
+      for(final r in data?.rotations.values??const <RotationDefinition>[]) Card(child:ListTile(
         leading:Icon(store.selectedId==r.id?Icons.radio_button_checked:Icons.radio_button_unchecked),
         title:Text(r.name),subtitle:Text('${r.copies.length} cartes distinctes · ${r.total} exemplaires\n${r.complete?"Complète":"Composition non confirmée"}'),
         onTap:()=>store.select(r.id),

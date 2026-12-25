@@ -158,7 +158,7 @@ class Game {
   Game after(Move m){final g=clone();g.apply(m);return g;}
   void apply(Move m){
     if(!legal().contains(m))throw StateError('Action illégale : ${m.key}');
-    final t=queue.removeAt(0),p=t.actor,own=sides[p],opp=sides[1-p];
+    final t=queue.removeAt(0),p=t.actor,own=sides[p];
     log('J${p+1} · ${label(m)}');
     switch(t.kind){
       case 'turn':

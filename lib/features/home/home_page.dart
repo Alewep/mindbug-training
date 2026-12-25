@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../shared/theme/app_theme.dart';
+import '../../data/data_store.dart';
 import '../../shared/widgets/section_panel.dart';
 import '../battle/training_menu.dart';
 
@@ -18,12 +19,15 @@ class HomePage extends StatelessWidget {
     children: [
       const Text('ENTRAÎNEMENT STRATÉGIQUE',style: TextStyle(color: AppTheme.accent,letterSpacing: 1.4)),
       const SizedBox(height: 12),
-      const SectionPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-        Text('ROTATION ONLINE',style: TextStyle(color: AppTheme.muted)),
-        SizedBox(height: 6),
-        Text('Composition à confirmer',style: TextStyle(fontWeight: FontWeight.w600,fontSize: 18)),
-        Text('Aucune rotation jouable dans cette version.'),
-      ])),
+      ListenableBuilder(listenable: DataStore.instance, builder: (context, _) {
+        final r = DataStore.instance.selected;
+        return SectionPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+          const Text('ROTATION ACTIVE',style: TextStyle(color: AppTheme.muted)),
+          const SizedBox(height: 6),
+          Text(r?.name ?? 'Composition à confirmer',style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 18)),
+          Text(r == null ? 'Aucune rotation sélectionnée.' : '${r.copies.length} cartes · ${r.total} exemplaires · ${r.complete ? "complète" : "à confirmer"}'),
+        ]));
+      }),
       const SizedBox(height: 20),
       for (final (title,subtitle,version,glyph) in modules) ...[
         Card(color: AppTheme.surface,child: ListTile(

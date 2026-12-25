@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../data/data_store.dart';
+import '../../data/game_data.dart';
 import '../../engine/game_engine.dart';
 import '../../shared/cards/creature_card.dart';
 import '../../shared/cards/card_view_data.dart';
@@ -11,7 +12,7 @@ class _CatalogPageState extends State<CatalogPage>{
   String query=''; CardKeyword? keyword;
   final store=DataStore.instance;
   @override Widget build(BuildContext context)=>ListenableBuilder(listenable:store,builder:(context,_){
-    final all=store.data?.cards.values??[];
+    final all=store.data?.cards.values??const <CardDefinition>[];
     final cards=all.where((c)=>(c.name.toLowerCase().contains(query.toLowerCase()))&&
       (keyword==null||c.keywords.contains(keyword))).toList()..sort((a,b)=>a.name.compareTo(b.name));
     return Column(children:[

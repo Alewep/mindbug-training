@@ -13,7 +13,7 @@ class _TrainingMenuState extends State<TrainingMenu>{
   final store=DataStore.instance;
   @override Widget build(BuildContext context)=>ListenableBuilder(listenable:store,builder:(context,_){
     final data=store.data,r=store.selected;
-    final supported=r?.copies.entries.where((e)=>Game.supports(data!.cards[e.key]!)).toList()??[];
+    final supported=r?.copies.entries.where((e)=>Game.supports(data!.cards[e.key]!)).toList()??const <MapEntry<String,int>>[];
     final count=supported.fold<int>(0,(n,e)=>n+e.value);
     final exact=r?.complete==true&&supported.length==r?.copies.length;
     return Scaffold(appBar:AppBar(title:const Text('Entraînement')),body:SafeArea(child:ListView(
