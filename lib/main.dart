@@ -24,7 +24,7 @@ class _AppShellState extends State<AppShell>{
   static const pages=[HomePage(),CatalogPage(),RotationsPage()];
   static const labels=['Mindbug Training','Catalogue','Rotations'];
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(labels[tab]),
-    actions:const[Padding(padding:EdgeInsets.all(16),child:Text('V0.10.0'))]),
+    actions:const[Padding(padding:EdgeInsets.all(16),child:Text('V0.10.1'))]),
     body:SafeArea(child:IndexedStack(index:tab,children:pages)),
     bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(i)=>setState(()=>tab=i),
       destinations:const[

@@ -8,16 +8,17 @@ class CreatureCard extends StatelessWidget {
   final CardViewData card;
   final CardDensity density;
   final bool selected, target;
+  final double? width;
   final VoidCallback? onTap, onLongPress;
   const CreatureCard({super.key, required this.card, this.density = CardDensity.normal,
-    this.selected = false, this.target = false, this.onTap, this.onLongPress});
+    this.width, this.selected = false, this.target = false, this.onTap, this.onLongPress});
   @override
   Widget build(BuildContext context) {
-    final w = density.width;
+    final w = width ?? density.width;
     final scale = w / 108;
     final powerColor = card.power > card.basePower ? AppTheme.accent :
         card.power < card.basePower ? const Color(0xFFEF9191) : AppTheme.text;
-    return SizedBox(width: w, height: density.height,
+    return SizedBox(width: w, height: w * 1.53,
       child: Semantics(button: onTap != null, selected: selected,
         child: Material(
           color: selected ? const Color(0xFF2C3828) : AppTheme.surface,

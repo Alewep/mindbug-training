@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../data/data_store.dart';
 import '../../engine/game_engine.dart';
 import '../../ai/search.dart';
-import 'battle_demo_page.dart';
 import 'game_page.dart';
 class TrainingMenu extends StatefulWidget {
   const TrainingMenu({super.key});
@@ -37,8 +36,6 @@ class _TrainingMenuState extends State<TrainingMenu>{
             Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GamePage(game:game,mode:mode,depth:depth)));
           }catch(e){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}
         },child:Text(exact?'Nouvelle partie':'Partie d’entraînement filtrée')),
-        OutlinedButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const BattleDemoPage())),
-          child:const Text('Démo graphique')),
         const Text('Scores heuristiques et moteur de règles en cours de validation.'),
       ])));
   });

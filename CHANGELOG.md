@@ -1,4 +1,8 @@
 # Changelog
+## 0.10.1 — Interface combat
+- Plateau adaptatif unique, sans défilement ni zoom obligatoire.
+- Annonces des événements, snapshots intermédiaires, choix par popup, sons Android et mode pas à pas.
+- Règles et algorithmes IA inchangés ; catalogue toujours partiel.
 ## 0.10.0 (expérimentale)
 - IA à information cachée par observation filtrée, échantillonnage et ISMCTS expérimental.
 - Parties locales et contre l'IA ; choix de difficulté.

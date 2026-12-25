@@ -49,7 +49,7 @@ class HomePage extends StatelessWidget {
         )),
         const SizedBox(height: 8),
       ],
-      const Text('Prototype non officiel · V0.10.0 · Hors ligne',style: TextStyle(color: AppTheme.muted)),
+      const Text('Prototype non officiel · V0.10.1 · Hors ligne',style: TextStyle(color: AppTheme.muted)),
     ],
   );
 }

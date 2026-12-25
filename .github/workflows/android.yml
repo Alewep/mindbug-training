@@ -36,8 +36,8 @@ jobs:
           else
             echo '::warning::No persistent test signing key. APK upgrades may require uninstalling.'
           fi
-      - run: flutter build apk --debug --build-number="$GITHUB_RUN_NUMBER"
-      - run: cp build/app/outputs/flutter-apk/app-debug.apk "Mindbug-Training-0.10.0-${GITHUB_RUN_NUMBER}.apk"
+      - run: flutter build apk --debug --build-number="$((GITHUB_RUN_NUMBER + 11))"
+      - run: cp build/app/outputs/flutter-apk/app-debug.apk "Mindbug-Training-0.10.1-${GITHUB_RUN_NUMBER}.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: mindbug-training-android-${{ github.run_number }}
