@@ -85,7 +85,7 @@ class _GamePageState extends State<GamePage>{
         if(stepByStep){await wait.future;}
         else{
           await Future.any<void>([wait.future,Future<void>.delayed(Duration(milliseconds:
-            f.event.kind=='turn'?650:f.event.card==null?1000:1450))]);
+            f.event.kind=='turn'?850:f.event.kind=='effect'?2900:f.event.card==null?1600:2300))]);
         }
         if(!mounted)return;
       }
@@ -102,6 +102,7 @@ class _GamePageState extends State<GamePage>{
   void _scheduleAdvance()=>WidgetsBinding.instance.addPostFrameCallback((_)=>_advance());
   Future<void> _advance() async{
     if(!mounted||thinking||resolving||choosing||paused||game.winner>=0)return;
+    if(ModalRoute.of(context)?.isCurrent==false)return;
     if(!aiTurn){
       if(game.phase!='turn')await _openChoices();
       return;
@@ -158,22 +159,23 @@ class _GamePageState extends State<GamePage>{
     if(canChoose){await _openChoices(card:card);return;}
     await showDialog<void>(context:context,builder:(context)=>_ChoiceDialog(
       title:card.name,card:card,moves:const[],label:game.label,icon:LucideIcons.info));
+    if(mounted)_scheduleAdvance();
   }
-  void _history()=>showDialog<void>(context:context,builder:(context)=>_TextPages(
-    title:'Journal du combat',lines:journal.reversed.map((e)=>'${e.title} · ${readable(e.detail)}').toList()));
-  void _fullInfo()=>showDialog<void>(context:context,builder:(context)=>_TextPages(
+  void _history() async {await showDialog<void>(context:context,builder:(context)=>_TextPages(
+    title:'Journal du combat',lines:journal.reversed.map((e)=>'${e.title} · ${readable(e.detail)}').toList()));if(mounted)_scheduleAdvance();}
+  void _fullInfo() async {await showDialog<void>(context:context,builder:(context)=>_TextPages(
     title:'Information complète',lines:[
       for(int p=0;p<2;p++)...[
         'Joueur ${p+1} · Main : ${game.sides[p].hand.map((c)=>c.def.name).join(", ")}',
         'Joueur ${p+1} · Pioche : ${game.sides[p].deck.map((c)=>c.def.name).join(", ")}',
       ],
-    ]));
-  void _settings()=>showDialog<void>(context:context,builder:(context)=>StatefulBuilder(
+    ]));if(mounted)_scheduleAdvance();}
+  void _settings() async {await showDialog<void>(context:context,builder:(context)=>StatefulBuilder(
     builder:(context,localSet)=>AlertDialog(title:const Text('Combat'),content:Column(mainAxisSize:MainAxisSize.min,children:[
       SwitchListTile(title:const Text('Sons'),value:sound,onChanged:(v){setState(()=>sound=v);localSet((){});}),
       SwitchListTile(title:const Text('Événements pas à pas'),subtitle:const Text('Valider chaque annonce'),value:stepByStep,
         onChanged:(v){setState(()=>stepByStep=v);localSet((){});}),
-    ]),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Fermer'))])));
+    ]),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Fermer'))])));if(mounted)_scheduleAdvance();}
   Widget _eventOverlay(BattleEvent e)=>Positioned.fill(child:Material(color:Colors.black.withValues(alpha:.72),
     child:Center(child:Padding(padding:const EdgeInsets.all(14),child:ConstrainedBox(
       constraints:const BoxConstraints(maxWidth:380),child:Container(

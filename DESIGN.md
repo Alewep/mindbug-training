@@ -1,6 +1,6 @@
 # Charte graphique
 Android portrait, cartes verticales textuelles sans illustrations. Fond #15191B, cartes #222729, accent #B4DB91, texte #E7E9E5.
-Zones fixes : puissance en haut à gauche, octonite en haut à droite, nom centré deux lignes, rangée de capacités, effets en bas. Même ratio et taille des symboles, ordre canonique et espaces réservés. Aucun déplacement lors des changements d'état. Appui long agrandit, toucher sélectionne, défilement horizontal. Trois tailles.
+Zones fixes : puissance en haut à gauche, octonite en haut à droite, nom centré deux lignes, rangée de capacités, effets en bas. Même ratio et taille des symboles, ordre canonique et espaces réservés. Aucun déplacement lors des changements d'état. Combat V0.10.1 : largeur commune calculée automatiquement, terrain et main visibles sans défilement, rangées supplémentaires si nécessaire. Toucher une carte ouvre son texte et ses actions légales. Pas de zoom ni de réglage de taille.
 ## Pictogrammes Lucide authentiques
 - Furie: swords #E1AE70
 - Coriace: shield / shield-off #91B7E5
@@ -10,4 +10,4 @@ Zones fixes : puissance en haut à gauche, octonite en haut à droite, nom centr
 - Rapide: zap #EDD17C
 - Mindbug: brain #C6A9EC
 Octonite : hexagone avec quantité au centre, invisible à zéro. Neutralisation : grisé/barré. Puissance modifiée verte ou rouge, base en petit. Sélection : bordure lumineuse sans changement de dimensions. Libellés d'accessibilité. Pas de tracés Lucide approximatifs.
-Plateau : adversaire en haut, joueur en bas, main horizontale, actions fixes, cibles légales signalées. Réutilisé pour combat, analyse, puzzles, éditeur. V0.2 pour les cartes et le plateau.
+Plateau : adversaire en haut, joueur en bas, main visible, actions fixes, cibles légales signalées. Événements publics dans l’ordre réel du moteur, snapshots intermédiaires, sons désactivables et choix par popup paginée. Réutilisé pour combat, analyse, puzzles, éditeur. V0.2 pour les cartes et le plateau.

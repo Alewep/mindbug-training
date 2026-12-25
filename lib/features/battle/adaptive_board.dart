@@ -22,7 +22,7 @@ class BoardFit {
       final f=BoardFit(w,cols);
       if(overhead+counts.fold<double>(0,(s,n)=>s+f.height(n))<=availableHeight)return f;
     }
-    return BoardFit(math.min(8,availableWidth),math.max(1,((availableWidth+gap)/12).floor()));
+    return BoardFit(math.min(8.0,availableWidth),math.max(1,((availableWidth+gap)/12).floor()));
   }
 }
 class AdaptiveBattleBoard extends StatelessWidget {
@@ -64,7 +64,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
         ],
       ]));
   @override Widget build(BuildContext context)=>LayoutBuilder(builder:(context,c){
-    final fit=BoardFit.calculate(math.max(8,c.maxWidth-12),c.maxHeight,[enemy.length,own.length,hand.length]);
+    final fit=BoardFit.calculate(math.max(8.0,c.maxWidth-12),c.maxHeight,[enemy.length,own.length,hand.length]);
     return MediaQuery.withClampedTextScaling(maxScaleFactor:1,child:Padding(padding:const EdgeInsets.symmetric(horizontal:6),
       child:Column(children:[
         bar(enemyName,enemyHp,enemyBugs,enemyHand,enemyDeck,enemyDiscard),

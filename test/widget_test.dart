@@ -5,7 +5,7 @@ import 'package:mindbug_training/main.dart';
 import 'package:mindbug_training/shared/cards/card_view_data.dart';
 import 'package:mindbug_training/shared/cards/creature_card.dart';
 import 'package:mindbug_training/shared/cards/octonite_counter.dart';
-import 'package:mindbug_training/features/battle/battle_demo_page.dart';
+import 'package:mindbug_training/features/battle/adaptive_board.dart';
 
 void main() {
   testWidgets('Accueil et navigation', (tester) async {
@@ -15,12 +15,6 @@ void main() {
     await tester.tap(find.text('Jouer'));
     await tester.pumpAndSettle();
     expect(find.text('Entraînement'), findsOneWidget);
-    await tester.ensureVisible(find.text('Démo graphique'));
-    await tester.tap(find.text('Démo graphique'));
-    await tester.pumpAndSettle();
-    expect(find.text('Démo du plateau'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Mindbug Training'), findsOneWidget);
@@ -54,20 +48,35 @@ void main() {
     expect(find.byIcon(LucideIcons.hexagon), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('Plateau étroit et agrandissement', (tester) async {
-    tester.view.physicalSize = const Size(360, 640);
-    tester.view.devicePixelRatio = 1;
+  testWidgets('Plateau unique sans défilement, 20 cartes sur écran étroit', (tester) async {
+    tester.view.physicalSize=const Size(320,480);
+    tester.view.devicePixelRatio=1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const MaterialApp(home: BattleDemoPage()));
-    await tester.tap(find.text('Compact'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Vannihile'));
-    await tester.pumpAndSettle();
-    expect(find.text('Vannihile'), findsNWidgets(2));
-    await tester.longPress(find.byKey(const ValueKey('e1')));
-    await tester.pumpAndSettle();
-    expect(find.text('Fermer'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    List<CardViewData> cards(String prefix,int n)=>List.generate(n,(i)=>CardViewData(
+      id:'$prefix$i',name:'Créature $i',basePower:7,keywords:{CardKeyword.frenzy,CardKeyword.tough},
+      effect:'Attaque : exemple de texte long.'));
+    String? selected;
+    final board=AdaptiveBattleBoard(enemy:cards('e',9),own:cards('o',6),hand:cards('h',5),
+      enemyHp:3,ownHp:2,enemyBugs:1,ownBugs:2,enemyHand:0,enemyDeck:0,ownDeck:0,
+      enemyDiscard:0,ownDiscard:0,enemyName:'IA',ownName:'Toi',status:'Tour 1',
+      onCard:(c)=>selected=c.id);
+    await tester.pumpWidget(MaterialApp(home:Scaffold(body:SizedBox(height:380,child:board))));
+    expect(find.byType(Scrollable),findsNothing);
+    expect(find.byType(CreatureCard),findsNWidgets(20));
+    final bounds=tester.getRect(find.byType(AdaptiveBattleBoard));
+    final sizes=<Size>{};
+    for(final element in find.byType(CreatureCard).evaluate()){
+      final finder=find.byWidget(element.widget);
+      final rect=tester.getRect(finder);
+      expect(rect.left,greaterThanOrEqualTo(bounds.left-.01));
+      expect(rect.right,lessThanOrEqualTo(bounds.right+.01));
+      expect(rect.bottom,lessThanOrEqualTo(bounds.bottom+.01));
+      sizes.add(rect.size);
+    }
+    expect(sizes.length,1);
+    await tester.tap(find.byKey(const ValueKey('h4')));
+    expect(selected,'h4');
+    expect(tester.takeException(),isNull);
   });
 }
