@@ -293,3 +293,76 @@ class Game {
     return '$active/$winner/${queue.map((t)=>t.key).join("|")}/${pending?.uid??""}/${sides.map((s)=>"${s.hp}:${s.bugs}:${units(s.hand)}:${units(s.deck)}:${units(s.board)}:${units(s.discard)}").join("|")}';
   }
 }
+
+
+/// A sanitized information set. Never includes the actual unknown identities or order.
+class GameObservation {
+  final Game _visible;
+  final int viewer;
+  final List<int> deckSizes;
+  final int otherHandSize;
+  GameObservation._(this._visible,this.viewer,this.deckSizes,this.otherHandSize);
+  factory GameObservation.fromGame(Game g,int viewer){
+    final sides=[Side(),Side()];
+    for(int p=0;p<2;p++){
+      final source=g.sides[p], dest=sides[p];
+      dest.hp=source.hp;dest.bugs=source.bugs;
+      dest.board.addAll(source.board.map((u)=>u.clone()));
+      dest.discard.addAll(source.discard.map((u)=>u.clone()));
+      if(p==viewer)dest.hand.addAll(source.hand.map((u)=>u.clone()));
+    }
+    final visible=Game._(g.catalog,g.pool,g.dataRevision,g.rotationId,g.rotationRevision,
+      sides,List.of(g.queue),g.active,g.turn,g.winner,[],pending:g.pending?.clone());
+    return GameObservation._(visible,viewer,g.sides.map((s)=>s.deck.length).toList(),g.sides[1-viewer].hand.length);
+  }
+  List<Move> get legal=>_visible.legal();
+  Game sample(Random random){
+    final g=_visible.clone(), remaining=Map<String,int>.of(g.pool);
+    for(final s in g.sides){for(final c in [...s.hand,...s.board,...s.discard]){
+      remaining.update(c.def.id,(n)=>n-1,ifAbsent:()=>-1);
+    }}
+    if(g.pending!=null)remaining.update(g.pending!.def.id,(n)=>n-1,ifAbsent:()=>-1);
+    if(remaining.values.any((n)=>n<0))throw StateError('Inconsistent public observation');
+    final bag=<CardDefinition>[];
+    for(final e in remaining.entries){for(int i=0;i<e.value;i++){bag.add(g.catalog[e.key]!);}}
+    bag.shuffle(random);
+    int index=0;
+    Unit next()=>Unit('sample_${index}',bag[index++]);
+    if(bag.length<otherHandSize+deckSizes[0]+deckSizes[1])throw StateError('Not enough unknown cards');
+    for(int i=0;i<otherHandSize;i++){g.sides[1-viewer].hand.add(next());}
+    for(int p=0;p<2;p++){for(int i=0;i<deckSizes[p];i++){g.sides[p].deck.add(next());}}
+    return g;
+  }
+}
+
+/// Public board and acting player's private hand, canonicalized independently of hidden instance IDs.
+String informationKey(Game g,int actor){
+  String describe(Unit c)=>'${c.def.id}:${c.tokens}:${c.bonus}:${c.spent}:${c.tempSneaky}';
+  String position(String id){
+    if(g.pending?.uid==id)return 'pending';
+    for(int p=0;p<2;p++){
+      final s=g.sides[p];
+      for(int i=0;i<s.board.length;i++){if(s.board[i].uid==id)return 'b$p:$i';}
+      for(int i=0;i<s.discard.length;i++){if(s.discard[i].uid==id)return 'd$p:$i';}
+      if(p==actor){for(int i=0;i<s.hand.length;i++){if(s.hand[i].uid==id)return 'h:${s.hand[i].def.id}';}}
+    }
+    return '';
+  }
+  return '${g.active}/${g.actor}/${g.phase}/${g.pending?.def.id}/'
+    '${g.queue.map((t)=>"${t.kind}:${t.actor}:${position(t.id)}:${t.n}:${t.ids.map(position).join(",")}").join("|")}/'
+    '${g.sides.map((s)=>"${s.hp}:${s.bugs}:${s.hand.length}:${s.deck.length}:${s.board.map(describe).join(",")}:${s.discard.map(describe).join(",")}").join("|")}/'
+    '${(g.sides[actor].hand.map((u)=>u.def.id).toList()..sort()).join(",")}';
+}
+String informationMove(Game g,Move m){
+  String pos(String id){
+    if(id.isEmpty)return '';
+    for(int p=0;p<2;p++){
+      final s=g.sides[p];
+      for(int i=0;i<s.board.length;i++){if(s.board[i].uid==id)return 'b$p:$i';}
+      for(int i=0;i<s.discard.length;i++){if(s.discard[i].uid==id)return 'd$p:$i';}
+      if(p==g.actor){for(final c in s.hand){if(c.uid==id)return 'h:${c.def.id}';}}
+    }
+    return id;
+  }
+  return '${m.kind}:${pos(m.a)}:${pos(m.b)}';
+}

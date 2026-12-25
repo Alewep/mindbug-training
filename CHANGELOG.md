@@ -1,4 +1,13 @@
 # Changelog
+## 0.10.0 (expérimentale)
+- IA à information cachée par observation filtrée, échantillonnage et ISMCTS expérimental.
+- Parties locales et contre l'IA ; choix de difficulté.
+## 0.9
+- Approfondissement itératif, table de transposition, recherche bornée et isolate annulable.
+## 0.8
+- Minimax alpha-bêta, score heuristique et actions légales.
+## 0.5–0.7
+- File de décisions du moteur, combat, mots-clés, Mindbugs, octonite et 19 types d'effets pris en charge. Rotation partielle uniquement.
 ## 0.4.0
 - Catalogue de 32 cartes observées, indépendantes de la rotation.
 - Snapshot JSON, validation des références, import/export et mises à jour HTTPS avec cache local.

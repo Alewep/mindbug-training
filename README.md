@@ -1,7 +1,9 @@
 # Mindbug Training
 
-Application Android Flutter non officielle. V0.2 : plateau de démonstration interactif et cartes verticales textuelles. Ouvrir Jouer pour tester le rendu, les états symboliques et les trois tailles. Les cartes et actions de démonstration ne constituent ni un catalogue validé ni un moteur de combat.
+Application Android Flutter non officielle. V0.10 expérimentale : catalogue, rotations JSON, parties locales, Minimax et IA à information cachée.
+
+**Important :** sous-ensemble des cartes des captures uniquement. Les cartes non prises en charge ne sont pas jouées et la rotation observée est incomplète. Aucun effet n'est ignoré pour prétendre jouer la rotation complète. Moteur et IA à valider contre Mindbug Online. L'éditeur, l'analyse détaillée des coups et les puzzles restent prévus après V0.10.
 
 [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN.md)
 
-APK de test : [GitHub Actions](https://github.com/Alewep/mindbug-training/actions). Télécharger le ZIP de la compilation réussie, puis extraire et installer l'APK. Sans clé de développement persistante, une mise à jour peut nécessiter une désinstallation.
+APK : [GitHub Actions](https://github.com/Alewep/mindbug-training/actions). Télécharger le ZIP du workflow réussi puis installer l'APK. Une clé de test persistante (secret ANDROID_DEBUG_KEYSTORE_B64) est requise pour garantir les mises à jour sans désinstallation.

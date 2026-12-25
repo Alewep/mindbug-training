@@ -1,2 +1,2 @@
-# IA
-À implémenter en V0.8–0.10.
+# IA expérimentale V0.10
+Minimax alpha-bêta, approfondissement itératif, table de transposition avec bornes, budget temps/nœuds, acteur réel de chaque décision. ISMCTS à échantillonnage de la racine, arbres indexés par observations de l'acteur, UCB et rollouts. Pas de redéterminisation chez l'adversaire : recherche expérimentale et non garantie optimale. L'IA cachée reçoit uniquement GameObservation (main propre, cartes publiques, tailles des zones cachées, quantités de la rotation) et ne reçoit pas Game. Le moteur tourne dans un isolate annulable. L'évaluation n'est pas une probabilité ni une preuve tactique.

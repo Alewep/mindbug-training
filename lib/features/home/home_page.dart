@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/section_panel.dart';
-import '../battle/battle_demo_page.dart';
+import '../battle/training_menu.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
   static const modules = <(String,String,String,IconData)>[
-    ('Jouer','Découvrir le plateau de démonstration','V0.8',LucideIcons.swords),
+    ('Jouer','Parties locales et contre l’IA','V0.8',LucideIcons.swords),
     ('Puzzles','Résoudre des positions tactiques','V0.12',LucideIcons.puzzle),
     ('Analyser','Étudier les coups et les variantes','V0.11',LucideIcons.chartLine),
     ('Éditeur','Construire une position','V0.14',LucideIcons.layoutGrid),
@@ -32,7 +32,7 @@ class HomePage extends StatelessWidget {
           title: Text(title,style: const TextStyle(fontSize: 20,fontWeight: FontWeight.w600)),
           subtitle: Text(subtitle),trailing: const Icon(Icons.chevron_right,color: AppTheme.accent),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => title == 'Jouer' ? const BattleDemoPage() :
+            builder: (_) => title == 'Jouer' ? const TrainingMenu() :
               Scaffold(appBar: AppBar(title: Text(title)),
               body: SafeArea(child: ListView(padding: const EdgeInsets.all(16),children: [
                 SectionPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
@@ -45,7 +45,7 @@ class HomePage extends StatelessWidget {
         )),
         const SizedBox(height: 8),
       ],
-      const Text('Prototype non officiel · V0.2.0 · Hors ligne',style: TextStyle(color: AppTheme.muted)),
+      const Text('Prototype non officiel · V0.10.0 · Hors ligne',style: TextStyle(color: AppTheme.muted)),
     ],
   );
 }

@@ -14,7 +14,13 @@ void main() {
     expect(find.text('Composition à confirmer'), findsOneWidget);
     await tester.tap(find.text('Jouer'));
     await tester.pumpAndSettle();
+    expect(find.text('Entraînement'), findsOneWidget);
+    await tester.ensureVisible(find.text('Démo graphique'));
+    await tester.tap(find.text('Démo graphique'));
+    await tester.pumpAndSettle();
     expect(find.text('Démo du plateau'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Mindbug Training'), findsOneWidget);
@@ -23,7 +29,7 @@ void main() {
     await tester.pumpWidget(const MindbugTrainingApp());
     await tester.tap(find.text('Catalogue'));
     await tester.pumpAndSettle();
-    expect(find.text('Catalogue global'), findsOneWidget);
+    expect(find.textContaining('Catalogue global'), findsOneWidget);
     await tester.tap(find.text('Rotations'));
     await tester.pumpAndSettle();
     expect(find.text('Rotations proposées'), findsOneWidget);

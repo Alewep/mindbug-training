@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../data/data_store.dart';
+import '../../engine/game_engine.dart';
 import '../../shared/cards/creature_card.dart';
 import '../../shared/cards/card_view_data.dart';
 class CatalogPage extends StatefulWidget {
@@ -27,7 +28,7 @@ class _CatalogPageState extends State<CatalogPage>{
       Expanded(child:ListView.builder(itemCount:cards.length,itemBuilder:(context,i){
         final c=cards[i];
         return ListTile(leading:CircleAvatar(child:Text('${c.power}')),title:Text(c.name),
-          subtitle:Text(c.status=='known'?'Connue · non validée':c.status),
+          subtitle:Text(Game.supports(c)?'Implémentée · expérimentale':'Connue · non jouable'),
           trailing:const Icon(Icons.chevron_right),
           onTap:()=>showModalBottomSheet<void>(context:context,isScrollControlled:true,builder:(context)=>
             SafeArea(child:SingleChildScrollView(padding:const EdgeInsets.all(20),child:Column(

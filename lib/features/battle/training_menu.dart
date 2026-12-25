@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+import '../../data/data_store.dart';
+import '../../engine/game_engine.dart';
+import '../../ai/search.dart';
+import 'battle_demo_page.dart';
+import 'game_page.dart';
+class TrainingMenu extends StatefulWidget {
+  const TrainingMenu({super.key});
+  @override State<TrainingMenu> createState()=>_TrainingMenuState();
+}
+class _TrainingMenuState extends State<TrainingMenu>{
+  AiMode mode=AiMode.hidden; int depth=5;
+  final store=DataStore.instance;
+  @override Widget build(BuildContext context)=>ListenableBuilder(listenable:store,builder:(context,_){
+    final data=store.data,r=store.selected;
+    final supported=r?.copies.entries.where((e)=>Game.supports(data!.cards[e.key]!)).toList()??[];
+    final count=supported.fold<int>(0,(n,e)=>n+e.value);
+    final exact=r?.complete==true&&supported.length==r?.copies.length;
+    return Scaffold(appBar:AppBar(title:const Text('Entraînement')),body:SafeArea(child:ListView(
+      padding:const EdgeInsets.all(16),children:[
+        Text(r?.name??'Aucune rotation sélectionnée',style:Theme.of(context).textTheme.titleLarge),
+        Text('$count exemplaires pris en charge sur ${r?.total??0}'),
+        if(!exact)const Text('Sous-ensemble expérimental : cartes non implémentées exclues. Ce n’est pas la rotation classée complète.'),
+        const SizedBox(height:16),
+        for(final (m,label,subtitle) in [
+          (AiMode.local,'Deux joueurs','Tour par tour sur le même téléphone'),
+          (AiMode.minimax,'Minimax','Information complète, mains et pioches connues'),
+          (AiMode.hidden,'ISMCTS expérimental','Main et pioches adverses cachées'),
+        ]) RadioListTile<AiMode>(value:m,groupValue:mode,onChanged:(v)=>setState(()=>mode=v!),title:Text(label),subtitle:Text(subtitle)),
+        if(mode!=AiMode.local)SegmentedButton<int>(
+          segments:const[ButtonSegment(value:3,label:Text('Rapide')),ButtonSegment(value:5,label:Text('Normal')),ButtonSegment(value:7,label:Text('Expert'))],
+          selected:{depth},onSelectionChanged:(v)=>setState(()=>depth=v.first),showSelectedIcon:false),
+        const SizedBox(height:16),
+        FilledButton(onPressed:data==null||r==null||count<20?null:(){
+          try{
+            final game=Game.start(data,r,trainingSubset:!exact);
+            Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GamePage(game:game,mode:mode,depth:depth)));
+          }catch(e){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}
+        },child:Text(exact?'Nouvelle partie':'Partie d’entraînement filtrée')),
+        OutlinedButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const BattleDemoPage())),
+          child:const Text('Démo graphique')),
+        const Text('Scores heuristiques et moteur de règles en cours de validation.'),
+      ])));
+  });
+}
