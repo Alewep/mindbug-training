@@ -43,6 +43,20 @@ void main(){
     expect(g.actor,0);expect(g.sides[1].board.single.spent,isTrue);
     expect(g.sides[0].board.single.tokens,0);
   });
+  test('Événements ordonnés et recherche inchangée',(){
+    final a=Side()..board.add(u('a','haricoide'));
+    final b=Side()..board.add(u('b','vannihile'));
+    final g=Game.position(data.cards,[a,b]).after(const Move('attack','a'));
+    final events=<BattleEvent>[];
+    final snapshots=<Game>[];
+    final m=const Move('block','b');
+    final result=g.after(m,onEvent:(event,state){events.add(event);snapshots.add(state.clone());});
+    expect(result.key,g.after(m).key);
+    expect(events.map((e)=>e.kind),containsAllInOrder(['block','combat','destroy','shield','turn']));
+    expect(snapshots.first.sides[0].board.single.uid,'a');
+    expect(snapshots.last.sides[1].board.single.spent,isTrue);
+    expect(g.sides[1].board.single.spent,isFalse);
+  });
   test('Rotation incomplète rejetée ; entraînement filtré disponible',(){
     final r=data.rotations.values.first;
     expect(()=>Game.start(data,r),throwsStateError);
