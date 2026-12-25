@@ -1,0 +1,295 @@
+import 'dart:math';
+import '../data/game_data.dart';
+import '../shared/cards/card_view_data.dart';
+
+/// An instance has an opaque identity, unrelated to its definition or initial owner.
+class Unit {
+  final String uid;
+  final CardDefinition def;
+  int tokens, bonus;
+  bool spent, tempSneaky;
+  Unit(this.uid,this.def,{this.tokens=0,this.bonus=0,this.spent=false,this.tempSneaky=false});
+  Unit clone()=>Unit(uid,def,tokens:tokens,bonus:bonus,spent:spent,tempSneaky:tempSneaky);
+}
+class Side {
+  int hp=3, bugs=2;
+  final List<Unit> hand=[], deck=[], board=[], discard=[];
+  Side clone()=>Side()..hp=hp..bugs=bugs
+    ..hand.addAll(hand.map((c)=>c.clone()))..deck.addAll(deck.map((c)=>c.clone()))
+    ..board.addAll(board.map((c)=>c.clone()))..discard.addAll(discard.map((c)=>c.clone()));
+  void refill(){while(hand.length<5&&deck.isNotEmpty){hand.add(deck.removeAt(0));}}
+}
+class Task {
+  final String kind, id;
+  final int actor, n;
+  final List<String> ids;
+  const Task(this.kind,this.actor,{this.id='',this.n=0,this.ids=const[]});
+  String get key=>'$kind:$actor:$id:$n:${ids.join(",")}';
+}
+class Move {
+  final String kind,a,b;
+  const Move(this.kind,[this.a='',this.b='']);
+  String get key=>'$kind:$a:$b';
+  @override bool operator==(Object o)=>o is Move&&o.key==key;
+  @override int get hashCode=>key.hashCode;
+}
+
+/// Decision queue: actor is not necessarily the active player.
+class Game {
+  static const supportedEffects={
+    'none','heal2','destroy_big','wipe','wipe_keywords','last_wipe',
+    'recover_bug','steal_life','extra_destroy','boost8','discard4',
+    'suppress_death','offturn_sneaky','paid_boost8','sacrifice',
+    'discard_self','suppress_keywords','paid_sneaky','boost_allies',
+  };
+  static bool supports(CardDefinition c)=>supportedEffects.contains(c.mechanic)&&
+    (c.mechanic!='none'||c.effect.isEmpty);
+  final Map<String,CardDefinition> catalog;
+  final Map<String,int> pool;
+  final int dataRevision, rotationRevision;
+  final String rotationId;
+  final List<Side> sides;
+  final List<Task> queue;
+  Unit? pending;
+  int active, turn, winner;
+  final List<String> history;
+  Game._(this.catalog,this.pool,this.dataRevision,this.rotationId,this.rotationRevision,
+      this.sides,this.queue,this.active,this.turn,this.winner,this.history,{this.pending});
+  factory Game.start(GameData data,RotationDefinition rotation,{int? seed,bool trainingSubset=false}){
+    final copies=<String,int>{};
+    for(final e in rotation.copies.entries){
+      final c=data.cards[e.key]!;
+      if(supports(c)){copies[e.key]=e.value;}
+      else if(!trainingSubset){throw StateError('Carte non implémentée : ${c.name}');}
+    }
+    if(!trainingSubset&&!rotation.complete)throw StateError('Rotation non confirmée complète.');
+    final all=<Unit>[];
+    for(final e in copies.entries){for(int i=0;i<e.value;i++){all.add(Unit('u${all.length}',data.cards[e.key]!));}}
+    if(all.length<20)throw StateError('Au moins 20 exemplaires jouables sont nécessaires.');
+    final rng=Random(seed);all.shuffle(rng);
+    final sides=[Side(),Side()];
+    for(int p=0;p<2;p++){sides[p].deck.addAll(all.skip(p*10).take(10));sides[p].refill();}
+    final first=rng.nextInt(2);
+    final g=Game._(data.cards,Map.unmodifiable(copies),data.revision,rotation.id,rotation.revision,
+      sides,[Task('turn',first)],first,1,-1,[]);
+    g.settle();return g;
+  }
+  /// Deterministic fixtures for rule tests and future puzzle editor.
+  factory Game.position(Map<String,CardDefinition> catalog,List<Side> sides,{int active=0}){
+    final pool=<String,int>{};
+    for(final s in sides){for(final c in [...s.hand,...s.deck,...s.board,...s.discard]){
+      if(!supports(c.def))throw StateError('Unsupported fixture card');
+      pool.update(c.def.id,(n)=>n+1,ifAbsent:()=>1);
+    }}
+    final g=Game._(catalog,pool,1,'fixture',1,sides.map((s)=>s.clone()).toList(),
+      [Task('turn',active)],active,1,-1,[]);
+    g.settle();return g;
+  }
+  Game clone()=>Game._(catalog,pool,dataRevision,rotationId,rotationRevision,
+    sides.map((s)=>s.clone()).toList(),List.of(queue),active,turn,winner,List.of(history),pending:pending?.clone());
+  int get actor=>queue.isEmpty?active:queue.first.actor;
+  String get phase=>winner>=0?'finished':queue.first.kind;
+  Unit? board(String id){for(final s in sides){for(final c in s.board){if(c.uid==id)return c;}}return null;}
+  Unit? card(String id){if(pending?.uid==id)return pending;
+    for(final s in sides){for(final c in [...s.board,...s.hand,...s.discard]){if(c.uid==id)return c;}}return null;}
+  int owner(String id){for(int p=0;p<2;p++){if(sides[p].board.any((c)=>c.uid==id)||sides[p].discard.any((c)=>c.uid==id))return p;}return -1;}
+  String mechanic(Unit c)=>c.def.mechanic??'unsupported';
+  Set<CardKeyword> rawKeywords(Unit c,int p)=>{
+    ...c.def.keywords,
+    if(c.tempSneaky||(mechanic(c)=='offturn_sneaky'&&p!=active))CardKeyword.sneaky,
+  };
+  bool suppressed(Unit c,int p)=>c.tokens>0&&sides[1-p].board.any((e)=>mechanic(e)=='suppress_keywords');
+  bool has(Unit c,int p,CardKeyword k)=>!suppressed(c,p)&&rawKeywords(c,p).contains(k);
+  int power(Unit c,int p)=>c.def.power+c.bonus+sides[p].board.where((e)=>e.uid!=c.uid&&mechanic(e)=='boost_allies').fold(0,(v,e)=>v+e.tokens);
+  CardViewData view(Unit c,{int? controller}){
+    final p=controller;
+    return CardViewData(id:c.uid,name:c.def.name,basePower:c.def.power,
+      power:p==null?c.def.power:power(c,p),octonite:p==null?c.def.octonite:c.tokens,
+      keywords:p==null?c.def.keywords:rawKeywords(c,p),toughSpent:c.spent,
+      suppressed:p!=null&&suppressed(c,p)?rawKeywords(c,p):const{},effect:c.def.effect);
+  }
+  void prepend(List<Task> tasks)=>queue.insertAll(0,tasks);
+  void log(String text){history.add(text);if(history.length>150)history.removeAt(0);}
+  void checkWin(){
+    if(winner>=0)return;
+    if(sides[0].hp<=0&&sides[1].hp<=0){winner=2;}
+    else if(sides[0].hp<=0){winner=1;}else if(sides[1].hp<=0){winner=0;}
+    if(winner>=0)queue.clear();
+  }
+  bool actionAvailable(Unit c,int p)=>mechanic(c)=='extra_destroy'&&c.tokens>0&&sides[1-p].board.isNotEmpty;
+  List<Move> legal(){
+    if(winner>=0||queue.isEmpty)return const[];
+    final t=queue.first,p=t.actor,own=sides[p],opp=sides[1-p],u=board(t.id);
+    switch(t.kind){
+      case 'turn':return [
+        for(final c in own.hand)Move('play',c.uid),
+        for(final c in own.board)Move('attack',c.uid),
+        for(final c in own.board)if(actionAvailable(c,p))for(final e in opp.board)Move('action',c.uid,e.uid),
+      ];
+      case 'mindbug':return [const Move('accept'),if(own.bugs>0)const Move('mindbug')];
+      case 'allocate':return [for(final s in sides)for(final c in s.board)Move('token',c.uid)];
+      case 'quick':return [const Move('skip'),if(u!=null)Move('attack',u.uid),
+        if(u!=null&&actionAvailable(u,p))for(final e in opp.board)Move('action',u.uid,e.uid)];
+      case 'hunter':return [const Move('direct'),for(final e in opp.board)Move('hunt',e.uid)];
+      case 'block':return [const Move('pass'),for(final c in own.board)
+        if(u!=null&&(!has(u,1-p,CardKeyword.sneaky)||has(c,p,CardKeyword.sneaky)))Move('block',c.uid)];
+      case 'fury':return [const Move('skip'),if(u!=null)Move('attack',u.uid)];
+      case 'discard4':case 'discard_self':return [for(final c in own.hand)Move('discard',c.uid)];
+      case 'sacrifice':return [
+        for(final a in own.board.isEmpty?<Unit?>[null]:own.board)
+          for(final b in opp.board.isEmpty?<Unit?>[null]:opp.board)Move('sacrifice',a?.uid??'',b?.uid??'')];
+      case 'deathOrder':return [for(final id in t.ids)Move('death',id)];
+      default:return const[];
+    }
+  }
+  String label(Move m){
+    String name(String id)=>card(id)?.def.name??'aucune';
+    return switch(m.kind){
+      'play'=>'Jouer · ${name(m.a)}','attack'=>'Attaquer · ${name(m.a)}',
+      'action'=>'Action · ${name(m.a)} → ${name(m.b)}',
+      'accept'=>'Laisser jouer','mindbug'=>'Utiliser un Mindbug','token'=>'Octonite → ${name(m.a)}',
+      'skip'=>'Ne pas utiliser','direct'=>'Attaque normale','hunt'=>'Chasser · ${name(m.a)}',
+      'pass'=>'Ne pas bloquer','block'=>'Bloquer · ${name(m.a)}','discard'=>'Défausser · ${name(m.a)}',
+      'sacrifice'=>'Détruire · ${name(m.a)} / ${name(m.b)}','death'=>'Résoudre · ${name(m.a)}',
+      _=>m.kind,
+    };
+  }
+  /// All mutations happen on a copy for search.
+  Game after(Move m){final g=clone();g.apply(m);return g;}
+  void apply(Move m){
+    if(!legal().contains(m))throw StateError('Action illégale : ${m.key}');
+    final t=queue.removeAt(0),p=t.actor,own=sides[p],opp=sides[1-p];
+    log('J${p+1} · ${label(m)}');
+    switch(t.kind){
+      case 'turn':
+        if(m.kind=='play'){
+          pending=own.hand.firstWhere((c)=>c.uid==m.a);own.hand.remove(pending);own.refill();
+          prepend([Task('mindbug',1-p)]);
+        }else if(m.kind=='attack'){
+          prepend([Task('attackStart',p,id:m.a),Task('end',1-active)]);
+        }else{
+          board(m.a)!.tokens--;prepend([Task('end',active)]);destroy([m.b]);
+        }
+      case 'mindbug':
+        final steal=m.kind=='mindbug',controller=steal?p:1-p;
+        if(steal)own.bugs--;
+        final c=pending!;pending=null;sides[controller].board.add(c);
+        prepend([
+          if(c.def.octonite>0)Task('allocate',controller,id:c.uid,n:c.def.octonite),
+          Task('playEffect',controller,id:c.uid),Task('quickCheck',controller,id:c.uid),
+          steal?Task('turn',active):Task('end',1-active),
+        ]);
+      case 'allocate':
+        board(m.a)!.tokens++;
+        if(t.n>1)prepend([Task('allocate',p,id:t.id,n:t.n-1)]);
+      case 'quick':
+        if(m.kind=='attack')prepend([Task('attackStart',p,id:m.a)]);
+        if(m.kind=='action'){board(m.a)!.tokens--;destroy([m.b]);}
+      case 'hunter':
+        if(m.kind=='hunt')combat(t.id,m.a,p);
+        else prepend([Task('block',1-p,id:t.id)]);
+      case 'block':
+        if(m.kind=='pass'){own.hp--;checkWin();}
+        else combat(t.id,m.a,1-p);
+      case 'fury':
+        if(m.kind=='attack')prepend([Task('attackStart',p,id:m.a,n:1)]);
+      case 'discard4':case 'discard_self':
+        final c=own.hand.firstWhere((c)=>c.uid==m.a);
+        own.hand.remove(c);own.discard.add(c);own.refill();
+        if(t.kind=='discard4'&&c.def.power>=4)own.hp--;
+      case 'sacrifice':destroy([if(m.a.isNotEmpty)m.a,if(m.b.isNotEmpty)m.b]);
+      case 'deathOrder':
+        final rest=t.ids.where((id)=>id!=m.a).toList();
+        prepend([Task('death',owner(m.a),id:m.a),if(rest.isNotEmpty)Task('deathOrder',active,ids:rest)]);
+      default:throw StateError('Unknown decision ${t.kind}');
+    }
+    settle();
+  }
+  void combat(String attacker,String blocker,int p){
+    final a=board(attacker),b=board(blocker);if(a==null||b==null)return;
+    final ap=power(a,p),bp=power(b,1-p);
+    final dead=<String>[
+      if(ap<=bp||has(b,1-p,CardKeyword.poisonous))a.uid,
+      if(bp<=ap||has(a,p,CardKeyword.poisonous))b.uid,
+    ];destroy(dead);
+  }
+  void destroy(List<String> ids){
+    final candidates=<({Unit c,int p,bool tough})>[];
+    for(final id in ids.toSet()){
+      final c=board(id);if(c==null)continue;final p=owner(id);
+      candidates.add((c:c,p:p,tough:has(c,p,CardKeyword.tough)&&!c.spent));
+    }
+    final deaths=<String>[];
+    for(final x in candidates){
+      if(x.tough){x.c.spent=true;continue;}
+      sides[x.p].board.remove(x.c);sides[x.p].discard.add(x.c);
+      if({'heal2','destroy_big','last_wipe','recover_bug','discard_self'}.contains(mechanic(x.c)))deaths.add(x.c.uid);
+    }
+    if(deaths.isNotEmpty)prepend([Task('deathOrder',active,ids:deaths)]);
+  }
+  void settle(){
+    for(int guard=0;guard<2000;guard++){
+      checkWin();if(winner>=0)return;
+      if(queue.isEmpty)throw StateError('Decision queue empty');
+      final t=queue.first,p=t.actor,own=sides[p],opp=sides[1-p],u=board(t.id);
+      if(t.kind=='turn'){
+        if(legal().isEmpty){winner=1-p;queue.clear();}return;
+      }
+      if({'mindbug','allocate','hunter','block','fury','quick','sacrifice','discard4','discard_self','deathOrder'}.contains(t.kind)){
+        final moves=legal();
+        if(moves.isEmpty){queue.removeAt(0);continue;}
+        // Forced decisions are explicit too, except a no-Mindbug acceptance.
+        if(t.kind=='mindbug'&&own.bugs==0){apply(const Move('accept'));return;}
+        return;
+      }
+      queue.removeAt(0);
+      switch(t.kind){
+        case 'end':
+          active=p;turn++;
+          for(final s in sides){for(final c in s.board){c.bonus=0;c.tempSneaky=false;}}
+          prepend([Task('turn',p)]);
+        case 'playEffect':
+          if(u==null)break;
+          switch(mechanic(u)){
+            case 'steal_life':if(own.hp<opp.hp){opp.hp--;own.hp++;}
+            case 'discard4':if(opp.hand.isNotEmpty)prepend([Task('discard4',1-p)]);
+            case 'sacrifice':prepend([Task('sacrifice',p,id:u.uid)]);
+          }
+        case 'quickCheck':
+          if(u!=null&&has(u,p,CardKeyword.swift))prepend([Task('quick',p,id:u.uid)]);
+        case 'attackStart':
+          if(u==null)break;
+          prepend([Task('attackDefend',p,id:u.uid),if(t.n==0)Task('furyCheck',p,id:u.uid)]);
+          switch(mechanic(u)){
+            case 'wipe_keywords':
+              destroy(opp.board.where((c)=>has(c,1-p,CardKeyword.sneaky)||has(c,1-p,CardKeyword.poisonous)).map((c)=>c.uid).toList());
+            case 'boost8':u.bonus+=8;
+            case 'paid_boost8':if(u.tokens>0){u.tokens--;u.bonus+=8;}
+            case 'paid_sneaky':if(u.tokens>0){u.tokens--;u.tempSneaky=true;}
+            case 'wipe':if(u.tokens>0){u.tokens--;destroy(opp.board.map((c)=>c.uid).toList());}
+          }
+        case 'attackDefend':
+          if(u==null)break;
+          if(has(u,p,CardKeyword.hunter)&&opp.board.isNotEmpty)prepend([Task('hunter',p,id:u.uid)]);
+          else prepend([Task('block',1-p,id:u.uid)]);
+        case 'furyCheck':
+          if(u!=null&&has(u,p,CardKeyword.frenzy))prepend([Task('fury',p,id:u.uid)]);
+        case 'death':
+          final c=card(t.id);if(c==null||opp.board.any((e)=>mechanic(e)=='suppress_death'))break;
+          switch(mechanic(c)){
+            case 'heal2':own.hp+=2;
+            case 'destroy_big':destroy(opp.board.where((e)=>power(e,1-p)>=7).map((e)=>e.uid).toList());
+            case 'last_wipe':if(own.board.isEmpty)destroy(opp.board.map((e)=>e.uid).toList());
+            case 'recover_bug':if(own.bugs==0)own.bugs++;
+            case 'discard_self':if(own.hand.isNotEmpty)prepend([Task('discard_self',p)]);
+          }
+        default:throw StateError('Unknown task ${t.kind}');
+      }
+    }
+    throw StateError('Resolution limit exceeded');
+  }
+  String get key{
+    String units(List<Unit> cs)=>cs.map((c)=>'${c.uid}:${c.def.id}:${c.tokens}:${c.bonus}:${c.spent}:${c.tempSneaky}').join(',');
+    return '$active/$winner/${queue.map((t)=>t.key).join("|")}/${pending?.uid??""}/${sides.map((s)=>"${s.hp}:${s.bugs}:${units(s.hand)}:${units(s.deck)}:${units(s.board)}:${units(s.discard)}").join("|")}';
+  }
+}
