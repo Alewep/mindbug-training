@@ -12,6 +12,8 @@ Une APK par version, validation sur téléphone avant la suivante.
 | 0.8 | Minimax alpha-bêta, information complète | Affronter IA |
 | 0.9 | Transpositions, approfondissement, isolate | Fluidité et force |
 | 0.10 | Information cachée, ISMCTS | IA sans triche |
+| 0.10.1 | Refonte combat, sons et popups | Plateau sans défilement |
+| 0.10.2 | Mises à jour et signature permanente | Installation d’une Release suivante |
 | 0.11 | Analyse des coups et variantes | Vérifier les conseils |
 | 0.12 | Puzzles tactiques vérifiés | Résoudre et réfuter |
 | 0.13 | Génération automatique | Évaluer les puzzles |

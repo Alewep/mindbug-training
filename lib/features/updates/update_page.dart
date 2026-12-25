@@ -77,12 +77,13 @@ class UpdateService extends ChangeNotifier {
     if(!auto)return;
     final r=await check(quiet:true);
     if(r==null||!context.mounted||ModalRoute.of(context)?.isCurrent!=true)return;
+    final shellContext=context;
     await showDialog<void>(context:context,builder:(context)=>AlertDialog(
       title:const Text('Mise à jour disponible'),
       content:Text('Version installée : $version\nNouvelle version : ${r.version}\n\n${r.notes.isEmpty?"Une nouvelle APK est disponible.":r.notes.length>400?r.notes.substring(0,400):r.notes}'),
       actions:[
         TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Plus tard')),
-        FilledButton(onPressed:(){Navigator.pop(context);Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const UpdatePage()));},child:const Text('Voir la mise à jour')),
+        FilledButton(onPressed:(){Navigator.pop(context);Navigator.of(shellContext).push(MaterialPageRoute<void>(builder:(_)=>const UpdatePage()));},child:const Text('Voir la mise à jour')),
       ]));
   }
 }

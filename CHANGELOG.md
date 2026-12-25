@@ -1,4 +1,8 @@
 # Changelog
+## 0.10.2 — Mises à jour
+- Vérification au lancement et manuelle, téléchargements Wi-Fi, validation SHA-256 et certificat, installation Android confirmée.
+- Publication GitHub Releases uniquement avec clé permanente, script de configuration et documentation.
+- Correctifs du plateau adaptatif et tests sur petit écran.
 ## 0.10.1 — Interface combat
 - Plateau adaptatif unique, sans défilement ni zoom obligatoire.
 - Annonces des événements, snapshots intermédiaires, choix par popup, sons Android et mode pas à pas.
