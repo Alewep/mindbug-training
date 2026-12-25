@@ -10,6 +10,7 @@ class MainActivity : FlutterActivity() {
     private var tones: ToneGenerator? = null
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        AppUpdater(this).register(flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mindbug_training/battle_audio")
             .setMethodCallHandler { call, result ->
                 if (call.method != "play") { result.notImplemented(); return@setMethodCallHandler }

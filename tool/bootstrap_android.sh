@@ -10,3 +10,5 @@ cp -R "$tmp/mindbug_training/android" ./android
 cp "$tmp/mindbug_training/.metadata" ./.metadata
 fi
 cp tool/android/MainActivity.kt android/app/src/main/kotlin/fr/alewep/mindbug_training/MainActivity.kt
+cp tool/android/AppUpdater.kt android/app/src/main/kotlin/fr/alewep/mindbug_training/AppUpdater.kt
+python3 tool/android/patch_manifest.py

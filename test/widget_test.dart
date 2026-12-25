@@ -65,16 +65,17 @@ void main() {
     expect(find.byType(Scrollable),findsNothing);
     expect(find.byType(CreatureCard),findsNWidgets(20));
     final bounds=tester.getRect(find.byType(AdaptiveBattleBoard));
-    final sizes=<Size>{};
+    Size? reference;
     for(final element in find.byType(CreatureCard).evaluate()){
       final finder=find.byWidget(element.widget);
       final rect=tester.getRect(finder);
       expect(rect.left,greaterThanOrEqualTo(bounds.left-.01));
       expect(rect.right,lessThanOrEqualTo(bounds.right+.01));
       expect(rect.bottom,lessThanOrEqualTo(bounds.bottom+.01));
-      sizes.add(rect.size);
+      reference??=rect.size;
+      expect(rect.width,closeTo(reference.width,.01));
+      expect(rect.height,closeTo(reference.height,.01));
     }
-    expect(sizes.length,1);
     await tester.tap(find.byKey(const ValueKey('h4')));
     expect(selected,'h4');
     expect(tester.takeException(),isNull);

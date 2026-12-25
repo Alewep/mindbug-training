@@ -12,7 +12,7 @@ class BoardFit {
   final int columns;
   const BoardFit(this.width,this.columns);
   static const double gap=4;
-  static const double overhead=107;
+  static const double overhead=117;
   int rows(int n)=>n==0?0:(n+columns-1)~/columns;
   double height(int n)=>n==0?18:rows(n)*width*1.53+(rows(n)-1)*gap;
   static BoardFit calculate(double availableWidth,double availableHeight,List<int> counts){
@@ -37,7 +37,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
     required this.enemyHand,required this.enemyDeck,required this.ownDeck,
     required this.enemyDiscard,required this.ownDiscard,required this.enemyName,required this.ownName,
     required this.status,this.targets=const{},this.highlight,this.onCard});
-  Widget bar(String name,int hp,int bugs,int hand,int deck,int discard)=>SizedBox(height:32,
+  Widget bar(String name,int hp,int bugs,int hand,int deck,int discard)=>SizedBox(height:37,
     child:Row(children:[
       Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:13),maxLines:1),
