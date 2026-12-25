@@ -1,10 +1,7 @@
 # Mindbug Training
 
-Application Android Flutter d'entraînement à Mindbug, non officielle.
+Application Android Flutter non officielle. V0.1 : navigation et socle technique, pas encore de combat.
 
-## V0.1
-Socle technique : menu sombre, navigation et compilation APK. Le combat, les cartes jouables, l'IA et les puzzles ne sont pas encore implémentés.
+[Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN.md)
 
-Voir [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md) et [DESIGN.md](DESIGN.md).
-
-Les APK de test seront disponibles dans [GitHub Actions](https://github.com/Alewep/mindbug-training/actions). Aucun visuel officiel n'est inclus.
+APK de test : [GitHub Actions](https://github.com/Alewep/mindbug-training/actions). Télécharger l'artefact ZIP du workflow réussi, puis extraire et installer l'APK. Sans clé de développement persistante, une mise à jour peut nécessiter une désinstallation.
