@@ -1,0 +1,45 @@
+name: Android APK (test)
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: bash tool/bootstrap_android.sh
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Restore persistent development signing key (optional)
+        env:
+          ANDROID_DEBUG_KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$ANDROID_DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
+            chmod 600 "$HOME/.android/debug.keystore"
+            keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+          else
+            echo '::warning::No persistent test signing key. APK upgrades may require uninstalling.'
+          fi
+      - run: flutter build apk --debug --build-number="$GITHUB_RUN_NUMBER"
+      - run: cp build/app/outputs/flutter-apk/app-debug.apk "Mindbug-Training-0.1.0-${GITHUB_RUN_NUMBER}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mindbug-training-android-${{ github.run_number }}
+          path: Mindbug-Training-*.apk
+          if-no-files-found: error
