@@ -387,7 +387,7 @@ class Game {
           switch(mechanic(u)){
             case 'garden_discard':
               final count=own.board.fold<int>(0,(n,c)=>n+c.tokens);
-              if(count>0)prepend([Task('garden_discard',1-p,n:min(count,opp.hand.length))]);
+              if(count>0&&opp.hand.isNotEmpty)prepend([Task('garden_discard',1-p,n:min(count,opp.hand.length))]);
             case 'paid_recover':if(u.tokens>0){u.tokens--;prepend([Task('paid_recover',p,id:u.uid)]);}
             case 'paid_unused':if(u.tokens>0){u.tokens--;if(unused.isNotEmpty){own.hand.add(unused.removeAt(0));emit('effect','Pioche inutilisée',playerName(p));}}
             case 'marmite':prepend([Task('marmite_token',p,id:u.uid)]);
