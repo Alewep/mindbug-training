@@ -225,17 +225,18 @@ class _AdaptiveBattleBoardState extends State<AdaptiveBattleBoard>{
           zone(context,hand,fit,'hand',handScroll),
         ]),
         if(hasImpact)Positioned.fill(child:impact(context,rects,areaWidth,c.maxHeight,ownTop+fit.rowHeight+BoardFit.barHeight/2)),
-        if(pending!=null)Positioned(left:0,right:0,top:fieldCenter-(overlayWidth*1.53+36)/2,height:overlayWidth*1.53+36,child:IgnorePointer(child:Center(
+        if(pending!=null)Positioned(left:0,right:0,top:fieldCenter-(overlayWidth*1.53+36)/2,height:overlayWidth*1.53+36,child:Center(
           child:Container(key:const ValueKey('mindbug-overlay'),padding:const EdgeInsets.all(6),
             decoration:BoxDecoration(color:AppTheme.surface,borderRadius:BorderRadius.circular(12),
               border:Border.all(color:const Color(0xFFC6A9EC),width:2),
               boxShadow:const [BoxShadow(color:Colors.black54,blurRadius:12,spreadRadius:2)]),
             child:Column(mainAxisSize:MainAxisSize.min,children:[
               Text(tr('Mindbug ?','Mindbug?'),style:const TextStyle(color:Color(0xFFC6A9EC),fontWeight:FontWeight.bold,fontSize:12)),
-              animatedCard(context,pending!,overlayWidth),
+              CreatureCard(key:ValueKey(pending!.id),card:pending!,width:overlayWidth,
+                onLongPress:widget.onCardDetails==null?null:()=>widget.onCardDetails!(pending!)),
             ]),
           ),
-        ))),
+        )),
         if(discardOptions.isNotEmpty)Positioned(left:0,right:0,top:fieldCenter-(fit.rowHeight+32)/2,height:fit.rowHeight+32,child:Center(child:Container(
           key:const ValueKey('discard-overlay'),padding:const EdgeInsets.symmetric(vertical:6),
           decoration:BoxDecoration(color:AppTheme.surface,border:Border.all(color:AppTheme.accent),borderRadius:BorderRadius.circular(10)),
