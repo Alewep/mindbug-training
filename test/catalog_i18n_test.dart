@@ -47,7 +47,7 @@ void main(){
   });
   testWidgets('Switch UI to English and save preference',(tester)async{
     SharedPreferences.setMockInitialValues({});
-    await DataStore.instance.initialize();
+    await tester.runAsync(() async {await DataStore.instance.initialize();});
     await tester.pumpWidget(const MindbugTrainingApp());
     await tester.pumpAndSettle();
     expect(find.text('Accueil'),findsOneWidget);
