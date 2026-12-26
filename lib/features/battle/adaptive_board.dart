@@ -29,6 +29,8 @@ class AdaptiveBattleBoard extends StatefulWidget {
   final List<CardViewData> enemy,own,hand,discardOptions;
   final CardViewData? pending;
   final Set<String> selectedIds;
+  final Map<String,double> advice;
+  final Set<String> recommended;
   final String? collisionTargetId;
   final bool? directTargetIsEnemy;
   final int enemyHp,ownHp,enemyBugs,ownBugs,enemyHand,enemyDeck,ownDeck,enemyDiscard,ownDiscard;
@@ -44,7 +46,7 @@ class AdaptiveBattleBoard extends StatefulWidget {
     required this.enemyHand,required this.enemyDeck,required this.ownDeck,
     required this.enemyDiscard,required this.ownDiscard,required this.enemyName,required this.ownName,
     required this.status,this.targets=const{},this.highlight,this.onCard,this.onCardDetails,this.animatedId,this.animationKind,this.animationSerial=0,this.animationColor=AppTheme.accent,
-    this.pending,this.discardOptions=const[],this.selectedIds=const{},this.collisionTargetId,this.directTargetIsEnemy});
+    this.pending,this.discardOptions=const[],this.selectedIds=const{},this.advice=const{},this.recommended=const{},this.collisionTargetId,this.directTargetIsEnemy});
   @override State<AdaptiveBattleBoard> createState()=>_AdaptiveBattleBoardState();
 }
 class _AdaptiveBattleBoardState extends State<AdaptiveBattleBoard>{
@@ -100,10 +102,18 @@ class _AdaptiveBattleBoardState extends State<AdaptiveBattleBoard>{
       AnimatedSwitcher(duration:const Duration(milliseconds:220),child:Text('$bugs',key:ValueKey(bugs),style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17))),const SizedBox(width:3),
     ]));
   Widget animatedCard(BuildContext context,CardViewData card,double width,{double? height,Set<String> hidden=const{}}){
-    final child=CreatureCard(key:ValueKey(card.id),card:card,width:width,height:height,
+    final creature=CreatureCard(key:ValueKey(card.id),card:card,width:width,height:height,
       selected:selectedIds.contains(card.id)||highlight==card.id,target:targets.contains(card.id),
       onTap:onCard==null?null:()=>onCard!(card),
       onLongPress:widget.onCardDetails==null?null:()=>widget.onCardDetails!(card));
+    final points=widget.advice[card.id];
+    final child=points==null?creature:Stack(children:[creature,
+      Positioned(bottom:2,left:2,right:2,child:IgnorePointer(child:Container(
+        padding:const EdgeInsets.symmetric(vertical:2),decoration:BoxDecoration(
+          color:widget.recommended.contains(card.id)?AppTheme.accent:AppTheme.background.withValues(alpha:.94),
+          borderRadius:BorderRadius.circular(4)),child:Text('${points>=0?"+":""}${points.toStringAsFixed(0)}',
+            textAlign:TextAlign.center,style:TextStyle(fontSize:11,fontWeight:FontWeight.bold,
+              color:widget.recommended.contains(card.id)?AppTheme.background:points>=0?AppTheme.accent:const Color(0xFFE68585))))))]);
     if(hidden.contains(card.id))return Opacity(opacity:0,child:ExcludeSemantics(child:IgnorePointer(child:child)));
     if(card.id!=animatedId)return child;
     final reduced=MediaQuery.of(context).disableAnimations;
