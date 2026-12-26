@@ -1,13 +1,80 @@
-# Protocole fixé avant résultats — quiescence V0.11.2
+# Étude contrôlée — quiescence V0.11.2
 
-Question primaire : à budget de réflexion identique, la quiescence améliore-t-elle le score en match direct ?
+**Question primaire :** à budget de réflexion identique, la quiescence améliore-t-elle le score en match direct ?
 
-- A : sampled minimax sans Q ; B : même code avec Q. Petit réseau embarqué [582,32,1], mêmes poids, règles, deux mondes échantillonnés, recherche itérative, mêmes limites de nœuds. Pas de nouvel entraînement. Pas de changement de l'application.
-- Primaire : 1000 tirages initiaux indépendants, 2 parties par tirage (inversion des camps), P25 maximum, 250 ms par décision non forcée et par IA sur serveur. Cette limite plus courte que le réglage de téléphone permet de mesurer le coût d'opportunité de Q sans attendre systématiquement P25.
-- Secondaire : 1000 autres tirages, mêmes appariements, P5 pour les deux IA, plafond de sécurité 2000 ms. Si un choix non forcé n'atteint pas P5, le protocole secondaire n'est pas strictement respecté et le rapport le signale.
-- Chaque paire utilise le même seed de partie et les mêmes flux pseudo-aléatoires par siège. L'ordre des deux matchs alterne ; des trajectoires divergentes ne peuvent évidemment pas utiliser des états cachés identiques à chaque décision. Les graines sont fixées avant collecte. Pas d'arrêt anticipé ou de remplacement des parties perdues.
-- 500 décisions maximum par partie ; une partie interrompue est signalée comme non terminée, jamais comptée comme nulle ou remplacée. Le rapport donne les bornes pessimiste/optimiste sur toutes les parties ; une conclusion confirmatoire est suspendue si une partie est inachevée.
-- Score B = (victoires + 0,5 × nulles)/parties terminées, calculé par paire complète. Bootstrap percentile à 95 % avec 20 000 rééchantillonnages des paires entières. Pas de test naïf sur 2000 parties indépendantes. Les deux expériences ont des graines distinctes. Le protocole primaire est le seul critère de décision principal.
-- Marge pratique fixée à 3 points de pourcentage de score autour de 50 %. Gain si score ≥ 53 % et borne inférieure > 50 % ; dommage si score ≤ 47 % et borne supérieure < 50 % ; équivalence pratique si tout l'IC est inclus dans [47 %,53 %] ; sinon résultat non concluant. Ce seuil est une règle de décision, pas une preuve que le gain réel est ≥ 3 points.
-- Enregistrer score, profondeur moyenne réellement achevée, part de P0, nœuds, temps, dépassements, taux de profondeur cible non atteinte. Mesures par choix non forcé ; parties sans choix non forcé ne biaisent pas le dénominateur.
-- 16 jobs, 8 shards par protocole, 125 paires par shard, agrégation vérifiant toutes les graines, camps et paires. Publier les données par partie et rapport global. Les mesures de temps de serveur ne sont pas un benchmark Android ; l'expérience ne démontre ni une force absolue ni une amélioration sur d'autres réseaux, rotations ou budgets.
+Protocole fixé avant résultats. Aucun changement de méthode ni de seuils.
+
+## Comparaison
+
+| Paramètre | Temps égal (primaire) | Profondeur égale (secondaire) |
+|---|---:|---:|
+| Tirages indépendants | 1 000 | 1 000 autres |
+| Parties par tirage | 2 | 2 |
+| Total | 2 000 | 2 000 |
+| Profondeur max | 25 | 5 |
+| Budget par choix non forcé | 250 ms | 2 000 ms |
+| IA A | Sans Q | Sans Q |
+| IA B | Avec Q | Avec Q |
+
+**Constantes :** petit réseau [582,32,1], poids identiques, moteur identique, deux mondes, recherche itérative, mêmes limites de nœuds.
+
+- Pas de nouvel entraînement ni de modification de l'application.
+- Budget primaire plus court que sur téléphone ; mesure du coût d'opportunité.
+- Si P5 n'est pas atteint dans le protocole secondaire, déviation signalée.
+
+## Appariement
+
+```mermaid
+flowchart TD
+    A["Tirage initial indépendant"] --> B["Partie 1 : A vs B"]
+    A --> C["Partie 2 : B vs A"]
+    B --> D["Score moyen de la paire"]
+    C --> D
+    D --> E["Bootstrap des paires entières"]
+```
+
+- Même graine de partie et mêmes flux RNG par siège au sein de chaque paire.
+- Ordre des deux matchs alterné ; trajectoires divergentes, états cachés non identiques à chaque décision.
+- Graines fixées avant collecte ; plages distinctes par protocole.
+- Pas d'arrêt anticipé ni de remplacement des parties perdues.
+- 500 décisions maximum ; partie interrompue ≠ partie nulle.
+- Partie inachevée : bornes pessimiste/optimiste sur toutes les parties ; pas de conclusion confirmatoire.
+
+## Analyse statistique
+
+| Indicateur | Méthode |
+|---|---|
+| Score B | (victoires + 0,5 × nulles) / parties terminées, par paire complète |
+| Unité d'échantillonnage | Paire entière, pas partie individuelle |
+| Intervalle de confiance | Bootstrap percentile à 95 % |
+| Rééchantillonnages | 20 000 |
+| Marge pratique | ±3 points autour de 50 % |
+
+| Conclusion | Condition |
+|---|---|
+| Gain | Score ≥ 53 % ET borne basse > 50 % |
+| Dégradation | Score ≤ 47 % ET borne haute < 50 % |
+| Équivalence pratique | IC entier dans [47 %, 53 %] |
+| Non concluant | Autres cas ou déviation du protocole |
+
+Le protocole primaire est le seul critère de décision principal. Le seuil de gain ne prouve pas que le gain réel atteint 3 points.
+
+## Mesures de calcul
+
+- Profondeur moyenne achevée et taux de cible non atteinte.
+- Retours de secours P0.
+- Temps, nœuds, dépassements.
+- Dénominateur : choix non forcés ; pas les décisions automatiques.
+
+## Exécution
+
+| Élément | Valeur |
+|---|---:|
+| Jobs | 16 |
+| Shards par protocole | 8 |
+| Paires par shard | 125 |
+| Total | 4 000 parties |
+
+- Agrégation : vérification des graines, camps et paires ; données par partie et rapport global.
+- [Suivi GitHub Actions](https://github.com/Alewep/mindbug-training/actions/runs/51979448259).
+- Mesures serveur, pas Android ; résultats limités au réseau, à la rotation et aux budgets testés.
