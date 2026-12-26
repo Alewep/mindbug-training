@@ -1,6 +1,6 @@
 # Mindbug Training
 
-Application Android Flutter non officielle. V0.10.7 expérimentale : catalogue, rotations JSON, parties locales, Minimax et IA à information cachée.
+Application Android Flutter non officielle. V0.10.8 expérimentale : catalogue, rotations JSON, parties locales, Minimax et IA à information cachée.
 
 Interface combat : plateau unique adaptatif, rangées stables de cinq cartes visibles, défilement horizontal indépendant au-delà, sélection directe des cartes puis confirmation contextuelle, carte Mindbug en superposition temporaire au centre, sans déplacement du plateau, collision des créatures avec recul et fondu des destructions, sons synthétiques synchronisés et désactivables. Le nombre de cartes ne change pas leur taille ; toucher une carte affiche son texte et ses actions sans zoom.
 
@@ -13,3 +13,7 @@ APK : [GitHub Actions](https://github.com/Alewep/mindbug-training/actions). Tél
 
 ## Mises à jour intégrées
 Voir [UPDATES.md](UPDATES.md) pour configurer la signature permanente et les publications automatiques. APK signées : [Releases](https://github.com/Alewep/mindbug-training/releases). Les artefacts de test restent dans Actions.
+
+## Recherche optimisée V0.10.8
+
+Les réseaux V4 existants sont conservés sans réentraînement. Les simulations n'enregistrent plus de journal ni d'événements visuels ; l'évaluation neuronale accumule directement les caractéristiques non nulles et réutilise ses buffers. La recherche échantillonnée utilise deux mondes indépendants, des tables de transposition exactes et des coupures alpha-bêta, sans supprimer arbitrairement de coups. Le menu propose la profondeur 4 et 5 et un temps maximal distinct (0,5 à 8 s). Par défaut : petit réseau, profondeur 4, 2 s. Le journal indique la profondeur réellement terminée, les nœuds explorés et le temps de calcul. Une profondeur cible n'est jamais garantie dans le budget. Les APK de test sont désormais compilées en Release AOT avec la signature de test ; elles ne sont pas publiées comme Releases officielles. Le workflow search-benchmark compare les versions V0.10.7 et V0.10.8 en AOT sur les mêmes positions et les mêmes modèles, sans relancer l'entraînement.
