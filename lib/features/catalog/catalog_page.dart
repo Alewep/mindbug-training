@@ -40,6 +40,7 @@ class _CatalogPageState extends State<CatalogPage>{
                 Text(c.effect.isEmpty?tr('Aucun effet textuel','No ability text'):c.effect),
                 Text(tr('Extension : ${c.extension??"à confirmer"} · Révision ${c.revision}','Set: ${c.extension??"unconfirmed"} · Revision ${c.revision}')),
                 Text(tr('Données issues des captures, à vérifier.','Data from screenshots, pending verification.')),
+                if(AppLanguage.english&&c.englishNameStatus!=null&&c.englishNameStatus!='official')const Text('English name provisional; official spelling not verified.'),
               ])))));
       })),
     ]);
