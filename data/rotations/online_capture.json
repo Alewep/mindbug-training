@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "id": "online_capture",
+  "revision": 4,
+  "type": "observed",
+  "complete": false,
+  "cards": [
+    {
+      "id": "apple_bot",
+      "copies": 2
+    },
+    {
+      "id": "space_whale",
+      "copies": 2
+    },
+    {
+      "id": "atomic_blueberry",
+      "copies": 1
+    },
+    {
+      "id": "eighth_gardener",
+      "copies": 1
+    },
+    {
+      "id": "klepto_veggies",
+      "copies": 2
+    },
+    {
+      "id": "corn_missile",
+      "copies": 1
+    },
+    {
+      "id": "grape_sentinel",
+      "copies": 2
+    },
+    {
+      "id": "mutant_leeks",
+      "copies": 2
+    },
+    {
+      "id": "olive_drones",
+      "copies": 1
+    },
+    {
+      "id": "nut_astronaut",
+      "copies": 1
+    },
+    {
+      "id": "bean_droid",
+      "copies": 2
+    },
+    {
+      "id": "cyborg_onions",
+      "copies": 1
+    },
+    {
+      "id": "bionic_cauliflower",
+      "copies": 2
+    },
+    {
+      "id": "cinnamon_monk",
+      "copies": 2
+    },
+    {
+      "id": "fig_guru",
+      "copies": 1
+    },
+    {
+      "id": "kiwi",
+      "copies": 1
+    },
+    {
+      "id": "melon_master",
+      "copies": 2
+    },
+    {
+      "id": "peach_guardian",
+      "copies": 1
+    },
+    {
+      "id": "unidentified_fruit",
+      "copies": 1
+    },
+    {
+      "id": "pomegranate_grenade",
+      "copies": 1
+    },
+    {
+      "id": "tuber_cthulhu",
+      "copies": 2
+    },
+    {
+      "id": "psycho_romanesco",
+      "copies": 1
+    },
+    {
+      "id": "plant_portal",
+      "copies": 2
+    },
+    {
+      "id": "pot_trooper",
+      "copies": 1
+    },
+    {
+      "id": "clockwork_orange",
+      "copies": 1
+    },
+    {
+      "id": "plum_commando",
+      "copies": 1
+    },
+    {
+      "id": "chloroclaw",
+      "copies": 1
+    },
+    {
+      "id": "rhubarb_barbarian",
+      "copies": 1
+    },
+    {
+      "id": "octopus",
+      "copies": 1
+    },
+    {
+      "id": "seed_ninja",
+      "copies": 2
+    },
+    {
+      "id": "artichoke_brawler",
+      "copies": 2
+    },
+    {
+      "id": "vanilla_annihilator",
+      "copies": 2
+    }
+  ],
+  "names": {
+    "fr": "Online — captures utilisateur",
+    "en": "Online — user captures"
+  }
+}
