@@ -1,7 +1,63 @@
-# Neural Eval V4
+# Laboratoire IA — Neural Eval V4
 
-100 000 parties terminées, moteur V4, 32 identifiants anglais et 46 exemplaires. Jusqu'à 16 positions par partie, séparation train/validation/test par partie entière. Les parties interrompues à 500 décisions sont remplacées, et leur nombre est enregistré. Encodage commun Dart : 582 composantes (18 statistiques, 20 phases, 544 composantes catégorielles), identités adverses cachées exclues, comptes des cartes cachées inclus. Politique de génération : heuristique profondeur 2, deux mondes échantillonnés, exploration 15 %.
+## Données
 
-Architectures 582-32-1 et 582-128-64-32-1, Adam, dropout, L2 et arrêt anticipé. 8 confrontations indépendantes de 200 parties chacune (1600 parties) : référence aléatoire, heuristique, réseaux directs et profondeur 2. Les modes de recherche échantillonnée du tournoi partagent le code de l'application.
+| Paramètre | Valeur |
+|---|---:|
+| Parties terminées | 100 000 |
+| Positions | 1 597 553 |
+| Cartes / exemplaires | 32 / 46 |
+| Positions par partie | 16 maximum |
+| Politique | Heuristique P2 |
+| Mondes échantillonnés | 2 |
+| Exploration aléatoire | 15 % |
+| Limite par partie | 500 décisions |
 
-Le workflow teste la chaîne sur 50 parties avant la génération complète. Il publie les poids et rapports comme artefact, puis vérifie la compatibilité et le log-loss de test face à la prédiction constante. Uniquement pour 100 000 parties terminées, il intègre les vrais poids dans assets/models/, lance flutter analyze et flutter test, puis pousse les poids et déclenche android.yml. Si main a changé entre-temps, l'intégration s'arrête pour éviter d'intégrer des poids sur un moteur modifié ; les artefacts restent disponibles. Les modèles antérieurs restent accessibles dans les historiques GitHub Actions. Aucun Elo officiel ne découle de ce tournoi expérimental.
+- Partie interrompue : remplacée et comptabilisée.
+- Séparation train/validation/test par partie entière.
+- Identités cachées exclues ; nombres de cartes cachées inclus.
+
+## Entrées du réseau
+
+| Composante | Dimension |
+|---|---:|
+| Statistiques | 18 |
+| Phases | 20 |
+| Catégories et états des cartes | 544 |
+| **Total** | **582** |
+
+## Modèles embarqués
+
+| | Petit | Profond |
+|---|---:|---:|
+| Architecture | 582 → 32 → 1 | 582 → 128 → 64 → 32 → 1 |
+| Paramètres | 18 689 | 84 993 |
+| Exactitude test | 72,69 % | 72,63 % |
+| Log-loss test | 0,5231 | 0,5246 |
+
+Optimisation : Adam, dropout, L2, arrêt anticipé.
+
+## Chaîne de production
+
+```mermaid
+flowchart TD
+    A["Smoke test : 50 parties"] --> B["100 000 parties"]
+    B --> C["Encodage Dart commun"]
+    C --> D["Entraîner les deux réseaux"]
+    D --> E["Validation sur test"]
+    E --> F["Tournoi : 8 × 200 parties"]
+    F --> G["Artefact poids + rapports"]
+    G --> H{"Compatibilité, log-loss et main inchangée ?"}
+    H -->|Oui| I["Intégrer assets/models"]
+    I --> J["flutter analyze + test"]
+    J --> K["Commit puis workflow Android"]
+    H -->|Non| L["Conserver seulement les artefacts"]
+```
+
+- Poids réels uniquement, intégration conditionnelle.
+- Anciens modèles dans l'historique GitHub Actions.
+- Tournoi de référence : 1 600 parties ; pas d'Elo officiel.
+- Les appels directs historiques à `sampledDecision` conservent l'horizon sans Q.
+- Prochain entraînement : à décider après l'étude quiescence.
+
+[Résultats détaillés](../../RESULTS.md) · [Étude quiescence](../QUIESCENCE_STUDY.md)
