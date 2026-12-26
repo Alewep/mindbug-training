@@ -56,7 +56,7 @@ class _Minimax {
   _Minimax(this.player,this.budget,this.model);
   void tick(){
     nodes++;
-    if(nodes>150000||watch.elapsedMilliseconds>=budget)throw _Timeout();
+    if(nodes>1000000||((nodes&31)==0&&watch.elapsedMilliseconds>=budget))throw _Timeout();
   }
   List<Move> ordered(Game g,Move? preferred){
     final moves=g.legal().toList();
@@ -83,7 +83,7 @@ class _Minimax {
     double best=maximizing?double.negativeInfinity:double.infinity;
     Move? bestMove;
     for(final m in ordered(g,entry?.best)){
-      final v=search(g.after(m),depth-1,alpha,beta);
+      final v=search(g.afterLegal(m),depth-1,alpha,beta);
       if((maximizing&&v>best)||(!maximizing&&v<best)){best=v;bestMove=m;}
       if(maximizing){alpha=max(alpha,best);}else{beta=min(beta,best);}
       if(alpha>=beta)break;
@@ -101,7 +101,7 @@ class _Minimax {
       try{
         double candidateScore=double.negativeInfinity;Move candidate=best;
         for(final m in ordered(g,best)){
-          final v=search(g.after(m),d-1,candidateScore,double.infinity);
+          final v=search(g.afterLegal(m),d-1,candidateScore,double.infinity);
           if(v>candidateScore){candidateScore=v;candidate=m;}
         }
         best=candidate;bestScore=candidateScore;completed=d;
@@ -152,12 +152,12 @@ SearchResult hiddenSearch(SearchRequest r){
       }
       final arm=node[chosen]!;
       path.add(arm);nodes++;
-      g=g.after(choices[chosen]!);
+      g.applyLegal(choices[chosen]!);
       if(arm.visits==0){
         // Rollout from expansion, without storing hidden states.
         for(int j=ply+1;j<max(8,r.depth*3)&&g.winner<0;j++){
           final legal=g.legal();if(legal.isEmpty)break;
-          g=g.after(legal[random.nextInt(legal.length)]);nodes++;
+          g.applyLegal(legal[random.nextInt(legal.length)]);nodes++;
           if(watch.elapsedMilliseconds>=r.millis)break;
         }
         break;
@@ -181,8 +181,63 @@ double heuristicScore(Game g,int p){
   if(g.winner>=0)return g.winner==2?0:g.winner==p?1:-1;
   return (evaluate(g,p)/65).clamp(-.99,.99).toDouble();
 }
-/// Identical sampled-world search in the app and tournament. Depth 1 evaluates
-/// each legal action's immediate successor; higher depth explores replies.
+/// Independent deterministic worlds have independent transposition tables.
+class _SampleTree{
+  final int player;
+  final PositionScore score;
+  final void Function() tick;
+  final table=<String,_Entry>{};
+  final history=<Move,int>{};
+  _SampleTree(this.player,this.score,this.tick);
+  double look(Game g,int left,double alpha,double beta){
+    tick();
+    if(left<=0||g.winner>=0)return score(g,player);
+    final moves=g.legal();if(moves.isEmpty)return score(g,player);
+    // Exact state, including turn and RNG; do not merge distinct hidden worlds.
+    final key=left>=2?g.key:null;
+    final entry=key==null?null:table[key];
+    final a0=alpha,b0=beta;
+    if(entry!=null&&entry.depth==left){
+      if(entry.flag==0)return entry.score;
+      if(entry.flag==1)alpha=max(alpha,entry.score);
+      if(entry.flag==2)beta=min(beta,entry.score);
+      if(alpha>=beta)return entry.score;
+    }
+    if(moves.length>1){
+      int rank(Move m){
+        if(m==entry?.best)return 100000000;
+        return (history[m]??0)+(switch(m.kind){
+          'mindbug'||'action'||'hunt'||'destroy_target'||'control'=>12,
+          'attack'||'block'||'play'=>6,
+          _=>0,
+        });
+      }
+      // Avoid repeated comparator-side scoring.
+      final ranked=[for(int i=0;i<moves.length;i++)(move:moves[i],rank:rank(moves[i]),order:i)];
+      ranked.sort((a,b){final cmp=b.rank.compareTo(a.rank);return cmp==0?a.order.compareTo(b.order):cmp;});
+      for(int i=0;i<moves.length;i++){moves[i]=ranked[i].move;}
+    }
+    final maximizing=g.actor==player;
+    double v=maximizing?double.negativeInfinity:double.infinity;
+    Move? best;
+    for(final m in moves){
+      final next=look(g.afterLegal(m),left-1,alpha,beta);
+      if(best==null||(maximizing?next>v:next<v)){v=next;best=m;}
+      if(maximizing){alpha=max(alpha,v);}else{beta=min(beta,v);}
+      if(alpha>=beta){
+        if(history.length<4096)history.update(m,(x)=>min(100000,x+left*left),ifAbsent:()=>left*left);
+        break;
+      }
+    }
+    if(key!=null&&table.length<12000&&(entry==null||entry.depth<=left)){
+      table[key]=_Entry(left,v,v<=a0?2:v>=b0?1:0,best);
+    }
+    return v;
+  }
+}
+/// Iterative search in sampled worlds. Root pruning uses the maximum possible
+/// score (+1) of each unevaluated world, so no promising root is discarded.
+/// All scores passed to this function must be in [-1,1].
 SearchResult sampledDecision(GameObservation obs,int player,int depth,Random rng,PositionScore score,
     {int worlds=2,int? millis,bool iterative=false}){
   final roots=obs.legal;
@@ -191,35 +246,39 @@ SearchResult sampledDecision(GameObservation obs,int player,int depth,Random rng
   final watch=Stopwatch()..start();
   final samples=List.generate(worlds,(_)=>obs.sample(rng));
   int nodes=0,completed=0;
-  Move best=roots.first;double value=0;
-  double look(Game g,int left,double alpha,double beta){
+  void tick(){
     nodes++;
-    if(millis!=null&&(nodes>150000||watch.elapsedMilliseconds>=millis))throw _Timeout();
-    if(left<=0||g.winner>=0)return score(g,player);
-    final moves=g.legal();if(moves.isEmpty)return score(g,player);
-    final maximizing=g.actor==player;
-    double v=maximizing?double.negativeInfinity:double.infinity;
-    for(final m in moves){
-      final next=look(g.after(m),left-1,alpha,beta);
-      if(maximizing){v=max(v,next);alpha=max(alpha,v);}else{v=min(v,next);beta=min(beta,v);}
-      if(alpha>=beta)break;
-    }
-    return v;
+    // A monotonic clock check every 32 nodes reduces hot-loop overhead.
+    if(millis!=null&&(nodes>1000000||((nodes&31)==0&&watch.elapsedMilliseconds>=millis)))throw _Timeout();
   }
+  final trees=List.generate(worlds,(_)=>_SampleTree(player,score,tick));
+  // Root successors are immutable to the search; build only once per world.
+  final children=[for(final world in samples)[for(final root in roots)world.afterLegal(root)]];
+  var order=List.generate(roots.length,(i)=>i);
+  int bestIndex=0;double value=0;
   for(int d=iterative?1:depth;d<=depth;d++){
-    final sums=List<double>.filled(roots.length,0);
+    final sums=List<double>.filled(roots.length,double.negativeInfinity);
     try{
-      for(final world in samples){
-        for(int i=0;i<roots.length;i++){
-          sums[i]+=look(world.after(roots[i]),d-1,double.negativeInfinity,double.infinity);
+      double bestSum=double.negativeInfinity;int candidate=order.first;
+      for(final i in order){
+        double sum=0;bool rejected=false;
+        for(int w=0;w<worlds;w++){
+          final remaining=worlds-w-1;
+          // Strict inequality protects original root-order tie breaking.
+          final bound=bestSum-sum-remaining-1e-12;
+          final v=trees[w].look(children[w][i],d-1,bound,double.infinity);
+          sum+=v;
+          if(sum+remaining<bestSum-1e-12){rejected=true;break;}
         }
+        if(rejected)continue;
+        sums[i]=sum;
+        if(sum>bestSum||(sum==bestSum&&i<candidate)){bestSum=sum;candidate=i;}
       }
-      int index=0;
-      for(int i=1;i<sums.length;i++){if(sums[i]>sums[index])index=i;}
-      best=roots[index];value=sums[index]/worlds;completed=d;
+      bestIndex=candidate;value=bestSum/worlds;completed=d;
+      order.sort((a,b){final c=sums[b].compareTo(sums[a]);return c==0?a.compareTo(b):c;});
     }on _Timeout{break;}
   }
-  return SearchResult(best,value,nodes,completed,depth==1?'Greedy (sampled)':'Sampled minimax');
+  return SearchResult(roots[bestIndex],value,nodes,completed,depth==1?'Greedy (sampled)':'Sampled minimax');
 }
 SearchResult search(SearchRequest request){
   final model=request.model;
