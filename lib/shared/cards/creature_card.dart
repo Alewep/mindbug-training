@@ -43,7 +43,7 @@ class CreatureCard extends StatelessWidget {
                     ]))),
                   OctoniteCounter(count: card.octonite, size: 25 * scale),
                 ])),
-                SizedBox(height: (battle ? 37 : 33) * scale, child: Center(
+                SizedBox(height: (battle ? 47 : 33) * scale, child: Center(
                   child: Text(card.name, maxLines: battle ? 3 : 2, overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center, style: TextStyle(fontSize: (battle ? 14 : 12) * scale,
                       fontWeight: FontWeight.w700, height: 1.12)))),
