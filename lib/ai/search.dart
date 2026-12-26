@@ -127,7 +127,7 @@ SearchResult hiddenSearch(SearchRequest r){
   String? rootKey;
   final rootMoveKeys=<Move,String>{};
   while(iterations<600&&watch.elapsedMilliseconds<r.millis){
-    var g=obs.sample(random);
+    final g=obs.sample(random);
     rootKey??=informationKey(g,g.actor);
     for(final m in roots){rootMoveKeys[m]=informationMove(g,m);}
     final path=<_Arm>[];
