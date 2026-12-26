@@ -16,9 +16,10 @@ class GamePage extends StatefulWidget {
   final Game game;
   final AiMode mode;
   final int depth;
+  final int? budgetMs;
   final NeuralModel? model;
   final String modelId;
-  const GamePage({super.key,required this.game,required this.mode,required this.depth,this.model,this.modelId='heuristic'});
+  const GamePage({super.key,required this.game,required this.mode,required this.depth,this.model,this.modelId='heuristic',this.budgetMs});
   @override State<GamePage> createState()=>_GamePageState();
 }
 class _GamePageState extends State<GamePage>{
@@ -121,15 +122,20 @@ class _GamePageState extends State<GamePage>{
       final moves=game.legal();await _present(moves[random.nextInt(moves.length)]);return;
     }
     final worker=SearchJob();job=worker;
-    final duration=switch(widget.depth){1=>350,2=>700,3=>900,5=>1600,_=>2600};
+    final duration=widget.budgetMs??switch(widget.depth){1=>350,2=>700,3=>900,5=>1600,_=>2600};
     final request=widget.mode==AiMode.hidden||widget.mode==AiMode.sampled
       ?SearchRequest.hidden(GameObservation.fromGame(game,1),player:1,depth:widget.depth,millis:duration,seed:random.nextInt(1<<30),model:widget.model,sampled:widget.mode==AiMode.sampled)
       :SearchRequest.full(game.clone(),player:1,depth:widget.depth,millis:duration,model:widget.model);
     try{
+      final watch=Stopwatch()..start();
       final result=await worker.run(request);
       if(!mounted||current!=ticket)return;
       job=null;
-      if(result!=null&&game.legal().contains(result.move)){await _present(result.move);}
+      if(result!=null&&game.legal().contains(result.move)){
+        final level=widget.mode==AiMode.hidden?tr('${result.depth} simulations','${result.depth} simulations'):tr('Profondeur ${result.depth}/${widget.depth}','Depth ${result.depth}/${widget.depth}');
+        journal.add(BattleEvent('effect',tr('Calcul IA','AI search'), '$level · ${result.nodes} n · ${watch.elapsedMilliseconds} ms'));
+        await _present(result.move);
+      }
       else{setState((){thinking=false;paused=true;error=tr('Recherche annulée ou action non valide.','Search cancelled or invalid action.');});}
     }catch(e){
       if(!mounted||current!=ticket)return;
