@@ -55,7 +55,7 @@ Future<void> main(List<String> args)async{
       finished++;wins[g.winner]++;splits[split]=splits[split]!+1;
       positions.shuffle(sampleRng);
       for(final row in positions.take(16)){
-        row['target']=g.winner==2?.5:g.winner==row['player']?1.0:0.0;
+        row['target']=g.winner==2 ? 0.5 : g.winner==row['player'] ? 1.0 : 0.0;
         out.writeln(jsonEncode(row));rows++;
       }
       if(finished%100==0){stdout.writeln('Shard $shard: $finished/$count, positions=$rows, P=${depthSum/max(1,choices)}');await out.flush();}
