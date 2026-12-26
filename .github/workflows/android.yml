@@ -59,8 +59,11 @@ jobs:
               printf '%s' "$DEBUG_KEY" | base64 --decode > "$HOME/.android/debug.keystore"
               chmod 600 "$HOME/.android/debug.keystore"
             fi
-            flutter build apk --debug --build-number="$CODE"
-            cp build/app/outputs/flutter-apk/app-debug.apk "dist/Mindbug-Training-test-${VERSION}-${CODE}.apk"
+            flutter build apk --release --no-tree-shake-icons --build-number="$CODE"
+            APK="dist/Mindbug-Training-test-${VERSION}-${CODE}.apk"
+            cp build/app/outputs/flutter-apk/app-release.apk "$APK"
+            SIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+            "$SIGNER" verify --verbose --print-certs "$APK"
             echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@v4
