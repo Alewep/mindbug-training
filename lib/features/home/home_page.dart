@@ -18,12 +18,12 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      Text(tr('ENTRAÎNEMENT STRATÉGIQUE','STRATEGIC TRAINING'),style: TextStyle(color: AppTheme.accent,letterSpacing: 1.4)),
+      Text(tr('ENTRAÎNEMENT STRATÉGIQUE','STRATEGIC TRAINING'),style:const TextStyle(color: AppTheme.accent,letterSpacing: 1.4)),
       const SizedBox(height: 12),
       ListenableBuilder(listenable: DataStore.instance, builder: (context, _) {
         final r = DataStore.instance.selected;
         return SectionPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-          Text(tr('ROTATION ACTIVE','ACTIVE ROTATION'),style: TextStyle(color: AppTheme.muted)),
+          Text(tr('ROTATION ACTIVE','ACTIVE ROTATION'),style:const TextStyle(color: AppTheme.muted)),
           const SizedBox(height: 6),
           Text(r?.name ?? tr('Composition à confirmer','Unconfirmed composition'),style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 18)),
           Text(r == null ? tr('Aucune rotation sélectionnée.','No rotation selected.') : tr('${r.copies.length} cartes · ${r.total} exemplaires · ${r.complete ? "complète" : "à confirmer"}','${r.copies.length} cards · ${r.total} copies · ${r.complete ? "complete" : "unconfirmed"}')),
@@ -50,7 +50,7 @@ class HomePage extends StatelessWidget {
         )),
         const SizedBox(height: 8),
       ],
-      Text(tr('Prototype non officiel · V0.10.3 · Hors ligne','Unofficial prototype · V0.10.4 · Offline'),style: TextStyle(color: AppTheme.muted)),
+      Text(tr('Prototype non officiel · V0.10.4 · Hors ligne','Unofficial prototype · V0.10.4 · Offline'),style:const TextStyle(color: AppTheme.muted)),
     ],
   );
 }
