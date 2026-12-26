@@ -36,7 +36,7 @@ void main(){
   test('All legal actions compared at same completed depth, no hidden identities',(){
     final g=start(),p=g.actor;
     final original=g.key,obs=GameObservation.fromGame(g,p);
-    final a=analyzePosition(AnalysisRequest(obs,model:model,depth:2,millis:10000,seed:42));
+    final a=analyzePosition(AnalysisRequest(obs,model:model,depth:2,millis:10000,seed:42,quiescence:false));
     expect(a.depth,2);expect(a.actions.map((e)=>e.move).toSet(),g.legal().toSet());
     expect(a.baselinePercent,inInclusiveRange(0,100));
     expect(a.actions.every((e)=>e.percent>=0&&e.percent<=100),isTrue);
@@ -52,24 +52,29 @@ void main(){
     }
     final swapped=g.clone(),h=swapped.sides[1-p].hand,d=swapped.sides[p].deck;
     final x=h.first;h[0]=d.first;d[0]=x;
-    final b=analyzePosition(AnalysisRequest(GameObservation.fromGame(swapped,p),model:model,depth:2,millis:10000,seed:42));
+    final b=analyzePosition(AnalysisRequest(GameObservation.fromGame(swapped,p),model:model,depth:2,millis:10000,seed:42,quiescence:false));
     expect(b.actions.map((e)=>e.move),a.actions.map((e)=>e.move));
     for(final e in a.actions){expect(b.forMove(e.move)!.score,closeTo(e.score,1e-10));}
     expect(g.key,original);
   });
   test('Tight time budget still reports all actions at a common horizon',(){
     final g=start();
-    final a=analyzePosition(AnalysisRequest(GameObservation.fromGame(g,g.actor),model:model,depth:25,millis:0));
+    final a=analyzePosition(AnalysisRequest(GameObservation.fromGame(g,g.actor),model:model,depth:25,millis:0,quiescence:false));
     expect(a.depth,1);expect(a.actions.length,g.legal().length);
   });
   testWidgets('Analysis switch exists only at game setup and is off initially',(tester)async{
     SharedPreferences.setMockInitialValues({});
-    await tester.runAsync(()async{
-      await DataStore.instance.initialize();await ModelStore.instance.initialize();
-    });
+    DataStore.instance.data=data;
+    DataStore.instance.selectedId='online_capture';
+    ModelStore.instance.models['small']=model;
+    tester.view.physicalSize=const Size(400,800);
+    tester.view.devicePixelRatio=1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const MaterialApp(home:TrainingMenu()));
     await tester.pumpAndSettle();
     final toggle=find.byKey(const ValueKey('analysis-toggle'));
+    expect(toggle,findsOneWidget);
     expect(tester.widget<SwitchListTile>(toggle).value,isFalse);
     await tester.ensureVisible(toggle);await tester.tap(toggle);await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(toggle).value,isTrue);
@@ -77,6 +82,7 @@ void main(){
     await tester.tap(find.byKey(const ValueKey('start-training')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds:400));
+    await tester.pump();
     expect(find.byType(GamePage),findsOneWidget);
     expect(tester.widget<GamePage>(find.byType(GamePage)).coaching,isTrue);
     expect(toggle,findsNothing);
@@ -113,7 +119,7 @@ void main(){
   testWidgets('Review opens the original position and all scored actions',(tester)async{
     final g=start();
     expect(g.actor,0);
-    final a=analyzePosition(AnalysisRequest(GameObservation.fromGame(g,g.actor),model:model,depth:1));
+    final a=analyzePosition(AnalysisRequest(GameObservation.fromGame(g,g.actor),model:model,depth:1,millis:10000));
     final d=ReviewDecision(g,a.best.move,analysis:a);
     await tester.pumpWidget(MaterialApp(home:ReviewPage(decisions:[d,ReviewDecision(g,a.actions.last.move,analysis:a)],model:model,winner:1)));
     await tester.pumpAndSettle();
