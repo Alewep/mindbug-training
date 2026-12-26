@@ -31,7 +31,7 @@ class _GamePageState extends State<GamePage>{
   final selection=BattleSelection();
   String? error;
   String? get selectedId=>selection.primary;
-  BattleEvent? event,lastEvent;
+  BattleEvent? event;
   final random=Random();
   final List<BattleEvent> journal=[];
   static const audio=MethodChannel('mindbug_training/battle_audio');
@@ -80,7 +80,7 @@ class _GamePageState extends State<GamePage>{
         final reduced=MediaQuery.of(context).disableAnimations;
         // Hold the previous public field for a brief destruction fade.
         setState((){
-          event=f.event;lastEvent=f.event;serial++;
+          event=f.event;serial++;
           if(f.event.kind!='destroy'&&f.event.targetPlayer==null)visible=f.state;
           journal.add(f.event);if(journal.length>180)journal.removeAt(0);
         });
@@ -160,19 +160,6 @@ class _GamePageState extends State<GamePage>{
     'sacrifice'=>tr('Choisis les créatures à détruire','Choose creatures to defeat'), 'discard4'||'discard_self'=>tr('Choisis une carte à défausser','Choose a card to discard'),
     'deathOrder'=>tr('Ordre des effets Détruit','Order of Defeated effects'), _=>tr('Sélectionne une carte','Select a card'),
   };
-  CardViewData? get decisionCard{
-    if(game.pending!=null)return game.view(game.pending!);
-    if(game.queue.isEmpty)return null;
-    final c=game.board(game.queue.first.id);
-    return c==null?null:game.view(c,controller:game.owner(c.uid));
-  }
-  CardViewData? get selectedCard{
-    if(selectedId==null)return null;
-    final c=game.card(selectedId!);
-    if(c==null)return null;
-    final p=game.owner(c.uid);
-    return game.view(c,controller:p<0?null:p);
-  }
   List<Move> get legal=>canChoose?game.legal():const[];
   List<Move> get choices=>selection.confirmations(legal);
   List<CardViewData> get discardOptions{
@@ -208,58 +195,47 @@ class _GamePageState extends State<GamePage>{
   };
   String get selectionPrompt=>selection.needsSecond(legal)
     ?(choices.any((m)=>BattleSelection.ids(m).isNotEmpty)?tr('Choisis une action ou une cible','Choose an action or a target'):tr('Sélectionne une deuxième carte','Select a second card')):prompt;
-  Widget eventBand(){
-    final e=event??lastEvent;
-    final kind=e?.kind??'turn';
-    final detail=e==null?tr('Les actions apparaissent ici.','Actions appear here.'):readable(e.detail);
-    return SizedBox(height:45,child:ClipRect(child:AnimatedSwitcher(
-      duration:const Duration(milliseconds:180),
-      transitionBuilder:(child,a)=>FadeTransition(opacity:a,child:SlideTransition(
-        position:Tween<Offset>(begin:const Offset(0,.18),end:Offset.zero).animate(a),child:child)),
-      child:Container(key:ValueKey(serial),padding:const EdgeInsets.symmetric(horizontal:8),
-        decoration:BoxDecoration(color:AppTheme.surface,border:Border(left:BorderSide(color:colorFor(kind),width:3))),
-        child:Row(children:[
-          Icon(iconFor(kind),color:colorFor(kind),size:20),const SizedBox(width:8),
-          Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(e?.title??tr('Combat','Battle'),maxLines:1,overflow:TextOverflow.ellipsis,
-              style:TextStyle(color:colorFor(kind),fontWeight:FontWeight.w800,fontSize:12)),
-            Text(detail,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:11)),
-          ])),
-        ])),
-    )));
+  Future<void> _cardDetails(CardViewData card)async{
+    if(resolving||thinking)return;
+    await _details(card.name,[
+      tr('Puissance : ${card.power}','Power: ${card.power}'),
+      if(card.octonite>0)'Octonite : ${card.octonite}',
+      if(card.keywords.isNotEmpty)card.keywords.map((k)=>AppLanguage.keyword(k.name)).join(' · '),
+      if(card.effect.isNotEmpty)card.effect,
+    ]);
   }
   Widget actionArea(){
-    final all=choices;
-    final selected=selectedCard??decisionCard;
-    return SizedBox(height:104,child:Padding(padding:const EdgeInsets.fromLTRB(6,2,6,2),child:Column(
+    final all=choices,e=event;
+    final message=error??(resolving?(e?.title??tr('Résolution…','Resolving…')):
+      thinking?tr('L’IA réfléchit…','AI thinking…'):paused&&aiTurn?tr('IA en pause','AI paused'):selectionPrompt);
+    return SizedBox(height:72,child:Padding(padding:const EdgeInsets.fromLTRB(5,0,5,2),child:Column(
       crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        Row(children:[
-          Expanded(child:Text(resolving?tr('Résolution…','Resolving…'):thinking?tr('L’IA réfléchit…','AI thinking…'):paused&&aiTurn?tr('IA en pause','AI paused'):selectionPrompt,
-            maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:12))),
+        SizedBox(height:22,child:Row(children:[
+          if(resolving&&e!=null)...[Icon(iconFor(e.kind),size:15,color:colorFor(e.kind)),const SizedBox(width:5)],
+          Expanded(child:Tooltip(message:message,child:Text(message,maxLines:1,overflow:TextOverflow.ellipsis,
+            style:TextStyle(fontWeight:FontWeight.w700,fontSize:12,color:error!=null?const Color(0xFFE68585):AppTheme.text)))),
           if(selectedId!=null)InkWell(onTap:()=>setState(selection.clear),child:const Padding(
             padding:EdgeInsets.symmetric(horizontal:8),child:Icon(LucideIcons.x,size:18))),
-        ]),
-        SizedBox(height:29,child:Align(alignment:Alignment.centerLeft,child:Text(
-          error??(selection.secondary!=null?'${selected?.name??""} + ${game.card(selection.secondary!)?.def.name??""}':selected==null?'': '${selected.name} · P${selected.power} · ${selected.effect.isEmpty?tr("Sans effet textuel","No ability text"):selected.effect}'),
-          maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:10.5,color:AppTheme.muted)))),
+        ])),
         Expanded(child:game.winner>=0?FilledButton(onPressed:resolving?null:()=>Navigator.pop(context),child:Text(tr('Retour','Back'))):
-          aiTurn?OutlinedButton(onPressed:resolving?null:thinking?_cancel:(){setState(()=>paused=false);_advance();},
-            child:Text(thinking?tr('Annuler la recherche','Cancel search'):resolving?tr('Résolution…','Resolving…'):tr('Reprendre l’IA','Resume AI'))):
           resolving?const Center(child:LinearProgressIndicator(minHeight:2)):
+          aiTurn?OutlinedButton(onPressed:thinking?_cancel:(){setState(()=>paused=false);_advance();},
+            child:Text(thinking?tr('Annuler','Cancel'):tr('Reprendre','Resume'))):
           Row(children:[
             for(final m in all)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
               child:FilledButton.tonal(key:ValueKey('confirm-${m.kind}'),style:FilledButton.styleFrom(padding:const EdgeInsets.symmetric(horizontal:5)),
                 onPressed:()=>_present(m),child:Text(shortLabel(m),maxLines:2,overflow:TextOverflow.ellipsis,
-                style:const TextStyle(fontSize:12),textAlign:TextAlign.center)))),
-            if(all.isEmpty)Expanded(child:Center(child:Text(tr('Sélectionne une carte en surbrillance','Select a highlighted card'),style:const TextStyle(fontSize:11)))),
+                style:const TextStyle(fontSize:13),textAlign:TextAlign.center)))),
           ])),
       ],
     )));
   }
   @override Widget build(BuildContext context){
     final p=displayPlayer,o=1-p,own=visible.sides[p],enemy=visible.sides[o];
-    return Scaffold(appBar:AppBar(toolbarHeight:44,title:Text(
-      local?tr('Partie locale','Local game'):widget.mode==AiMode.random?tr('Aléatoire','Random'):'${widget.modelId=="heuristic"?tr("Heuristique","Heuristic"):widget.modelId=="small"?tr("Réseau léger","Small net"):tr("Réseau profond","Deep net")} · ${widget.mode==AiMode.hidden?"ISMCTS":widget.depth==1?tr("Direct","Greedy"):"D${widget.depth}"}',style:const TextStyle(fontSize:17)),
+    return Scaffold(appBar:AppBar(toolbarHeight:40,title:Text(
+      local?tr('Partie locale','Local game'):widget.mode==AiMode.random?tr('Aléatoire','Random'):
+      '${widget.model==null?tr("Heuristique","Heuristic"):"[${widget.model!.arch.skip(1).take(widget.model!.arch.length-2).join(", ")}]"} · ${widget.mode==AiMode.hidden?"ISMCTS":"P${widget.depth}"}',
+      style:const TextStyle(fontSize:15),maxLines:1,overflow:TextOverflow.ellipsis),
       actions:[
         if(widget.mode==AiMode.minimax)IconButton(tooltip:tr('Information complète','Perfect information'),onPressed:resolving||thinking?null:()=>_details(tr('Information complète','Perfect information'),[
           for(int p=0;p<2;p++)...[
@@ -272,7 +248,6 @@ class _GamePageState extends State<GamePage>{
         IconButton(tooltip:sound?tr('Couper les sons','Mute sounds'):tr('Activer les sons','Enable sounds'),onPressed:()=>setState(()=>sound=!sound),
           icon:Icon(sound?LucideIcons.volume2:LucideIcons.volumeX)),
       ]),body:SafeArea(child:Column(children:[
-        eventBand(),
         Expanded(child:AdaptiveBattleBoard(
           enemy:enemy.board.map((c)=>visible.view(c,controller:o)).toList(),
           own:own.board.map((c)=>visible.view(c,controller:p)).toList(),
@@ -285,7 +260,7 @@ class _GamePageState extends State<GamePage>{
           targets:selection.targets(legal),selectedIds:selection.selected,
           pending:visible.pending==null?null:visible.view(visible.pending!),discardOptions:discardOptions,
           collisionTargetId:event?.targetId,directTargetIsEnemy:event?.targetPlayer==null?null:event!.targetPlayer==o,
-          highlight:selectedId??event?.card?.id??((game.phase=='block'||game.phase=='hunter')?game.queue.first.id:null),onCard:resolving?null:_select,
+          highlight:selectedId??event?.card?.id??((game.phase=='block'||game.phase=='hunter')?game.queue.first.id:null),onCard:resolving?null:_select,onCardDetails:resolving||thinking?null:_cardDetails,
           animatedId:event?.card?.id,animationKind:event?.kind,animationSerial:serial,
           animationColor:colorFor(event?.kind??'turn'),
         )),
