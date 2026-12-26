@@ -1,4 +1,29 @@
 {
   "schema": 1,
-  "models": []
+  "models": [
+    {
+      "id": "small",
+      "games_finished": 100000,
+      "architecture": [
+        582,
+        32,
+        1
+      ],
+      "test_accuracy": 0.7268790631818915,
+      "test_log_loss": 0.5230733156204224
+    },
+    {
+      "id": "deep",
+      "games_finished": 100000,
+      "architecture": [
+        582,
+        128,
+        64,
+        32,
+        1
+      ],
+      "test_accuracy": 0.7263044433511228,
+      "test_log_loss": 0.5246071219444275
+    }
+  ]
 }
