@@ -1,3 +1,4 @@
+import 'ai/model_store.dart';
 import 'data/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -11,6 +12,7 @@ import 'features/updates/update_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await DataStore.instance.initialize();
+  await ModelStore.instance.initialize();
   runApp(const MindbugTrainingApp(enableStartupCheck:true));
 }
 class MindbugTrainingApp extends StatelessWidget {
@@ -37,7 +39,7 @@ class _AppShellState extends State<AppShell>{
   List<Widget> get pages=>[HomePage(key:ValueKey('home-${AppLanguage.current}')),CatalogPage(key:ValueKey('catalog-${AppLanguage.current}')),RotationsPage(key:ValueKey('rotations-${AppLanguage.current}'))];
   List<String> get labels=>['Mindbug Training',tr('Catalogue','Catalog'),tr('Rotations','Rotations')];
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(labels[tab]),
-    actions:[const Center(child:Text('V0.10.6')),PopupMenuButton<String>(tooltip:tr('Langue','Language'),icon:const Icon(Icons.language),initialValue:DataStore.instance.language,onSelected:(v)=>DataStore.instance.setLanguage(v),itemBuilder:(_)=>const [PopupMenuItem(value:'fr',child:Text('Français')),PopupMenuItem(value:'en',child:Text('English'))]),IconButton(tooltip:tr('Mises à jour','Updates'),icon:const Icon(Icons.system_update),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const UpdatePage())))]),
+    actions:[const Center(child:Text('V0.10.7')),PopupMenuButton<String>(tooltip:tr('Langue','Language'),icon:const Icon(Icons.language),initialValue:DataStore.instance.language,onSelected:(v)=>DataStore.instance.setLanguage(v),itemBuilder:(_)=>const [PopupMenuItem(value:'fr',child:Text('Français')),PopupMenuItem(value:'en',child:Text('English'))]),IconButton(tooltip:tr('Mises à jour','Updates'),icon:const Icon(Icons.system_update),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const UpdatePage())))]),
     body:SafeArea(child:IndexedStack(index:tab,children:pages)),
     bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(i)=>setState(()=>tab=i),
       destinations:[
