@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature;
 import '../../ai/model_store.dart';
 import '../../data/app_language.dart';
 import 'package:flutter/material.dart';
@@ -43,11 +42,11 @@ class _TrainingMenuState extends State<TrainingMenu>{
     return Scaffold(appBar:AppBar(title:Text(tr('Entraînement','Training'))),
       body:SafeArea(child:SingleChildScrollView(
         padding:const EdgeInsets.fromLTRB(20,12,20,20),
-        child:Center(child:ConstrainedBox(constraints:BoxConstraints(maxWidth:480),
+        child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:480),
           child:Form(key:form,child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             Text(r?.name??tr('Aucune rotation','No rotation'),style:Theme.of(context).textTheme.titleMedium),
             const SizedBox(height:4),
-            Text(tr('$count cartes jouables${exact?"":" · Rotation expérimentale"}','$count playable copies${exact?"":" · Experimental rotation"}'),
+            Text(tr('$count exemplaires jouables${exact?"":" · Rotation expérimentale"}','$count playable copies${exact?"":" · Experimental rotation"}'),
               style:Theme.of(context).textTheme.bodySmall),
             const SizedBox(height:24),
             DropdownButtonFormField<AiMode>(
@@ -68,7 +67,7 @@ class _TrainingMenuState extends State<TrainingMenu>{
                 items:[
                   DropdownMenuItem(value:'heuristic',child:Text(tr('Heuristique','Heuristic'))),
                   for(final id in ['small','deep'])if(models.containsKey(id))
-                    DropdownMenuItem(value:id,child:Text('[${models[id]!.arch.join(", ")}]',style:const TextStyle(fontFeatures:[FontFeature.tabularFigures()]))),
+                    DropdownMenuItem(value:id,child:Text('[${models[id]!.arch.join(", ")}]')),
                 ],onChanged:(v)=>setState(()=>evaluator=v!)),
               if(models.isEmpty)Padding(padding:const EdgeInsets.only(top:6),
                 child:Text(tr('Aucun réseau compatible.','No compatible network.'),style:Theme.of(context).textTheme.bodySmall)),
@@ -86,9 +85,12 @@ class _TrainingMenuState extends State<TrainingMenu>{
                 FocusScope.of(context).unfocus();
                 try{
                   final game=Game.start(data,r,trainingSubset:!exact);
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GamePage(game:game,mode:mode,
-                    depth:usesSearch?int.parse(depth.text):1,model:usesSearch?models[chosen]:null,
-                    modelId:usesSearch?chosen:'heuristic',budgetMs:usesSearch?int.parse(seconds.text)*1000:1000)));
+                  final selectedMode=mode,selectedDepth=usesSearch?int.parse(depth.text):1;
+                  final budget=usesSearch?int.parse(seconds.text)*1000:1000;
+                  final model=usesSearch?models[chosen]:null;
+                  final modelId=usesSearch?chosen:'heuristic';
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GamePage(game:game,mode:selectedMode,
+                    depth:selectedDepth,model:model,modelId:modelId,budgetMs:budget)));
                 }catch(e){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}
               },child:Text(tr('Jouer','Play'))),
           ])),
