@@ -234,7 +234,7 @@ class _GamePageState extends State<GamePage>{
     final p=displayPlayer,o=1-p,own=visible.sides[p],enemy=visible.sides[o];
     return Scaffold(appBar:AppBar(toolbarHeight:40,title:Text(
       local?tr('Partie locale','Local game'):widget.mode==AiMode.random?tr('Aléatoire','Random'):
-      '${widget.model==null?tr("Heuristique","Heuristic"):"[${widget.model!.arch.skip(1).take(widget.model!.arch.length-2).join(", ")}]"} · ${widget.mode==AiMode.hidden?"ISMCTS":"P${widget.depth}"}',
+      '${widget.model==null?tr("Heuristique","Heuristic"):tr("IA","AI")} · ${widget.mode==AiMode.hidden?"ISMCTS":"P${widget.depth}"}',
       style:const TextStyle(fontSize:15),maxLines:1,overflow:TextOverflow.ellipsis),
       actions:[
         if(widget.mode==AiMode.minimax)IconButton(tooltip:tr('Information complète','Perfect information'),onPressed:resolving||thinking?null:()=>_details(tr('Information complète','Perfect information'),[
