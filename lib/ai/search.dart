@@ -202,11 +202,11 @@ SearchResult hiddenSearch(SearchRequest r){
     for(final a in path){a.visits++;a.total+=value;}
     iterations++;
   }
-  final root=tree[rootKey];
+  final root=iterations==0?null:tree[rootKey];
   Move best=roots.first;int count=-1;double value=0;
   for(final m in roots){
     final arm=root?[rootMoveKeys[m]];
-    if(arm!=null&&arm.visits>count){count=arm.visits;best=m;value=arm.total/max(1,arm.visits);}
+    if(arm!=null&&arm.visits>0&&arm.visits>count){count=arm.visits;best=m;value=arm.total/max(1,arm.visits);}
   }
   return SearchResult(best,value,nodes,iterations,r.quiescence?'ISMCTS + Q':'ISMCTS expérimental',quiescenceNodes:qNodes);
 }
@@ -275,6 +275,8 @@ class _SampleTree{
 /// Iterative search in sampled worlds. Root pruning uses the maximum possible
 /// score (+1) of each unevaluated world, so no promising root is discarded.
 /// All scores passed to this function must be in [-1,1].
+/// Direct callers in the historical training/benchmark lab retain the legacy
+/// horizon by default; live SearchRequest explicitly enables quiescence.
 SearchResult sampledDecision(GameObservation obs,int player,int depth,Random rng,PositionScore score,
     {int worlds=2,int? millis,bool iterative=false,bool quiescence=false}){
   final roots=obs.legal;
@@ -447,18 +449,24 @@ void _worker((SendPort,SearchRequest) input){
 /// Kill the worker on cancellation, not just its UI callback.
 class SearchJob{
   final ReceivePort _port=ReceivePort();
+  final Completer<SearchResult?> _result=Completer<SearchResult?>();
   Isolate? _isolate;
   bool _cancelled=false;
   Future<SearchResult?> run(SearchRequest request) async{
-    final result=_port.first;
+    if(_cancelled)return null;
+    final subscription=_port.listen((value){
+      if(_result.isCompleted)return;
+      if(value is SearchResult){_result.complete(value);}
+      else{_result.completeError(StateError(value.toString()));}
+    });
     try{
       _isolate=await Isolate.spawn(_worker,(_port.sendPort,request));
       if(_cancelled){_isolate?.kill(priority:Isolate.immediate);return null;}
-      final value=await result;
-      if(_cancelled)return null;
-      if(value is SearchResult)return value;
-      throw StateError(value.toString());
-    }finally{_isolate?.kill();_port.close();}
+      return await _result.future;
+    }finally{_isolate?.kill();_port.close();await subscription.cancel();}
   }
-  void cancel(){_cancelled=true;_isolate?.kill(priority:Isolate.immediate);_port.close();}
+  void cancel(){
+    _cancelled=true;_isolate?.kill(priority:Isolate.immediate);_port.close();
+    if(!_result.isCompleted)_result.complete(null);
+  }
 }
