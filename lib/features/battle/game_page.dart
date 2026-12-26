@@ -168,7 +168,7 @@ class _GamePageState extends State<GamePage>{
     setState(()=>adviceJob=worker);
     try{
       final a=await worker.run(AnalysisRequest(GameObservation.fromGame(game,0),
-        model:coachModel,depth:widget.depth,millis:widget.budgetMs??2000,seed:game.turn*8191+decisions.length));
+        model:coachModel,depth:widget.mode==AiMode.random?4:widget.depth,millis:widget.mode==AiMode.random?1000:widget.budgetMs??2000,seed:game.turn*8191+decisions.length));
       if(!mounted||id!=adviceTicket)return;
       setState(()=>advice=a);
     }catch(e){if(mounted&&id==adviceTicket)setState(()=>adviceError=tr('Analyse indisponible','Analysis unavailable'));}
@@ -205,7 +205,7 @@ class _GamePageState extends State<GamePage>{
   }
   Future<void> _review()async{
     await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReviewPage(
-      decisions:decisions,model:coachModel,winner:game.winner,depth:widget.depth.clamp(1,5).toInt(),
+      decisions:decisions,model:coachModel,winner:game.winner,depth:widget.mode==AiMode.random?4:widget.depth.clamp(1,5).toInt(),
       millis:(widget.budgetMs??2000).clamp(100,2000).toInt())));
   }
   void _cancel(){ticket++;job?.cancel();job=null;setState((){thinking=false;paused=true;});}
