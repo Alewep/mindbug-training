@@ -4,7 +4,7 @@ Application Android Flutter non officielle. V0.10.3 expérimentale : catalogue, 
 
 Interface combat : plateau unique adaptatif, toutes les zones visibles sans défilement, actions intégrées, animations brèves sur les cartes, bandeau d’événements et sons désactivables. Les cartes très nombreuses peuvent devenir petites ; toucher une carte affiche son texte et ses actions sans zoom.
 
-**Important :** sous-ensemble des cartes des captures uniquement. Les cartes non prises en charge ne sont pas jouées et la rotation observée est incomplète. Aucun effet n'est ignoré pour prétendre jouer la rotation complète. Moteur et IA à valider contre Mindbug Online. L'éditeur, l'analyse détaillée des coups et les puzzles restent prévus après V0.10.
+**Important :** catalogue expérimental révision 3 : 32 créatures / 46 exemplaires observés, les 32 mécaniques sont implémentées. La rotation n'est pas certifiée complète ; les textes et interactions restent à confronter à Mindbug Online. Le laboratoire V2 reste épinglé au catalogue historique v1 et les réseaux existants ne sont pas calibrés sur v3. L'éditeur, l'analyse détaillée des coups et les puzzles restent prévus après V0.10.
 
 [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN.md)
 
