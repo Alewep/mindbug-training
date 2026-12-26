@@ -88,8 +88,9 @@ void main(){
     expect(find.text('Aucun choix non forcé à analyser.'),findsOneWidget);
   });
   testWidgets('Review opens the original position and all scored actions',(tester)async{
-    final g=start(),a=analyzePosition(AnalysisRequest(GameObservation.fromGame(g,g.actor),model:model,depth:1));
+    final g=start();
     expect(g.actor,0);
+    final a=analyzePosition(AnalysisRequest(GameObservation.fromGame(g,g.actor),model:model,depth:1));
     final d=ReviewDecision(g,a.actions.last.move,analysis:a);
     await tester.pumpWidget(MaterialApp(home:ReviewPage(decisions:[d],model:model,winner:1)));
     await tester.pumpAndSettle();
