@@ -1,0 +1,146 @@
+name: IA - génération 2 (100000 parties P5 + Q)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tool/selfplay_q/**'
+      - '.github/workflows/selfplay-quiescence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: selfplay-q-generation2
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: flutter pub get
+      - run: python -m pip install numpy==2.2.6
+      - run: dart compile exe tool/selfplay_q/generate.dart -o /tmp/generate
+      - run: dart compile exe tool/selfplay_q/compare.dart -o /tmp/compare
+      - run: /tmp/generate 0 smoke
+      - run: python tool/lab/train.py
+      - run: /tmp/compare small q 1
+  generate:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/selfplay_q/generate.dart -o /tmp/generate
+      - run: /tmp/generate ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selfplay-q-shard-${{ matrix.shard }}
+          path: shard_out/
+          if-no-files-found: error
+          retention-days: 7
+  train:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: selfplay-q-shard-*
+          path: shards
+      - run: python -m pip install numpy==2.2.6
+      - run: python tool/selfplay_q/merge.py
+      - run: python tool/lab/train.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generation2-candidate-models
+          path: |
+            lab_out/eval_small.json
+            lab_out/eval_deep.json
+            lab_out/metrics.json
+            lab_out/dataset.json
+          if-no-files-found: error
+  compare:
+    needs: train
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [small, deep]
+        mode: [q, legacy]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: generation2-candidate-models
+          path: lab_out
+      - run: flutter pub get
+      - run: dart compile exe tool/selfplay_q/compare.dart -o /tmp/compare
+      - run: /tmp/compare ${{ matrix.model }} ${{ matrix.mode }} 200
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generation2-comparison-${{ matrix.model }}-${{ matrix.mode }}
+          path: comparison_*.json
+          if-no-files-found: error
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: generation2-comparison-*
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: generation2-candidate-models
+          path: models
+      - name: Summarize candidates and held-out comparisons
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          meta=json.loads(pathlib.Path("models/dataset.json").read_text())
+          metrics=json.loads(pathlib.Path("models/metrics.json").read_text())
+          files=list(pathlib.Path("reports").rglob("comparison_*.json"))
+          assert len(files)==4
+          matches=[json.loads(p.read_text()) for p in files]
+          assert {(m["model"],m["mode"]) for m in matches}=={(n,q) for n in ("small","deep") for q in ("q","legacy")}
+          assert all(m["pairs"]==200 and len(m["games"])==400 for m in matches)
+          report={"dataset":meta,"models":metrics["models"],"baseline_constant":metrics["baseline_constant"],
+                  "comparisons":[{k:v for k,v in m.items() if k!="games"} for m in matches],
+                  "promotion":"manual review only; existing embedded models unchanged"}
+          pathlib.Path("generation2-report.json").write_text(json.dumps(report,indent=2))
+          print(json.dumps({k:v for k,v in report.items() if k!="models"},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generation2-complete-report
+          path: generation2-report.json
+          if-no-files-found: error
