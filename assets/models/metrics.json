@@ -19,7 +19,7 @@
       49994,
       0
     ],
-    "seconds": 1592.934,
+    "seconds": 830.975,
     "data_revision": 4,
     "rotation_id": "online_capture",
     "rotation_revision": 4,
@@ -279,8 +279,8 @@
         }
       ],
       "parameter_count": 18689,
-      "seconds": 34.530754634999994,
-      "batched_test_seconds": 0.27351139000006697
+      "seconds": 30.087993594999944,
+      "batched_test_seconds": 0.2604715989999704
     },
     "deep": {
       "architecture": [
@@ -353,8 +353,8 @@
         }
       ],
       "parameter_count": 84993,
-      "seconds": 48.31515614199998,
-      "batched_test_seconds": 0.6054865589999281
+      "seconds": 28.542488523999964,
+      "batched_test_seconds": 0.4065820050000184
     }
   },
   "baseline_constant": {
