@@ -10,8 +10,9 @@ class TrainingMenu extends StatefulWidget {
   @override State<TrainingMenu> createState()=>_TrainingMenuState();
 }
 class _TrainingMenuState extends State<TrainingMenu>{
-  AiMode mode=AiMode.sampled; int depth=2;
-  String evaluator='heuristic';
+  AiMode mode=AiMode.sampled; int depth=4;
+  int budget=2000;
+  String evaluator='small';
   final store=DataStore.instance;
   @override Widget build(BuildContext context)=>ListenableBuilder(listenable:store,builder:(context,_){
     final data=store.data,r=store.selected;
@@ -44,16 +45,19 @@ class _TrainingMenuState extends State<TrainingMenu>{
           if(ModelStore.instance.error!=null)Text(tr('Certains modèles sont indisponibles.','Some models are unavailable.')),
           Text(mode==AiMode.hidden?tr('Budget de simulation ISMCTS','ISMCTS simulation budget'):tr('Profondeur de recherche','Search depth')),
           Wrap(spacing:6,runSpacing:4,children:[
-            for(final d in (mode==AiMode.hidden?[2,3,5,7]:[1,2,3,5,7]))
+            for(final d in (mode==AiMode.hidden?[2,3,4,5,7]:[1,2,3,4,5,7]))
               ChoiceChip(label:Text(d==1?tr('Direct (1 coup)','Greedy (1 move)'):'$d'),selected:depth==d,onSelected:(_)=>setState(()=>depth=d)),
           ]),
+          Text(tr('Temps de calcul maximal','Maximum thinking time')),
+          Wrap(spacing:6,children:[for(final ms in [500,1000,2000,4000,8000])ChoiceChip(label:Text('${ms/1000} s'),selected:budget==ms,onSelected:(_)=>setState(()=>budget=ms))]),
+          if(mode!=AiMode.hidden)Text(tr('La profondeur réellement terminée dépend de la position et du temps disponible.','Completed depth depends on the position and time budget.')),
           if(mode==AiMode.sampled&&depth==1)Text(tr('Évalue les coups légaux sans explorer les réponses.','Evaluates legal moves without exploring replies.')),
         ],
         const SizedBox(height:16),
         FilledButton(onPressed:data==null||r==null||count<20?null:(){
           try{
             final game=Game.start(data,r,trainingSubset:!exact);
-            Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GamePage(game:game,mode:mode,depth:depth,model:models[chosen],modelId:chosen)));
+            Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GamePage(game:game,mode:mode,depth:depth,model:models[chosen],modelId:chosen,budgetMs:budget)));
           }catch(e){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}
         },child:Text(exact?tr('Nouvelle partie','New game'):tr('Partie d’entraînement filtrée','Experimental training game'))),
         Text(tr('Scores heuristiques et moteur de règles en cours de validation.','Heuristic scores and rules engine are still being validated.')),
