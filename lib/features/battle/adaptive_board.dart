@@ -198,7 +198,8 @@ class _AdaptiveBattleBoardState extends State<AdaptiveBattleBoard>{
       ((collisionTargetId!=null&&rects.containsKey(collisionTargetId))||directTargetIsEnemy!=null);
     final hidden=<String>{if(hasImpact)animatedId!,if(hasImpact&&collisionTargetId!=null)collisionTargetId!};
     // A temporary overlay does not participate in row sizing or reposition cards.
-    final overlayWidth=math.min(fit.width,math.max(1.0,(c.maxHeight-30)/1.53));
+    final overlayWidth=math.min(138.0,math.min(areaWidth-16,math.min(fit.width*1.6,math.max(1.0,(c.maxHeight-36)/1.53))));
+    final fieldCenter=(37+fit.rowHeight+ownTop)/2;
     return MediaQuery.withClampedTextScaling(maxScaleFactor:1,child:Padding(padding:const EdgeInsets.symmetric(horizontal:6),
       child:Stack(children:[
         Column(children:[
@@ -220,7 +221,8 @@ class _AdaptiveBattleBoardState extends State<AdaptiveBattleBoard>{
           zone(context,hand,fit,'hand',handScroll),
         ]),
         if(hasImpact)Positioned.fill(child:impact(context,rects,areaWidth,c.maxHeight,ownTop+fit.rowHeight+18.5)),
-        if(pending!=null)Positioned.fill(child:IgnorePointer(child:Center(
+        if(pending!=null)Positioned(left:0,right:0,top:fieldCenter,child:IgnorePointer(child:FractionalTranslation(
+          translation:const Offset(0,-.5),child:Center(
           child:Container(key:const ValueKey('mindbug-overlay'),padding:const EdgeInsets.all(6),
             decoration:BoxDecoration(color:AppTheme.surface,borderRadius:BorderRadius.circular(12),
               border:Border.all(color:const Color(0xFFC6A9EC),width:2),
@@ -230,15 +232,15 @@ class _AdaptiveBattleBoardState extends State<AdaptiveBattleBoard>{
               animatedCard(context,pending!,overlayWidth),
             ]),
           ),
-        ))),
-        if(discardOptions.isNotEmpty)Positioned.fill(child:Center(child:Container(
+        )))),
+        if(discardOptions.isNotEmpty)Positioned(left:0,right:0,top:fieldCenter,child:FractionalTranslation(translation:const Offset(0,-.5),child:Center(child:Container(
           key:const ValueKey('discard-overlay'),padding:const EdgeInsets.symmetric(vertical:6),
           decoration:BoxDecoration(color:AppTheme.surface,border:Border.all(color:AppTheme.accent),borderRadius:BorderRadius.circular(10)),
           child:Column(mainAxisSize:MainAxisSize.min,children:[
             Text(tr('DÉFAUSSE · CIBLES','DISCARD · TARGETS'),style:const TextStyle(fontSize:10,color:AppTheme.muted,fontWeight:FontWeight.bold)),
             zone(context,discardOptions,fit,'discard',discardScroll),
           ]),
-        ))),
+        )))),
       ])));
   });
 }
