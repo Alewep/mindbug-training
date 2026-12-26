@@ -30,7 +30,7 @@ class _TrainingMenuState extends State<TrainingMenu>{
   Widget number(TextEditingController controller,String key,String label,int min,int max,{String? unit})=>
     TextFormField(key:ValueKey(key),controller:controller,
       keyboardType:TextInputType.number,textInputAction:TextInputAction.done,
-      inputFormatters:[FilteringTextInputFormatter.digitsOnly,LengthLimitingTextInputFormatter(2)],
+      inputFormatters:[FilteringTextInputFormatter.digitsOnly],
       decoration:field(label,suffix:unit,hint:'$min – $max'),
       validator:(v)=>range(v,min,max),autovalidateMode:AutovalidateMode.onUserInteraction);
   @override Widget build(BuildContext context)=>ListenableBuilder(listenable:store,builder:(context,_){
