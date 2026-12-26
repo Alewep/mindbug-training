@@ -58,7 +58,7 @@ class _GamePageState extends State<GamePage>{
     'effect'=>LucideIcons.zap,'discard'=>LucideIcons.layers,
     'finish'=>LucideIcons.flag,'turn'=>LucideIcons.rotateCcw,_=>LucideIcons.play,
   };
-  String readable(String s)=>local?s:s.replaceAll('Joueur 1',tr('Toi','You')).replaceAll('Joueur 2',tr('IA','AI'));
+  String readable(String s)=>local?s:s.replaceAll(tr('Joueur 1','Player 1'),tr('Toi','You')).replaceAll(tr('Joueur 2','Player 2'),tr('IA','AI'));
   Future<void> _present(Move m) async{
     if(!mounted||resolving||!game.legal().contains(m))return;
     final frames=<({BattleEvent event,Game state})>[];
@@ -185,7 +185,7 @@ class _GamePageState extends State<GamePage>{
           Icon(iconFor(kind),color:colorFor(kind),size:20),const SizedBox(width:8),
           Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(e?.title??tr('Combat','Battle'),maxLines:1,overflow:TextOverflow.ellipsis,
-              style:TextStyle(color:colorFor(kind),fontWeight:FontWeight.w800,fontSize:12)),
+              style:const TextStyle(color:colorFor(kind),fontWeight:FontWeight.w800,fontSize:12)),
             Text(detail,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:11)),
           ])),
         ])),
@@ -218,7 +218,7 @@ class _GamePageState extends State<GamePage>{
               child:FilledButton.tonal(style:FilledButton.styleFrom(padding:const EdgeInsets.symmetric(horizontal:5)),
                 onPressed:()=>_present(m),child:Text(shortLabel(m),maxLines:2,overflow:TextOverflow.ellipsis,
                 style:const TextStyle(fontSize:11),textAlign:TextAlign.center)))),
-            if(all.isEmpty)Expanded(child:Center(child:Text(tr('Aucune action','No actions'),style:TextStyle(fontSize:11)))),
+            if(all.isEmpty)Expanded(child:Center(child:Text(tr('Aucune action','No actions'),style:const TextStyle(fontSize:11)))),
             if(pages>1)IconButton(constraints:const BoxConstraints.tightFor(width:30),padding:EdgeInsets.zero,
               tooltip:tr('Actions suivantes ${current+1}/$pages','Next actions ${current+1}/$pages'),onPressed:current+1<pages?()=>setState(()=>page=current+1):null,icon:const Icon(LucideIcons.chevronRight,size:20)),
           ])),
