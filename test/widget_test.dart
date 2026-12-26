@@ -51,36 +51,65 @@ void main() {
     expect(find.byIcon(LucideIcons.hexagon), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('Plateau unique sans défilement, 20 cartes sur écran étroit', (tester) async {
+  testWidgets('Five fixed slots, independent horizontal scrolling and stable rows', (tester) async {
     tester.view.physicalSize=const Size(320,480);
     tester.view.devicePixelRatio=1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     List<CardViewData> cards(String prefix,int n)=>List.generate(n,(i)=>CardViewData(
-      id:'$prefix$i',name:'Créature $i',basePower:7,keywords:{CardKeyword.frenzy,CardKeyword.tough},
-      effect:'Attaque : exemple de texte long.'));
+      id:'$prefix$i',name:'Creature $i',basePower:7,keywords:{CardKeyword.frenzy,CardKeyword.tough},
+      effect:'Attack: example.'));
     String? selected;
-    final board=AdaptiveBattleBoard(enemy:cards('e',9),own:cards('o',6),hand:cards('h',5),
-      enemyHp:3,ownHp:2,enemyBugs:1,ownBugs:2,enemyHand:0,enemyDeck:0,ownDeck:0,
-      enemyDiscard:0,ownDiscard:0,enemyName:'IA',ownName:'Toi',status:'Tour 1',
-      onCard:(c)=>selected=c.id);
-    await tester.pumpWidget(MaterialApp(home:Scaffold(body:SizedBox(height:380,child:board))));
-    expect(find.byType(Scrollable),findsNothing);
-    expect(find.byType(CreatureCard),findsNWidgets(20));
-    final bounds=tester.getRect(find.byType(AdaptiveBattleBoard));
-    Size? reference;
-    for(final element in find.byType(CreatureCard).evaluate()){
-      final finder=find.byWidget(element.widget);
-      final rect=tester.getRect(finder);
-      expect(rect.left,greaterThanOrEqualTo(bounds.left-.01));
-      expect(rect.right,lessThanOrEqualTo(bounds.right+.01));
-      expect(rect.bottom,lessThanOrEqualTo(bounds.bottom+.01));
-      reference??=rect.size;
-      expect(rect.width,closeTo(reference.width,.01));
-      expect(rect.height,closeTo(reference.height,.01));
+    Future<void> render(int e,int o,int h,{CardViewData? pending})async{
+      await tester.pumpWidget(MaterialApp(home:Scaffold(body:SizedBox(height:380,child:AdaptiveBattleBoard(
+        enemy:cards('e',e),own:cards('o',o),hand:cards('h',h),pending:pending,
+        enemyHp:3,ownHp:2,enemyBugs:1,ownBugs:2,enemyHand:0,enemyDeck:0,ownDeck:0,
+        enemyDiscard:0,ownDiscard:0,enemyName:'IA',ownName:'Toi',status:'Tour 1',
+        onCard:(c)=>selected=c.id)))));
+      await tester.pumpAndSettle();
     }
-    await tester.tap(find.byKey(const ValueKey('h4')));
-    expect(selected,'h4');
+    Finder zone(String name)=>find.byKey(ValueKey('zone-$name'));
+    Finder card(String id)=>find.byKey(ValueKey(id));
+    Finder scroll(String name)=>find.byKey(ValueKey('scroll-$name'));
+    await render(5,5,5);
+    expect(find.byType(Scrollable),findsNothing);
+    final rects={for(final n in ['enemy','own','hand'])n:tester.getRect(zone(n))};
+    final size=tester.getSize(card('h0'));
+    final first= tester.getRect(card('o0'));
+    for(final n in ['enemy','own','hand']){
+      expect(rects[n]!.width,closeTo(size.width*5+4*BoardFit.gap,.01));
+    }
+    await render(9,6,8);
+    expect(find.byType(Scrollable),findsNWidgets(3));
+    for(final n in rects.keys){expect(tester.getRect(zone(n)),rects[n]);}
+    expect(tester.getRect(card('o0')),first);
+    expect(tester.getSize(card('h0')),size);
+    expect(tester.getRect(card('e4')).right,closeTo(rects['enemy']!.right,.01));
+    expect(tester.getRect(card('e5')).left,greaterThan(rects['enemy']!.right));
+    final ownBefore=tester.getRect(card('o0'));
+    await tester.drag(scroll('enemy'),const Offset(-500,0));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(card('e8')).right,closeTo(rects['enemy']!.right,1));
+    expect(tester.getRect(card('o0')),ownBefore);
+    await tester.drag(scroll('hand'),const Offset(-500,0));
+    await tester.pumpAndSettle();
+    await tester.tap(card('h7'));
+    expect(selected,'h7');
+    final lastHand=tester.getRect(card('h7'));
+    final lastEnemy=tester.getRect(card('e8'));
+    await render(9,6,8,pending:const CardViewData(id:'pending',name:'Mindbug card',basePower:7));
+    expect(find.byKey(const ValueKey('mindbug-overlay')),findsOneWidget);
+    for(final n in rects.keys){expect(tester.getRect(zone(n)),rects[n]);}
+    expect(tester.getRect(card('h7')),lastHand);
+    expect(tester.getRect(card('e8')),lastEnemy);
+    await render(9,6,8);
+    expect(find.byKey(const ValueKey('mindbug-overlay')),findsNothing);
+    expect(tester.getRect(card('h7')),lastHand);
+    expect(tester.getRect(card('e8')),lastEnemy);
+    await render(0,1,2);
+    expect(find.byType(Scrollable),findsNothing);
+    for(final n in rects.keys){expect(tester.getRect(zone(n)),rects[n]);}
+    expect(tester.getSize(card('h0')),size);
     expect(tester.takeException(),isNull);
   });
 }
