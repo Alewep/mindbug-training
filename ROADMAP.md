@@ -1,21 +1,36 @@
-# Plan de réalisation
-Une APK par version, validation sur téléphone avant la suivante.
-| Version | Livrable | Test téléphone |
+# Roadmap
+
+## Livré
+
+| Version | Fonction |
+|---|---|
+| 0.1–0.2 | Socle Flutter, cartes et plateau |
+| 0.3–0.4 | Catalogue, rotations, import/export |
+| 0.5–0.7 | Combat, Mindbugs, effets et octonite |
+| 0.8–0.9 | Minimax, transpositions, isolate |
+| 0.10–0.10.3 | Information cachée, interface, mises à jour |
+| 0.10.4–0.10.6 | Catalogue V4, FR/EN, plateau fixe, 32 mécaniques |
+| 0.10.7 | Deux réseaux entraînés sur 100 000 parties |
+| 0.10.8–0.10.9 | Optimisation moteur/IA, interface compacte |
+| 0.11.0–0.11.1 | Mode analyse et revue guidée |
+| **0.11.2** | Quiescence expérimentale |
+
+## Priorités actuelles
+
+- [ ] Étude contrôlée de la quiescence : 4 000 parties.
+- [ ] Examiner le gain de force à temps égal.
+- [ ] Décider du maintien de la quiescence.
+- [ ] Vérifier les interactions de règles sur Mindbug Online.
+- [ ] Valider les mises à jour signées sur téléphone.
+- [ ] Envisager le self-play de nouvelle génération après validation.
+
+## Suite
+
+| Version prévue | Livrable | Validation |
 |---|---|---|
-| 0.1 | Socle Flutter, menu, navigation, CI APK | Installer, ouvrir, naviguer |
-| 0.2 | Cartes verticales, Lucide, états symboliques, plateau, trois tailles | Alignement et lisibilité |
-| 0.3 | Catalogue global versionné et recherche | Comparer les cartes |
-| 0.4 | Rotations indépendantes, import, export, mises à jour | Mettre à jour sans APK |
-| 0.5 | Combat fondamental, Mindbugs, mots-clés | Partie locale |
-| 0.6 | Effets génériques, résolution et ciblage | Vérifier les interactions |
-| 0.7 | Rapide, octonite, tours supplémentaires, effets complexes | Rotation validée jouable |
-| 0.8 | Minimax alpha-bêta, information complète | Affronter IA |
-| 0.9 | Transpositions, approfondissement, isolate | Fluidité et force |
-| 0.10 | Information cachée, ISMCTS | IA sans triche |
-| 0.10.1 | Refonte combat, sons et popups | Plateau sans défilement |
-| 0.10.2 | Mises à jour et signature permanente | Installation d’une Release suivante |
-| 0.11 | Analyse des coups et variantes | Vérifier les conseils |
-| 0.12 | Puzzles tactiques vérifiés | Résoudre et réfuter |
-| 0.13 | Génération automatique | Évaluer les puzzles |
+| 0.12 | Puzzles tactiques | Résoudre et réfuter |
+| 0.13 | Génération automatique | Qualité et solution vérifiée |
 | 0.14 | Éditeur de positions | Reproduire une partie |
 | 1.0 | Statistiques, progression, sauvegardes | Usage quotidien |
+
+Une APK par version ; validation sur téléphone avant la suivante. Calendrier non fixé.
