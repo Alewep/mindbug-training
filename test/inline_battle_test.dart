@@ -22,11 +22,12 @@ void main(){
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('a')));
     await tester.pump();
-    await tester.tap(find.text('Jouer · Vannihile'));
+    await tester.tap(find.byKey(const ValueKey('confirm-play')));
     await tester.pump();
     expect(find.byType(AlertDialog),findsNothing);
     await tester.pump(const Duration(seconds:1));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('a')),findsOneWidget);
     expect(find.text('Mindbug !'),findsOneWidget);
     expect(find.text('Laisser jouer'),findsOneWidget);
     await tester.tap(find.text('Mindbug !'));
