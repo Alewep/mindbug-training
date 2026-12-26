@@ -31,12 +31,15 @@ class AdaptiveBattleBoard extends StatelessWidget {
   final String enemyName,ownName,status;
   final Set<String> targets;
   final String? highlight;
+  final String? animatedId, animationKind;
+  final int animationSerial;
+  final Color animationColor;
   final ValueChanged<CardViewData>? onCard;
   const AdaptiveBattleBoard({super.key,required this.enemy,required this.own,required this.hand,
     required this.enemyHp,required this.ownHp,required this.enemyBugs,required this.ownBugs,
     required this.enemyHand,required this.enemyDeck,required this.ownDeck,
     required this.enemyDiscard,required this.ownDiscard,required this.enemyName,required this.ownName,
-    required this.status,this.targets=const{},this.highlight,this.onCard});
+    required this.status,this.targets=const{},this.highlight,this.onCard,this.animatedId,this.animationKind,this.animationSerial=0,this.animationColor=AppTheme.accent});
   Widget bar(String name,int hp,int bugs,int hand,int deck,int discard)=>SizedBox(height:37,
     child:Row(children:[
       Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -44,10 +47,38 @@ class AdaptiveBattleBoard extends StatelessWidget {
         Text('Main $hand · Pioche $deck · Défausse $discard',style:const TextStyle(color:AppTheme.muted,fontSize:10),maxLines:1,overflow:TextOverflow.ellipsis),
       ])),
       const Icon(LucideIcons.heart,size:18,color:Color(0xFFE68585)),const SizedBox(width:4),
-      Text('$hp',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:18)),const SizedBox(width:12),
+      AnimatedSwitcher(duration:const Duration(milliseconds:220),child:Text('$hp',key:ValueKey(hp),style:const TextStyle(fontWeight:FontWeight.w800,fontSize:18))),const SizedBox(width:12),
       const Icon(LucideIcons.brain,size:18,color:Color(0xFFC6A9EC)),const SizedBox(width:4),
-      Text('$bugs',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:18)),const SizedBox(width:4),
+      AnimatedSwitcher(duration:const Duration(milliseconds:220),child:Text('$bugs',key:ValueKey(bugs),style:const TextStyle(fontWeight:FontWeight.w800,fontSize:18))),const SizedBox(width:4),
     ]));
+  Widget animatedCard(CardViewData card,double width){
+    final child=CreatureCard(key:ValueKey(card.id),card:card,width:width,
+      selected:highlight==card.id,target:targets.contains(card.id),
+      onTap:onCard==null?null:()=>onCard!(card));
+    if(card.id!=animatedId)return child;
+    final reduced=MediaQuery.of(context).disableAnimations;
+    return TweenAnimationBuilder<double>(
+      key:ValueKey('event-$animationSerial-${card.id}'),
+      duration:Duration(milliseconds:reduced?0:450),
+      tween:Tween(begin:0,end:1),
+      child:child,
+      builder:(context,t,content){
+        final pulse=math.sin(t*math.pi);
+        final strike=animationKind=='attack'||animationKind=='combat';
+        final destroyed=animationKind=='destroy';
+        final fade=destroyed?1-t*.88:1.0;
+        return Opacity(opacity:fade,child:Transform.translate(
+          offset:Offset(strike?math.sin(t*math.pi*4)*3:0,strike?-5*pulse:0),
+          child:Transform.scale(scale:1+.07*pulse,child:DecoratedBox(
+            decoration:BoxDecoration(borderRadius:BorderRadius.circular(9),
+              boxShadow:[BoxShadow(color:animationColor.withValues(alpha:.7*pulse),
+                blurRadius:9*pulse,spreadRadius:2*pulse)]),
+            child:content,
+          )),
+        ));
+      },
+    );
+  }
   Widget zone(List<CardViewData> cards,BoardFit fit)=>SizedBox(height:fit.height(cards.length),
     child:cards.isEmpty?const Center(child:Text('Terrain vide',style:TextStyle(color:AppTheme.muted,fontSize:11))):
       Column(mainAxisSize:MainAxisSize.min,children:[
@@ -56,9 +87,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
           Row(mainAxisAlignment:MainAxisAlignment.center,children:[
             for(int j=i*fit.columns;j<math.min((i+1)*fit.columns,cards.length);j++)...[
               if(j>i*fit.columns)const SizedBox(width:BoardFit.gap),
-              CreatureCard(key:ValueKey(cards[j].id),card:cards[j],width:fit.width,
-                selected:highlight==cards[j].id,target:targets.contains(cards[j].id),
-                onTap:onCard==null?null:()=>onCard!(cards[j])),
+              animatedCard(cards[j],fit.width),
             ],
           ]),
         ],

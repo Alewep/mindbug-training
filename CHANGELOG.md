@@ -1,4 +1,8 @@
 # Changelog
+## 0.10.3 — Combat fluide
+- Suppression des dialogues de combat : choix intégrés à la barre d’action, sélection directe sur le plateau.
+- Animations brèves de cartes, compteurs animés, bandeau d’événements et sons désactivables.
+- Journal et informations détaillées sur écrans dédiés, sans popup de jeu. Aucun changement de règles ou de recherche IA.
 ## 0.10.2 — Mises à jour
 - Vérification au lancement et manuelle, téléchargements Wi-Fi, validation SHA-256 et certificat, installation Android confirmée.
 - Publication GitHub Releases uniquement avec clé permanente, script de configuration et documentation.

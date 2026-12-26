@@ -1,7 +1,7 @@
 name: mindbug_training
 description: Application Android non officielle d'entraînement à Mindbug.
 publish_to: 'none'
-version: 0.10.2+12
+version: 0.10.3+13
 environment:
   sdk: '>=3.8.0 <4.0.0'
 dependencies:

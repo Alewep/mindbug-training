@@ -33,7 +33,7 @@ class _AppShellState extends State<AppShell>{
   static const pages=[HomePage(),CatalogPage(),RotationsPage()];
   static const labels=['Mindbug Training','Catalogue','Rotations'];
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(labels[tab]),
-    actions:[const Center(child:Text('V0.10.2')),IconButton(tooltip:'Mises à jour',icon:const Icon(Icons.system_update),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const UpdatePage())))]),
+    actions:[const Center(child:Text('V0.10.3')),IconButton(tooltip:'Mises à jour',icon:const Icon(Icons.system_update),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const UpdatePage())))]),
     body:SafeArea(child:IndexedStack(index:tab,children:pages)),
     bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(i)=>setState(()=>tab=i),
       destinations:const[
