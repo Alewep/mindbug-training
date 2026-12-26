@@ -1,4 +1,6 @@
 import '../../ai/neural_model.dart';
+import '../../ai/model_store.dart';
+import '../analysis/review_page.dart';
 import '../../data/app_language.dart';
 import 'dart:async';
 import 'dart:math';
@@ -19,13 +21,21 @@ class GamePage extends StatefulWidget {
   final int? budgetMs;
   final NeuralModel? model;
   final String modelId;
-  const GamePage({super.key,required this.game,required this.mode,required this.depth,this.model,this.modelId='heuristic',this.budgetMs});
+  final bool coaching;
+  const GamePage({super.key,required this.game,required this.mode,required this.depth,this.model,this.modelId='heuristic',this.budgetMs,this.coaching=false});
   @override State<GamePage> createState()=>_GamePageState();
 }
 class _GamePageState extends State<GamePage>{
   late Game game,visible;
   late int displayPlayer;
   SearchJob? job;
+  AnalysisJob? adviceJob;
+  PositionAnalysis? advice;
+  String? adviceError;
+  final decisions=<ReviewDecision>[];
+  int adviceTicket=0;
+  late final NeuralModel? coachModel;
+  bool get coaching=>widget.coaching&&!local;
   bool thinking=false,paused=false,resolving=false,sound=true;
   int ticket=0,serial=0;
   final selection=BattleSelection();
@@ -41,9 +51,11 @@ class _GamePageState extends State<GamePage>{
   String who(int p)=>local?tr('Joueur ${p+1}','Player ${p+1}'):p==0?tr('Toi','You'):tr('IA','AI');
   @override void initState(){
     super.initState();game=widget.game.clone();visible=game;displayPlayer=local?game.actor:0;
+    final fallback=ModelStore.instance.models['small'];
+    coachModel=widget.model??(fallback!=null&&fallback.compatibleGame(game)?fallback:null);
     WidgetsBinding.instance.addPostFrameCallback((_)=>_advance());
   }
-  @override void dispose(){ticket++;job?.cancel();super.dispose();}
+  @override void dispose(){ticket++;job?.cancel();_stopAdvice();super.dispose();}
   Future<void> _sound(String kind) async{
     if(!sound)return;
     try{await audio.invokeMethod<void>('play',{'kind':kind});}
@@ -69,6 +81,8 @@ class _GamePageState extends State<GamePage>{
     if(!mounted||resolving||!game.legal().contains(m))return;
     final frames=<({BattleEvent event,Game state})>[];
     final prior=game;
+    final decision=!local&&prior.actor==0&&prior.legal().length>1?ReviewDecision(prior,m,analysis:advice):null;
+    _stopAdvice();
     setState((){resolving=true;thinking=false;error=null;selection.clear();});
     try{
       final result=prior.after(m,onEvent:(event,state)=>frames.add((event:event,state:state.clone())));
@@ -104,6 +118,7 @@ class _GamePageState extends State<GamePage>{
       }
       setState((){
         game=result;visible=result;event=null;resolving=false;
+        if(decision!=null)decisions.add(decision);
         if(local&&result.winner<0)displayPlayer=result.actor;
       });
       _scheduleAdvance();
@@ -114,7 +129,8 @@ class _GamePageState extends State<GamePage>{
   }
   void _scheduleAdvance()=>WidgetsBinding.instance.addPostFrameCallback((_)=>_advance());
   Future<void> _advance() async{
-    if(!mounted||thinking||resolving||paused||game.winner>=0||!aiTurn)return;
+    if(!mounted||thinking||resolving||paused||game.winner>=0)return;
+    if(!aiTurn){_requestAdvice();return;}
     if(ModalRoute.of(context)?.isCurrent==false)return;
     final current=++ticket;
     setState((){thinking=true;error=null;});
@@ -141,6 +157,56 @@ class _GamePageState extends State<GamePage>{
       if(!mounted||current!=ticket)return;
       setState((){thinking=false;paused=true;error='$e';job=null;});
     }
+  }
+  void _stopAdvice(){
+    adviceTicket++;adviceJob?.cancel();adviceJob=null;advice=null;adviceError=null;
+  }
+  Future<void> _requestAdvice()async{
+    if(!coaching||!mounted||!canChoose||adviceJob!=null||advice!=null||adviceError!=null)return;
+    if(ModalRoute.of(context)?.isCurrent==false)return;
+    final worker=AnalysisJob(),id=++adviceTicket;
+    setState(()=>adviceJob=worker);
+    try{
+      final a=await worker.run(AnalysisRequest(GameObservation.fromGame(game,0),
+        model:coachModel,depth:widget.depth,millis:widget.budgetMs??2000,seed:game.turn*8191+decisions.length));
+      if(!mounted||id!=adviceTicket)return;
+      setState(()=>advice=a);
+    }catch(e){if(mounted&&id==adviceTicket)setState(()=>adviceError=tr('Analyse indisponible','Analysis unavailable'));}
+    finally{if(mounted&&id==adviceTicket)setState(()=>adviceJob=null);}
+  }
+  Map<String,double> get cardAdvice{
+    final a=advice;if(!coaching||!canChoose||a==null)return {};
+    final result=<String,double>{};
+    for(final e in a.actions){
+      if(selection.primary!=null&&selection.needsSecond(legal)&&!BattleSelection.ids(e.move).contains(selection.primary))continue;
+      for(final id in BattleSelection.ids(e.move)){
+        final delta=e.percent-a.baselinePercent;
+        if(!result.containsKey(id)||delta>result[id]!)result[id]=delta;
+      }
+    }
+    return result;
+  }
+  Future<void> _showAdvice()async{
+    final a=advice;if(a==null)return;
+    final labels={for(final e in a.actions)e.move:game.label(e.move)};
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>Scaffold(
+      appBar:AppBar(title:Text(tr('Actions possibles','Legal actions'))),
+      body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
+        Text(a.neural?tr('Victoire estimée : ${a.baselinePercent.toStringAsFixed(0)} %','Estimated win chance: ${a.baselinePercent.toStringAsFixed(0)} %'):
+          tr('Indice actuel : ${a.baselinePercent.toStringAsFixed(0)}/100','Current index: ${a.baselinePercent.toStringAsFixed(0)}/100')),
+        Text(tr('P${a.depth} · ${a.worlds} scénarios · estimations','D${a.depth} · ${a.worlds} worlds · estimates')),
+        const Divider(),
+        for(final e in a.actions)ListTile(contentPadding:EdgeInsets.zero,
+          title:Text(labels[e.move]??e.move.kind),
+          subtitle:Text(tr('Gain : ${estimateDelta(e.percent-a.baselinePercent)} pts','Gain: ${estimateDelta(e.percent-a.baselinePercent)} pts')),
+          trailing:Text(a.neural?estimateText(e):'${e.percent.toStringAsFixed(0)}/100',style:TextStyle(color:estimateColor(a.best.percent-e.percent),fontWeight:FontWeight.bold))),
+      ])))));
+    if(mounted)_scheduleAdvance();
+  }
+  Future<void> _review()async{
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReviewPage(
+      decisions:decisions,model:coachModel,winner:game.winner,depth:widget.depth.clamp(1,5).toInt(),
+      millis:(widget.budgetMs??2000).clamp(100,2000).toInt())));
   }
   void _cancel(){ticket++;job?.cancel();job=null;setState((){thinking=false;paused=true;});}
   String get prompt=>switch(game.phase){
@@ -214,18 +280,31 @@ class _GamePageState extends State<GamePage>{
           if(resolving&&e!=null)...[Icon(iconFor(e.kind),size:15,color:colorFor(e.kind)),const SizedBox(width:5)],
           Expanded(child:Tooltip(message:message,child:Text(message,maxLines:1,overflow:TextOverflow.ellipsis,
             style:TextStyle(fontWeight:FontWeight.w700,fontSize:12,color:error!=null?const Color(0xFFE68585):AppTheme.text)))),
+          if(coaching&&canChoose)...[
+            if(adviceJob!=null)const SizedBox(width:12,height:12,child:CircularProgressIndicator(strokeWidth:1.5))
+            else if(adviceError!=null)Tooltip(message:adviceError!,child:const Icon(LucideIcons.info,size:14))
+            else if(advice!=null)Text('${advice!.neural?"":"≈"}${advice!.baselinePercent.toStringAsFixed(0)}${advice!.neural?" %":"/100"} · P${advice!.depth}',
+              style:const TextStyle(fontSize:11,color:AppTheme.accent)),
+            const SizedBox(width:5),
+          ],
           if(selectedId!=null)InkWell(onTap:()=>setState(selection.clear),child:const Padding(
             padding:EdgeInsets.symmetric(horizontal:8),child:Icon(LucideIcons.x,size:18))),
         ])),
-        Expanded(child:game.winner>=0?FilledButton(onPressed:resolving?null:()=>Navigator.pop(context),child:Text(tr('Retour','Back'))):
+        Expanded(child:game.winner>=0?Row(children:[
+          if(!local)Expanded(child:FilledButton(key:const ValueKey('review-game'),onPressed:resolving?null:_review,child:Text(tr('Revoir la partie','Review game')))),
+          if(!local)const SizedBox(width:6),
+          Expanded(child:OutlinedButton(onPressed:resolving?null:()=>Navigator.pop(context),child:Text(tr('Retour','Back')))),
+        ]):
           resolving?const Center(child:LinearProgressIndicator(minHeight:2)):
           aiTurn?OutlinedButton(onPressed:thinking?_cancel:(){setState(()=>paused=false);_advance();},
             child:Text(thinking?tr('Annuler','Cancel'):tr('Reprendre','Resume'))):
           Row(children:[
             for(final m in all)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
               child:FilledButton.tonal(key:ValueKey('confirm-${m.kind}'),style:FilledButton.styleFrom(padding:const EdgeInsets.symmetric(horizontal:5)),
-                onPressed:()=>_present(m),child:Text(shortLabel(m),maxLines:2,overflow:TextOverflow.ellipsis,
-                style:const TextStyle(fontSize:13),textAlign:TextAlign.center)))),
+                onPressed:()=>_present(m),child:Column(mainAxisSize:MainAxisSize.min,children:[
+                  Text(shortLabel(m),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:12),textAlign:TextAlign.center),
+                  if(coaching&&advice?.forMove(m)!=null)Text('${estimateDelta(advice!.forMove(m)!.percent-advice!.baselinePercent)} pts',
+                    style:TextStyle(fontSize:10,fontWeight:FontWeight.bold,color:estimateColor(advice!.best.percent-advice!.forMove(m)!.percent)))])))),
           ])),
       ],
     )));
@@ -237,6 +316,7 @@ class _GamePageState extends State<GamePage>{
       '${widget.model==null?tr("Heuristique","Heuristic"):tr("IA","AI")} · ${widget.mode==AiMode.hidden?"ISMCTS":"P${widget.depth}"}',
       style:const TextStyle(fontSize:15),maxLines:1,overflow:TextOverflow.ellipsis),
       actions:[
+        if(coaching)IconButton(tooltip:tr('Actions possibles','Legal actions'),onPressed:canChoose&&advice!=null?_showAdvice:null,icon:const Icon(LucideIcons.chartLine)),
         if(widget.mode==AiMode.minimax)IconButton(tooltip:tr('Information complète','Perfect information'),onPressed:resolving||thinking?null:()=>_details(tr('Information complète','Perfect information'),[
           for(int p=0;p<2;p++)...[
             tr('Joueur ${p+1} · Main : ${game.sides[p].hand.map((c)=>c.def.name).join(", ")}','Player ${p+1} · Hand: ${game.sides[p].hand.map((c)=>c.def.name).join(", ")}'),
@@ -258,6 +338,7 @@ class _GamePageState extends State<GamePage>{
           enemyName:who(o),ownName:who(p),
           status:tr('Tour ${visible.turn} · ${resolving?"Résolution":who(game.active)}','Turn ${visible.turn} · ${resolving?"Resolving":who(game.active)}'),
           targets:selection.targets(legal),selectedIds:selection.selected,
+          advice:cardAdvice,recommended:coaching&&canChoose&&advice!=null?BattleSelection.ids(advice!.best.move):const{},
           pending:visible.pending==null?null:visible.view(visible.pending!),discardOptions:discardOptions,
           collisionTargetId:event?.targetId,directTargetIsEnemy:event?.targetPlayer==null?null:event!.targetPlayer==o,
           highlight:selectedId??event?.card?.id??((game.phase=='block'||game.phase=='hunter')?game.queue.first.id:null),onCard:resolving?null:_select,onCardDetails:resolving||thinking?null:_cardDetails,
