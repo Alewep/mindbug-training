@@ -1,0 +1,111 @@
+# Résultats expérimentaux
+
+**Périmètre :** rotation V4 observée, 32 créatures / 46 exemplaires. Mesures sur serveur, non sur téléphone.
+
+## 1. Réseaux neuronaux — V0.10.7
+
+| Indicateur | Petit réseau | Réseau profond |
+|---|---:|---:|
+| Architecture | 582 → 32 → 1 | 582 → 128 → 64 → 32 → 1 |
+| Paramètres | 18 689 | 84 993 |
+| Exactitude test | 72,69 % | 72,63 % |
+| Log-loss test | 0,5231 | 0,5246 |
+| Brier test | 0,1765 | 0,1772 |
+
+- 100 000 parties terminées ; 1 597 553 positions.
+- Référence constante : log-loss 0,6931.
+- [Entraînement et tournoi](https://github.com/Alewep/mindbug-training/actions/runs/51897300812).
+
+### Tournoi de référence
+
+200 parties par confrontation ; inversion des camps.
+
+| IA A | IA B | Victoires A / B |
+|---|---|---:|
+| Heuristique P2 | Aléatoire | 190 / 10 |
+| Petit direct | Heuristique P2 | 171 / 29 |
+| Profond direct | Heuristique P2 | 177 / 23 |
+| Petit P2 | Heuristique P2 | 180 / 20 |
+| Profond P2 | Heuristique P2 | 179 / 21 |
+| Profond P2 | Petit P2 | 100 / 100 |
+| Petit P2 | Petit direct | 150 / 50 |
+| Profond P2 | Profond direct | 145 / 55 |
+
+Elo interne ajusté conjointement, référence aléatoire = 0 ; pas un Elo officiel.
+
+| IA | Elo interne |
+|---|---:|
+| Aléatoire | 0 |
+| Heuristique P2 | 512 |
+| Petit direct | 786 |
+| Profond direct | 814 |
+| Petit P2 | 953 |
+| Profond P2 | 954 |
+
+## 2. Optimisation — V0.10.8
+
+33 positions identiques, compilation AOT, budget 2 s ; toutes les profondeurs atteintes.
+
+| Réseau | Profondeur | Avant (médiane) | Après (médiane) | Accélération appariée |
+|---|---:|---:|---:|---:|
+| Petit | 4 | 11,436 ms | 3,485 ms | ×2,79 |
+| Petit | 5 | 38,812 ms | 10,033 ms | ×3,25 |
+| Profond | 4 | 16,396 ms | 6,441 ms | ×2,14 |
+| Profond | 5 | 55,886 ms | 17,642 ms | ×2,63 |
+
+- Scores de recherche équivalents à 10⁻⁸ près.
+- [Benchmark](https://github.com/Alewep/mindbug-training/actions/runs/51939287970).
+
+## 3. Quiescence — V0.11.2
+
+### Étude exploratoire : 80 parties
+
+| Mode | Victoires | Score |
+|---|---:|---:|
+| Sans Q | 42 | 52,5 % |
+| Avec Q | 38 | 47,5 % |
+
+- Petit réseau ; P3 ; 150 ms par décision ; 40 paires.
+- Aucune partie nulle ou inachevée.
+- Aucun gain de force établi.
+
+### Temps de recherche
+
+33 positions ; petit réseau ; toutes les profondeurs atteintes.
+
+| Profondeur | Sans Q | Avec Q | Surcoût médian |
+|---|---:|---:|---:|
+| P1 | 0,092 ms | 0,399 ms | ×4,3 |
+| P3 | 0,961 ms | 10,041 ms | ×10,4 |
+| P5 | 10,353 ms | 49,523 ms | ×4,8 |
+
+[Benchmark exploratoire](https://github.com/Alewep/mindbug-training/actions/runs/51977531132).
+
+### Capture du tour 7
+
+24 reconstructions plausibles ; P5 ; quatre mondes ; 2 s max par position.
+
+| Action | Sans Q | Avec Q |
+|---|---:|---:|
+| Gardien de la pêche | 63,54 % | 65,11 % |
+| Chou-fleur bionique | 61,70 % | 63,88 % |
+| Moine cannelle | 58,37 % | 60,96 % |
+| Sentinelle de la Grappetrice | 53,87 % | 56,77 % |
+| Huitième jardinier | 47,27 % | 47,31 % |
+| Attaquer : Drones olive | 45,80 % | 45,80 % |
+
+- Meilleur coup modifié : 5/24.
+- Temps médian : 35 ms → 161,5 ms.
+- Sixième carte de la main et deux cartes de défausse inconnues : position exacte non reproduite.
+- [Benchmark capture](https://github.com/Alewep/mindbug-training/actions/runs/51978221217).
+
+### Étude contrôlée : 4 000 parties
+
+| Protocole | Parties | Budget | Profondeur |
+|---|---:|---:|---:|
+| Temps égal (primaire) | 2 000 | 250 ms | 25 max |
+| Profondeur égale | 2 000 | 2 s | 5 |
+
+Résultats à récupérer après achèvement et validation de l'agrégation.
+
+[Protocole](tool/QUIESCENCE_STUDY.md) · [Exécution](https://github.com/Alewep/mindbug-training/actions/runs/51979448259).
