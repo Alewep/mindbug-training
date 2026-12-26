@@ -9,6 +9,7 @@ import '../../ai/search.dart';
 import '../../shared/cards/card_view_data.dart';
 import '../../shared/theme/app_theme.dart';
 import 'adaptive_board.dart';
+import 'battle_selection.dart';
 
 class GamePage extends StatefulWidget {
   final Game game;
@@ -22,9 +23,10 @@ class _GamePageState extends State<GamePage>{
   late int displayPlayer;
   SearchJob? job;
   bool thinking=false,paused=false,resolving=false,sound=true;
-  int ticket=0,serial=0,page=0;
+  int ticket=0,serial=0;
+  final selection=BattleSelection();
   String? error;
-  String? selectedId;
+  String? get selectedId=>selection.primary;
   BattleEvent? event,lastEvent;
   final random=Random();
   final List<BattleEvent> journal=[];
@@ -63,7 +65,7 @@ class _GamePageState extends State<GamePage>{
     if(!mounted||resolving||!game.legal().contains(m))return;
     final frames=<({BattleEvent event,Game state})>[];
     final prior=game;
-    setState((){resolving=true;thinking=false;error=null;selectedId=null;page=0;});
+    setState((){resolving=true;thinking=false;error=null;selection.clear();});
     try{
       final result=prior.after(m,onEvent:(event,state)=>frames.add((event:event,state:state.clone())));
       if(frames.isEmpty){
@@ -78,9 +80,20 @@ class _GamePageState extends State<GamePage>{
           if(f.event.kind!='destroy')visible=f.state;
           journal.add(f.event);if(journal.length>180)journal.removeAt(0);
         });
-        unawaited(_sound(f.event.kind));
-        await Future<void>.delayed(Duration(milliseconds:reduced?80:
-          f.event.kind=='turn'?320:f.event.kind=='effect'?850:550));
+        final impact=f.event.kind=='combat'||f.event.targetPlayer!=null;
+        if(impact&&!reduced){
+          // The hit sound and haptic coincide with contact at 40% of the 560ms animation.
+          await Future<void>.delayed(const Duration(milliseconds:224));
+          if(!mounted)return;
+          unawaited(_sound(f.event.kind));
+          if(sound)unawaited(HapticFeedback.mediumImpact());
+          await Future<void>.delayed(const Duration(milliseconds:356));
+        }else{
+          unawaited(_sound(f.event.kind));
+          await Future<void>.delayed(Duration(milliseconds:reduced?80:switch(f.event.kind){
+            'turn'=>100,'attack'=>180,'block'=>100,'destroy'=>470,'effect'=>420,'play'||'mindbug'=>280,_=>320,
+          }));
+        }
         if(!mounted)return;
         setState(()=>visible=f.state);
       }
@@ -148,15 +161,15 @@ class _GamePageState extends State<GamePage>{
     return game.view(c,controller:p<0?null:p);
   }
   List<Move> get legal=>canChoose?game.legal():const[];
-  List<Move> get choices{
-    final all=legal;
-    if(selectedId==null)return all;
-    final matches=all.where((m)=>m.a==selectedId||m.b==selectedId||m.a.isEmpty&&m.b.isEmpty).toList();
-    return matches.isEmpty?all:matches;
+  List<Move> get choices=>selection.confirmations(legal);
+  List<CardViewData> get discardOptions{
+    if(!{'revive_death','paid_recover','deathOrder'}.contains(game.phase)||!canChoose)return const[];
+    final ids=legal.expand((m)=>BattleSelection.ids(m)).toSet();
+    return [for(final side in game.sides)for(final c in side.discard)if(ids.contains(c.uid))game.view(c)];
   }
   void _select(CardViewData c){
-    if(resolving)return;
-    setState((){selectedId=selectedId==c.id?null:c.id;page=0;});
+    if(resolving||thinking||aiTurn)return;
+    setState(()=>selection.select(c.id,legal));
   }
   Future<void> _details(String title,List<String> lines) async{
     await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>Scaffold(
@@ -168,9 +181,20 @@ class _GamePageState extends State<GamePage>{
     if(mounted)_scheduleAdvance();
   }
   String shortLabel(Move m)=>switch(m.kind){
-    'accept'=>tr('Laisser jouer','Accept'),'mindbug'=>tr('Mindbug !','Mindbug!'),'pass'=>tr('Ne pas bloquer','Pass'),'skip'=>tr('Passer','Skip'),
-    'direct'=>tr('Attaque normale','Normal attack'),_=>game.label(m),
+    'accept'=>tr('Laisser jouer','Accept'),'mindbug'=>tr('Mindbug !','Mindbug!'),
+    'pass'=>tr('Ne pas bloquer','Pass'),'skip'=>tr('Passer','Skip'),
+    'direct'=>tr('Attaque normale','Normal attack'),
+    'play'=>tr('Poser','Play'),'attack'=>tr('Attaquer','Attack'),
+    'action'=>tr('Action','Ability'),'block'=>tr('Bloquer','Block'),
+    'hunt'=>tr('Chasser','Hunt'),'token'=>tr('Octonite +1','Octonite +1'),
+    'discard'=>tr('Défausser','Discard'),'discard_pair'=>tr('Défausser','Discard'),
+    'sacrifice'||'destroy_target'=>tr('Détruire','Defeat'),
+    'death'=>tr('Résoudre','Resolve'),'reveal'=>tr('Révéler','Reveal'),
+    'revive'=>tr('Jouer','Play'),'recover'=>tr('Reprendre','Recover'),
+    'control'=>tr('Contrôler','Take control'),_=>game.label(m),
   };
+  String get selectionPrompt=>selection.needsSecond(legal)
+    ?tr('Sélectionne une deuxième carte','Select a second card'):prompt;
   Widget eventBand(){
     final e=event??lastEvent;
     final kind=e?.kind??'turn';
@@ -193,34 +217,28 @@ class _GamePageState extends State<GamePage>{
   }
   Widget actionArea(){
     final all=choices;
-    final pages=max(1,(all.length+1)~/2);
-    final current=page.clamp(0,pages-1).toInt();
     final selected=selectedCard??decisionCard;
     return SizedBox(height:104,child:Padding(padding:const EdgeInsets.fromLTRB(6,2,6,2),child:Column(
       crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         Row(children:[
-          Expanded(child:Text(resolving?tr('Résolution…','Resolving…'):thinking?tr('L’IA réfléchit…','AI thinking…'):paused&&aiTurn?tr('IA en pause','AI paused'):prompt,
+          Expanded(child:Text(resolving?tr('Résolution…','Resolving…'):thinking?tr('L’IA réfléchit…','AI thinking…'):paused&&aiTurn?tr('IA en pause','AI paused'):selectionPrompt,
             maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:12))),
-          if(selectedId!=null)InkWell(onTap:()=>setState((){selectedId=null;page=0;}),child:const Padding(
+          if(selectedId!=null)InkWell(onTap:()=>setState(selection.clear),child:const Padding(
             padding:EdgeInsets.symmetric(horizontal:8),child:Icon(LucideIcons.x,size:18))),
         ]),
         SizedBox(height:29,child:Align(alignment:Alignment.centerLeft,child:Text(
-          error??(selected==null?'': '${selected.name} · P${selected.power} · ${selected.effect.isEmpty?tr("Sans effet textuel","No ability text"):selected.effect}'),
+          error??(selection.secondary!=null?'${selected?.name??""} + ${game.card(selection.secondary!)?.def.name??""}':selected==null?'': '${selected.name} · P${selected.power} · ${selected.effect.isEmpty?tr("Sans effet textuel","No ability text"):selected.effect}'),
           maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:10.5,color:AppTheme.muted)))),
         Expanded(child:game.winner>=0?FilledButton(onPressed:resolving?null:()=>Navigator.pop(context),child:Text(tr('Retour','Back'))):
           aiTurn?OutlinedButton(onPressed:resolving?null:thinking?_cancel:(){setState(()=>paused=false);_advance();},
             child:Text(thinking?tr('Annuler la recherche','Cancel search'):resolving?tr('Résolution…','Resolving…'):tr('Reprendre l’IA','Resume AI'))):
           resolving?const Center(child:LinearProgressIndicator(minHeight:2)):
           Row(children:[
-            if(pages>1)IconButton(constraints:const BoxConstraints.tightFor(width:30),padding:EdgeInsets.zero,
-              tooltip:tr('Actions précédentes','Previous actions'),onPressed:current>0?()=>setState(()=>page=current-1):null,icon:const Icon(LucideIcons.chevronLeft,size:20)),
-            for(final m in all.skip(current*2).take(2))Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
-              child:FilledButton.tonal(style:FilledButton.styleFrom(padding:const EdgeInsets.symmetric(horizontal:5)),
+            for(final m in all)Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
+              child:FilledButton.tonal(key:ValueKey('confirm-${m.kind}'),style:FilledButton.styleFrom(padding:const EdgeInsets.symmetric(horizontal:5)),
                 onPressed:()=>_present(m),child:Text(shortLabel(m),maxLines:2,overflow:TextOverflow.ellipsis,
-                style:const TextStyle(fontSize:11),textAlign:TextAlign.center)))),
-            if(all.isEmpty)Expanded(child:Center(child:Text(tr('Aucune action','No actions'),style:const TextStyle(fontSize:11)))),
-            if(pages>1)IconButton(constraints:const BoxConstraints.tightFor(width:30),padding:EdgeInsets.zero,
-              tooltip:tr('Actions suivantes ${current+1}/$pages','Next actions ${current+1}/$pages'),onPressed:current+1<pages?()=>setState(()=>page=current+1):null,icon:const Icon(LucideIcons.chevronRight,size:20)),
+                style:const TextStyle(fontSize:12),textAlign:TextAlign.center)))),
+            if(all.isEmpty)Expanded(child:Center(child:Text(tr('Sélectionne une carte en surbrillance','Select a highlighted card'),style:const TextStyle(fontSize:11)))),
           ])),
       ],
     )));
@@ -251,8 +269,10 @@ class _GamePageState extends State<GamePage>{
           enemyDiscard:enemy.discard.length,ownDiscard:own.discard.length,
           enemyName:who(o),ownName:who(p),
           status:tr('Tour ${visible.turn} · ${resolving?"Résolution":who(game.active)}','Turn ${visible.turn} · ${resolving?"Resolving":who(game.active)}'),
-          targets:legal.expand((m)=>[m.a,m.b]).where((id)=>id.isNotEmpty).toSet(),
-          highlight:selectedId??event?.card?.id,onCard:resolving?null:_select,
+          targets:selection.targets(legal),selectedIds:selection.selected,
+          pending:visible.pending==null?null:visible.view(visible.pending!),discardOptions:discardOptions,
+          collisionTargetId:event?.targetId,directTargetIsEnemy:event?.targetPlayer==null?null:event!.targetPlayer==o,
+          highlight:selectedId??event?.card?.id??((game.phase=='block'||game.phase=='hunter')?game.queue.first.id:null),onCard:resolving?null:_select,
           animatedId:event?.card?.id,animationKind:event?.kind,animationSerial:serial,
           animationColor:colorFor(event?.kind??'turn'),
         )),
