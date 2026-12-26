@@ -149,7 +149,7 @@ class _GamePageState extends State<GamePage>{
       job=null;
       if(result!=null&&game.legal().contains(result.move)){
         final level=widget.mode==AiMode.hidden?tr('${result.depth} simulations','${result.depth} simulations'):tr('Profondeur ${result.depth}/${widget.depth}','Depth ${result.depth}/${widget.depth}');
-        journal.add(BattleEvent('effect',tr('Calcul IA','AI search'), '$level · ${result.nodes} n · ${watch.elapsedMilliseconds} ms'));
+        journal.add(BattleEvent('effect',tr('Calcul IA','AI search'), '$level · ${result.nodes} n · Q ${result.quiescenceNodes} · ${watch.elapsedMilliseconds} ms'));
         await _present(result.move);
       }
       else{setState((){thinking=false;paused=true;error=tr('Recherche annulée ou action non valide.','Search cancelled or invalid action.');});}
@@ -194,7 +194,7 @@ class _GamePageState extends State<GamePage>{
       body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
         Text(a.neural?tr('Victoire estimée : ${a.baselinePercent.toStringAsFixed(0)} %','Estimated win chance: ${a.baselinePercent.toStringAsFixed(0)} %'):
           tr('Indice actuel : ${a.baselinePercent.toStringAsFixed(0)}/100','Current index: ${a.baselinePercent.toStringAsFixed(0)}/100')),
-        Text(tr('P${a.depth} · ${a.worlds} scénarios · estimations','D${a.depth} · ${a.worlds} worlds · estimates')),
+        Text(tr('P${a.depth} + Q · ${a.worlds} scénarios · estimations','D${a.depth} + Q · ${a.worlds} worlds · estimates')),
         const Divider(),
         for(final e in a.actions)ListTile(contentPadding:EdgeInsets.zero,
           title:Text(labels[e.move]??e.move.kind),
