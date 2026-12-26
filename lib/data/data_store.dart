@@ -35,9 +35,9 @@ class DataStore extends ChangeNotifier {
           if(cached.revision>=bundled.revision) data=cached;
         }
         selectedId=prefs.getString(selectionKey);
-      } catch(_) { error='Cache invalide ; données embarquées utilisées.'; }
+      } catch(_) { error=tr('Cache invalide ; données embarquées utilisées.','Invalid cache; using bundled data.'); }
       _chooseDefault();
-    } catch(e) { error='Chargement impossible : $e'; }
+    } catch(e) { error=tr('Chargement impossible : $e','Could not load: $e'); }
     finally {busy=false;notifyListeners();}
   }
   void _chooseDefault() {
@@ -47,7 +47,7 @@ class DataStore extends ChangeNotifier {
     if(data?.rotations.containsKey(id)!=true) return;
     selectedId=id;notifyListeners();
     try {await (await SharedPreferences.getInstance()).setString(selectionKey,id);}
-    catch(_) {error='Sélection non sauvegardée.';notifyListeners();}
+    catch(_) {error=tr('Sélection non sauvegardée.','Selection not saved.');notifyListeners();}
   }
   Future<String> _get(String path) async {
     final client=HttpClient()..connectionTimeout=const Duration(seconds:8);
@@ -78,8 +78,8 @@ class DataStore extends ChangeNotifier {
         paths.isEmpty||paths.any((p)=>!RegExp(r'^data/rotations/[a-z0-9_]+\.json$').hasMatch(p)))throw const FormatException('Invalid data path');
       final next=GameData.fromParts(await _get(catalog),await Future.wait(paths.map(_get)),revision:revision);
       await _save(next);
-      error='Données mises à jour.';
-    } catch(e) {error='Mise à jour refusée : $e';}
+      error=tr('Données mises à jour.','Data updated.');
+    } catch(e) {error=tr('Mise à jour refusée : $e','Update rejected: $e');}
     finally {busy=false;notifyListeners();}
   }
   Future<void> importSnapshot(String raw) async {
@@ -87,8 +87,8 @@ class DataStore extends ChangeNotifier {
     busy=true;error=null;notifyListeners();
     try {final next=GameData.parse(raw);
       if(next.revision<(data?.revision??0)) throw const FormatException('Révision plus ancienne');
-      await _save(next);error='Import effectué.';
-    } catch(e) {error='Import refusé : $e';}
+      await _save(next);error=tr('Import effectué.','Import complete.');
+    } catch(e) {error=tr('Import refusé : $e','Import rejected: $e');}
     finally {busy=false;notifyListeners();}
   }
   Future<void> _save(GameData next) async {
