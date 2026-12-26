@@ -51,6 +51,13 @@ String qualitySymbol(MoveQuality q)=>switch(q){
   MoveQuality.brilliant=>'!!',MoveQuality.best=>'★',MoveQuality.good=>'✓',
   MoveQuality.mistake=>'?',MoveQuality.blunder=>'??',
 };
+String qualityHint(MoveQuality q)=>switch(q){
+  MoveQuality.brilliant=>tr('Découverte tactique à profondeur ≥ 3 : nettement meilleure qu’à P1 et que les autres actions.','Tactical discovery at depth ≥ 3: substantially better than at D1 and than the alternatives.'),
+  MoveQuality.best=>tr('Écart au meilleur coup ≤ 0,5 point.','At most 0.5 points below the best move.'),
+  MoveQuality.good=>tr('Écart supérieur à 0,5 et inférieur à 5 points.','More than 0.5 and less than 5 points below the best move.'),
+  MoveQuality.mistake=>tr('Écart de 5 à moins de 20 points.','Between 5 and less than 20 points below the best move.'),
+  MoveQuality.blunder=>tr('Écart d’au moins 20 points.','At least 20 points below the best move.'),
+};
 Color qualityColor(MoveQuality q)=>switch(q){
   MoveQuality.brilliant=>const Color(0xFF73D4D0),
   MoveQuality.best=>AppTheme.accent,
@@ -61,10 +68,10 @@ Color qualityColor(MoveQuality q)=>switch(q){
 class QualityMark extends StatelessWidget{
   final MoveQuality quality;
   const QualityMark(this.quality,{super.key});
-  @override Widget build(BuildContext context)=>Container(
+  @override Widget build(BuildContext context)=>Tooltip(message:'${qualityLabel(quality)} · ${qualityHint(quality)}',child:Container(
     width:30,height:30,alignment:Alignment.center,
     decoration:BoxDecoration(color:qualityColor(quality).withValues(alpha:.18),borderRadius:BorderRadius.circular(8)),
-    child:Text(qualitySymbol(quality),style:TextStyle(color:qualityColor(quality),fontSize:18,fontWeight:FontWeight.w800)));
+    child:Text(qualitySymbol(quality),style:TextStyle(color:qualityColor(quality),fontSize:18,fontWeight:FontWeight.w800))));
 }
 class ReviewPage extends StatefulWidget {
   final List<ReviewDecision> decisions;
@@ -105,7 +112,7 @@ class _ReviewPageState extends State<ReviewPage>{
   @override Widget build(BuildContext context){
     final done=widget.decisions.where((d)=>d.loss!=null).toList();
     final index=cursor;
-    if(index!=null)return step(index,done.length);
+    if(index!=null)return PopScope(canPop:false,onPopInvokedWithResult:(didPop,_) {if(!didPop)summary();},child:step(index,done.length));
     final mean=done.isEmpty?0.0:done.fold<double>(0,(n,d)=>n+d.loss!)/done.length;
     return Scaffold(appBar:AppBar(title:Text(tr('Revue de partie','Game review'))),
       body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
