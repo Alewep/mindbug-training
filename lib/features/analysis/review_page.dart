@@ -195,7 +195,7 @@ class _ReviewPageState extends State<ReviewPage>{
                 Expanded(child:OutlinedButton(key:const ValueKey('review-alternatives'),onPressed:()=>alternatives(d,a),
                   child:Text(tr('Alternatives','Alternatives')))),
               ]),
-              Text(tr('P${a.depth} · ${a.worlds} scénarios · ${a.neural?"Victoire estimée":"Indice heuristique"}','D${a.depth} · ${a.worlds} worlds · ${a.neural?"Estimated win chance":"Heuristic index"}'),
+              Text(tr('P${a.depth} + Q · ${a.worlds} scénarios · ${a.neural?"Victoire estimée":"Indice heuristique"}','D${a.depth} + Q · ${a.worlds} worlds · ${a.neural?"Estimated win chance":"Heuristic index"}'),
                 style:Theme.of(context).textTheme.bodySmall),
               if(q==MoveQuality.brilliant)Text(tr('Une recherche plus profonde révèle un coup nettement supérieur, sous-estimé à P1.','Deeper search reveals a substantially better move underestimated at D1.'),
                 style:Theme.of(context).textTheme.bodySmall),
