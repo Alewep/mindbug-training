@@ -11,7 +11,6 @@ class HomePage extends StatelessWidget {
   List<(String,String,String,IconData)> get modules => <(String,String,String,IconData)>[
     (tr('Jouer','Play'),tr('Parties locales et contre l’IA','Local games and games against AI'),'V0.8',LucideIcons.swords),
     ('Puzzles',tr('Résoudre des positions tactiques','Solve tactical positions'),'V0.12',LucideIcons.puzzle),
-    (tr('Analyser','Analyze'),tr('Étudier les coups et les variantes','Study moves and variations'),'V0.11',LucideIcons.chartLine),
     (tr('Éditeur','Editor'),tr('Construire une position','Build a position'),'V0.14',LucideIcons.layoutGrid),
   ];
   @override
