@@ -21,4 +21,5 @@ flutter:
     - data/snapshots/v2.json
     - data/snapshots/v3.json
     - data/cards/catalog.json
+    - data/cards/legacy_ids.json
     - data/rotations/online_capture.json
