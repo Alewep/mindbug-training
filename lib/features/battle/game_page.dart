@@ -1,3 +1,4 @@
+import '../../ai/neural_model.dart';
 import '../../data/app_language.dart';
 import 'dart:async';
 import 'dart:math';
@@ -15,7 +16,9 @@ class GamePage extends StatefulWidget {
   final Game game;
   final AiMode mode;
   final int depth;
-  const GamePage({super.key,required this.game,required this.mode,required this.depth});
+  final NeuralModel? model;
+  final String modelId;
+  const GamePage({super.key,required this.game,required this.mode,required this.depth,this.model,this.modelId='heuristic'});
   @override State<GamePage> createState()=>_GamePageState();
 }
 class _GamePageState extends State<GamePage>{
@@ -115,10 +118,13 @@ class _GamePageState extends State<GamePage>{
     final current=++ticket;
     final worker=SearchJob();job=worker;
     setState((){thinking=true;error=null;});
-    final duration=switch(widget.depth){3=>350,5=>1100,_=>2600};
-    final request=widget.mode==AiMode.hidden
-      ?SearchRequest.hidden(GameObservation.fromGame(game,1),player:1,depth:widget.depth,millis:duration,seed:random.nextInt(1<<30))
-      :SearchRequest.full(game.clone(),player:1,depth:widget.depth,millis:duration);
+    if(widget.mode==AiMode.random){
+      final moves=game.legal();await _present(moves[random.nextInt(moves.length)]);return;
+    }
+    final duration=switch(widget.depth){1=>350,2=>700,3=>900,5=>1600,_=>2600};
+    final request=widget.mode==AiMode.hidden||widget.mode==AiMode.sampled
+      ?SearchRequest.hidden(GameObservation.fromGame(game,1),player:1,depth:widget.depth,millis:duration,seed:random.nextInt(1<<30),model:widget.model,sampled:widget.mode==AiMode.sampled)
+      :SearchRequest.full(game.clone(),player:1,depth:widget.depth,millis:duration,model:widget.model);
     try{
       final result=await worker.run(request);
       if(!mounted||current!=ticket)return;
@@ -247,7 +253,7 @@ class _GamePageState extends State<GamePage>{
   @override Widget build(BuildContext context){
     final p=displayPlayer,o=1-p,own=visible.sides[p],enemy=visible.sides[o];
     return Scaffold(appBar:AppBar(toolbarHeight:44,title:Text(
-      local?tr('Partie locale','Local game'):widget.mode==AiMode.hidden?'ISMCTS':'Minimax',style:const TextStyle(fontSize:17)),
+      local?tr('Partie locale','Local game'):widget.mode==AiMode.random?tr('Aléatoire','Random'):'${widget.modelId=="heuristic"?tr("Heuristique","Heuristic"):widget.modelId=="small"?tr("Réseau léger","Small net"):tr("Réseau profond","Deep net")} · ${widget.mode==AiMode.hidden?"ISMCTS":widget.depth==1?tr("Direct","Greedy"):"D${widget.depth}"}',style:const TextStyle(fontSize:17)),
       actions:[
         if(widget.mode==AiMode.minimax)IconButton(tooltip:tr('Information complète','Perfect information'),onPressed:resolving||thinking?null:()=>_details(tr('Information complète','Perfect information'),[
           for(int p=0;p<2;p++)...[
