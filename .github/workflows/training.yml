@@ -1,0 +1,44 @@
+name: IA - entraînement neuronal
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tool/lab/**'
+      - '.github/workflows/training.yml'
+  workflow_dispatch:
+    inputs:
+      games:
+        description: Nombre de parties
+        required: true
+        default: '1200'
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      GAMES: ${{ inputs.games || '1200' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: flutter pub get
+      - run: python -m pip install numpy==2.2.6
+      - run: dart run tool/lab/generate.dart "$GAMES"
+      - run: python tool/lab/train.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mindbug-eval-model
+          path: |
+            lab_out/eval_model.json
+            lab_out/metrics.json
+            lab_out/dataset.json
+          if-no-files-found: error
