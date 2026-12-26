@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'game_data.dart';
+import 'app_language.dart';
 
 class DataStore extends ChangeNotifier {
   DataStore._();
@@ -11,16 +12,23 @@ class DataStore extends ChangeNotifier {
   GameData? data;
   String? selectedId, error;
   bool busy=false;
+  String get language=>AppLanguage.current;
+  Future<void> setLanguage(String value) async {
+    if(value!='fr'&&value!='en')return;
+    AppLanguage.current=value;notifyListeners();
+    try{await (await SharedPreferences.getInstance()).setString('app_language',value);}catch(_){error=tr('Langue non sauvegardée.','Language not saved.');notifyListeners();}
+  }
   static const base='https://raw.githubusercontent.com/Alewep/mindbug-training/main/';
   static const cacheKey='data_snapshot_v1', selectionKey='rotation_selection_v1';
   RotationDefinition? get selected => data?.rotations[selectedId];
   Future<void> initialize() async {
     busy=true; notifyListeners();
     try {
-      final bundled=GameData.parse(await rootBundle.loadString('data/snapshots/v3.json'));
+      final bundled=GameData.fromParts(await rootBundle.loadString('data/cards/catalog.json'),[await rootBundle.loadString('data/rotations/online_capture.json')],revision:4);
       data=bundled;
       try {
         final prefs=await SharedPreferences.getInstance();
+        AppLanguage.current=prefs.getString('app_language')=='en'?'en':'fr';
         final raw=prefs.getString(cacheKey);
         if(raw!=null) {
           final cached=GameData.parse(raw);
@@ -61,13 +69,14 @@ class DataStore extends ChangeNotifier {
     busy=true;error=null;notifyListeners();
     try {
       final m=jsonDecode(await _get('data/manifest.json')) as Map<String,dynamic>;
-      final revision=m['revision'] as int, path=m['snapshot'] as String;
-      if(m['schema']!=1||!RegExp(r'^data/snapshots/v[0-9]+\.json$').hasMatch(path)) {
-        throw const FormatException('Manifest incompatible');
-      }
-      if(revision<=(data?.revision??0)) {error='Données déjà à jour.';return;}
-      final next=GameData.parse(await _get(path));
-      if(next.revision!=revision) throw const FormatException('Révision incohérente');
+      final revision=m['revision'] as int;
+      if(revision<=(data?.revision??0)){error=tr('Données déjà à jour.','Data is up to date.');return;}
+      if(m['schema']!=2)throw const FormatException('Unsupported manifest');
+      final catalog=m['catalog'] as String;
+      final paths=List<String>.from(m['rotations'] as List);
+      if(!RegExp(r'^data/cards/[a-z0-9_]+\.json$').hasMatch(catalog)||
+        paths.isEmpty||paths.any((p)=>!RegExp(r'^data/rotations/[a-z0-9_]+\.json$').hasMatch(p)))throw const FormatException('Invalid data path');
+      final next=GameData.fromParts(await _get(catalog),await Future.wait(paths.map(_get)),revision:revision);
       await _save(next);
       error='Données mises à jour.';
     } catch(e) {error='Mise à jour refusée : $e';}
