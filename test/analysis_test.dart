@@ -1,0 +1,103 @@
+import 'dart:convert';
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mindbug_training/data/game_data.dart';
+import 'package:mindbug_training/data/data_store.dart';
+import 'package:mindbug_training/data/app_language.dart';
+import 'package:mindbug_training/engine/game_engine.dart';
+import 'package:mindbug_training/ai/neural_model.dart';
+import 'package:mindbug_training/ai/model_store.dart';
+import 'package:mindbug_training/ai/search.dart';
+import 'package:mindbug_training/features/battle/training_menu.dart';
+import 'package:mindbug_training/features/battle/game_page.dart';
+import 'package:mindbug_training/features/analysis/review_page.dart';
+
+void main(){
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late GameData data;
+  late NeuralModel model;
+  setUpAll(()async{
+    data=GameData.fromParts(await rootBundle.loadString('data/cards/catalog.json'),
+      [await rootBundle.loadString('data/rotations/online_capture.json')],revision:4);
+    model=NeuralModel(jsonDecode(await rootBundle.loadString('assets/models/eval_small.json')) as Map<String,dynamic>);
+  });
+  setUp(()=>AppLanguage.current='fr');
+  Game start()=>Game.start(data,data.rotations['online_capture']!,seed:131,trainingSubset:true);
+  test('All legal actions compared at same completed depth, no hidden identities',(){
+    final g=start(),p=g.actor;
+    final original=g.key,obs=GameObservation.fromGame(g,p);
+    final a=analyzePosition(AnalysisRequest(obs,model:model,depth:2,millis:10000,seed:42));
+    expect(a.depth,2);expect(a.actions.map((e)=>e.move).toSet(),g.legal().toSet());
+    expect(a.baselinePercent,inInclusiveRange(0,100));
+    expect(a.actions.every((e)=>e.percent>=0&&e.percent<=100),isTrue);
+    final rng=Random(42),worlds=List.generate(4,(_)=>obs.sample(rng));
+    for(final e in a.actions){
+      final scores=worlds.map((w){
+        final next=w.after(e.move);
+        if(next.winner>=0||next.legal().isEmpty)return model.score(next,p);
+        final values=next.legal().map((m)=>model.score(next.after(m),p));
+        return next.actor==p?values.reduce(max):values.reduce(min);
+      });
+      expect(e.score,closeTo(scores.reduce((a,b)=>a+b)/4,1e-10));
+    }
+    final swapped=g.clone(),h=swapped.sides[1-p].hand,d=swapped.sides[p].deck;
+    final x=h.first;h[0]=d.first;d[0]=x;
+    final b=analyzePosition(AnalysisRequest(GameObservation.fromGame(swapped,p),model:model,depth:2,millis:10000,seed:42));
+    expect(b.actions.map((e)=>e.move),a.actions.map((e)=>e.move));
+    for(final e in a.actions){expect(b.forMove(e.move)!.score,closeTo(e.score,1e-10));}
+    expect(g.key,original);
+  });
+  test('Tight time budget still reports all actions at a common horizon',(){
+    final g=start();
+    final a=analyzePosition(AnalysisRequest(GameObservation.fromGame(g,g.actor),model:model,depth:25,millis:0));
+    expect(a.depth,1);expect(a.actions.length,g.legal().length);
+  });
+  testWidgets('Analysis switch exists only at game setup and is off initially',(tester)async{
+    SharedPreferences.setMockInitialValues({});
+    await tester.runAsync(()async{
+      await DataStore.instance.initialize();await ModelStore.instance.initialize();
+    });
+    await tester.pumpWidget(const MaterialApp(home:TrainingMenu()));
+    await tester.pumpAndSettle();
+    final toggle=find.byKey(const ValueKey('analysis-toggle'));
+    expect(tester.widget<SwitchListTile>(toggle).value,isFalse);
+    await tester.ensureVisible(toggle);await tester.tap(toggle);await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(toggle).value,isTrue);
+    await tester.ensureVisible(find.byKey(const ValueKey('start-training')));
+    await tester.tap(find.byKey(const ValueKey('start-training')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds:400));
+    expect(find.byType(GamePage),findsOneWidget);
+    expect(tester.widget<GamePage>(find.byType(GamePage)).coaching,isTrue);
+    expect(toggle,findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+  testWidgets('Finished AI game proposes review even without coaching',(tester)async{
+    final g=start();
+    // Public terminal state, no search required.
+    g.winner=0;
+    await tester.pumpWidget(MaterialApp(home:GamePage(game:g,mode:AiMode.sampled,depth:2,model:model)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('review-game')),findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('review-game')));await tester.pumpAndSettle();
+    expect(find.text('Revue de partie'),findsOneWidget);
+    expect(find.text('Aucun choix non forcé à analyser.'),findsOneWidget);
+  });
+  testWidgets('Review opens the original position and all scored actions',(tester)async{
+    final g=start(),a=analyzePosition(AnalysisRequest(GameObservation.fromGame(g,g.actor),model:model,depth:1));
+    expect(g.actor,0);
+    final d=ReviewDecision(g,a.actions.last.move,analysis:a);
+    await tester.pumpWidget(MaterialApp(home:ReviewPage(decisions:[d],model:model,winner:1)));
+    await tester.pumpAndSettle();
+    expect(find.text('1/1 décisions analysées'),findsOneWidget);
+    expect(d.loss,closeTo(a.best.percent-a.actions.last.percent,1e-10));
+    await tester.tap(find.byType(ListTile).last);await tester.pumpAndSettle();
+    expect(find.text('Tour ${d.turn}'),findsOneWidget);
+    expect(find.text('Coup joué'),findsOneWidget);
+    expect(tester.takeException(),isNull);
+  });
+}
