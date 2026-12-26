@@ -14,6 +14,7 @@ class TrainingMenu extends StatefulWidget {
 class _TrainingMenuState extends State<TrainingMenu>{
   AiMode mode=AiMode.sampled;
   String evaluator='small';
+  bool coaching=false;
   final depth=TextEditingController(text:'5');
   final seconds=TextEditingController(text:'2');
   final form=GlobalKey<FormState>();
@@ -78,7 +79,14 @@ class _TrainingMenuState extends State<TrainingMenu>{
                 Expanded(child:number(seconds,'ai-time',tr('Temps max.','Max time'),1,60,unit:'s')),
               ]),
             ],
-            const SizedBox(height:24),
+            if(mode!=AiMode.local)...[
+              const SizedBox(height:12),
+              SwitchListTile(key:const ValueKey('analysis-toggle'),contentPadding:EdgeInsets.zero,
+                title:Text(tr('Mode analyse','Analysis mode')),
+                subtitle:Text(tr('Indications de l’IA pendant la partie','AI hints during the game')),
+                value:coaching,onChanged:(v)=>setState(()=>coaching=v)),
+            ],
+            const SizedBox(height:16),
             FilledButton(key:const ValueKey('start-training'),style:FilledButton.styleFrom(minimumSize:const Size.fromHeight(50)),
               onPressed:data==null||r==null||count<20?null:(){
                 if(usesSearch&&!form.currentState!.validate())return;
@@ -89,8 +97,9 @@ class _TrainingMenuState extends State<TrainingMenu>{
                   final budget=usesSearch?int.parse(seconds.text)*1000:1000;
                   final model=usesSearch?models[chosen]:null;
                   final modelId=usesSearch?chosen:'heuristic';
+                  final analysisEnabled=coaching&&selectedMode!=AiMode.local;
                   Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GamePage(game:game,mode:selectedMode,
-                    depth:selectedDepth,model:model,modelId:modelId,budgetMs:budget)));
+                    depth:selectedDepth,model:model,modelId:modelId,budgetMs:budget,coaching:analysisEnabled)));
                 }catch(e){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}
               },child:Text(tr('Jouer','Play'))),
           ])),
