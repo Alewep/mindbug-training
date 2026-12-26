@@ -11,17 +11,17 @@ class CardDefinition {
   String nameFor(String language)=>names[language]??names['fr']??_name;
   String effectFor(String language)=>effects[language]??effects['fr']??_effect;
   final int power, octonite, revision;
-  final String? mechanic, extension;
+  final String? mechanic, extension, englishNameStatus;
   final Set<CardKeyword> keywords;
   const CardDefinition({required this.id, required String name, required this.power,
     required String effect, required this.status, required this.octonite,
     required this.revision, required this.mechanic, required this.extension, required this.keywords,
-    this.names=const{},this.effects=const{}}):_name=name,_effect=effect;
+    this.names=const{},this.effects=const{},this.englishNameStatus}):_name=name,_effect=effect;
   factory CardDefinition.fromJson(Map<String,dynamic> j) {
     final id = j['id'] as String;
     final names=Map<String,String>.unmodifiable(Map<String,String>.from(j['names'] as Map? ?? const {}));
     final effects=Map<String,String>.unmodifiable(Map<String,String>.from(j['effects'] as Map? ?? const {}));
-    final name = names['fr']??j['name'] as String;
+    final name = names['fr']??(j['name'] as String);
     if(names.isNotEmpty&&(names['en']?.trim().isNotEmpty!=true||!effects.containsKey('fr')||!effects.containsKey('en')))throw const FormatException('Incomplete translations');
     final power = j['power'] as int;
     final octonite = j['octonite'] as int;
@@ -32,8 +32,8 @@ class CardDefinition {
     }
     final k = (j['keywords'] as List).map((v) => CardKeyword.values.byName(v as String)).toSet();
     return CardDefinition(id:id,name:name,power:power,octonite:octonite,revision:revision,
-      effect:effects['fr']??j['effect'] as String,names:names,effects:effects,status:j['status'] as String, mechanic:j['mechanic'] as String?,
-      extension:j['extension'] as String?,keywords:Set.unmodifiable(k));
+      effect:effects['fr']??(j['effect'] as String),names:names,effects:effects,status:j['status'] as String, mechanic:j['mechanic'] as String?,
+      extension:j['extension'] as String?,englishNameStatus:j['english_name_status'] as String?,keywords:Set.unmodifiable(k));
   }
   CardViewData view({String? instanceId}) => CardViewData(id:instanceId??id,name:name,
     basePower:power,octonite:octonite,keywords:keywords,effect:effect);
@@ -57,7 +57,7 @@ class RotationDefinition {
       copies[id]=n;
     }
     final names=Map<String,String>.unmodifiable(Map<String,String>.from(j['names'] as Map? ?? const {}));
-    final id=j['id'] as String, name=names['fr']??j['name'] as String, revision=j['revision'] as int;
+    final id=j['id'] as String, name=names['fr']??(j['name'] as String), revision=j['revision'] as int;
     if(id.isEmpty||name.isEmpty||revision<1||copies.isEmpty) throw const FormatException('Rotation invalide');
     return RotationDefinition(id:id,name:name,names:names,type:j['type'] as String,revision:revision,
       complete:j['complete'] as bool,copies:Map.unmodifiable(copies));
