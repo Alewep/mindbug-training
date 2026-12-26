@@ -1,5 +1,8 @@
 {
-  "schema": 1,
-  "revision": 3,
-  "snapshot": "data/snapshots/v3.json"
+  "schema": 2,
+  "revision": 4,
+  "catalog": "data/cards/catalog.json",
+  "rotations": [
+    "data/rotations/online_capture.json"
+  ]
 }
