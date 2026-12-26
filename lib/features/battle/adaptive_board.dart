@@ -51,7 +51,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
       const Icon(LucideIcons.brain,size:18,color:Color(0xFFC6A9EC)),const SizedBox(width:4),
       AnimatedSwitcher(duration:const Duration(milliseconds:220),child:Text('$bugs',key:ValueKey(bugs),style:const TextStyle(fontWeight:FontWeight.w800,fontSize:18))),const SizedBox(width:4),
     ]));
-  Widget animatedCard(CardViewData card,double width){
+  Widget animatedCard(BuildContext context,CardViewData card,double width){
     final child=CreatureCard(key:ValueKey(card.id),card:card,width:width,
       selected:highlight==card.id,target:targets.contains(card.id),
       onTap:onCard==null?null:()=>onCard!(card));
@@ -79,7 +79,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
       },
     );
   }
-  Widget zone(List<CardViewData> cards,BoardFit fit)=>SizedBox(height:fit.height(cards.length),
+  Widget zone(BuildContext context,List<CardViewData> cards,BoardFit fit)=>SizedBox(height:fit.height(cards.length),
     child:cards.isEmpty?const Center(child:Text('Terrain vide',style:TextStyle(color:AppTheme.muted,fontSize:11))):
       Column(mainAxisSize:MainAxisSize.min,children:[
         for(int i=0;i<fit.rows(cards.length);i++)...[
@@ -87,7 +87,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
           Row(mainAxisAlignment:MainAxisAlignment.center,children:[
             for(int j=i*fit.columns;j<math.min((i+1)*fit.columns,cards.length);j++)...[
               if(j>i*fit.columns)const SizedBox(width:BoardFit.gap),
-              animatedCard(cards[j],fit.width),
+              animatedCard(context,cards[j],fit.width),
             ],
           ]),
         ],
@@ -97,21 +97,21 @@ class AdaptiveBattleBoard extends StatelessWidget {
     return MediaQuery.withClampedTextScaling(maxScaleFactor:1,child:Padding(padding:const EdgeInsets.symmetric(horizontal:6),
       child:Column(children:[
         bar(enemyName,enemyHp,enemyBugs,enemyHand,enemyDeck,enemyDiscard),
-        zone(enemy,fit),const Spacer(),
+        zone(context,enemy,fit),const Spacer(),
         SizedBox(height:24,child:Row(children:[
           const Expanded(child:Divider()),const SizedBox(width:6),
           Flexible(flex:5,child:Text(status,maxLines:1,overflow:TextOverflow.ellipsis,
             style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800,color:AppTheme.accent))),
           const SizedBox(width:6),const Expanded(child:Divider()),
         ])),
-        const Spacer(),zone(own,fit),
+        const Spacer(),zone(context,own,fit),
         bar(ownName,ownHp,ownBugs,hand.length,ownDeck,ownDiscard),
         SizedBox(height:19,child:Row(children:[
           const Text('MAIN',style:TextStyle(fontSize:10,color:AppTheme.muted,fontWeight:FontWeight.bold)),
           const SizedBox(width:5),Text('${hand.length}',style:const TextStyle(fontSize:10,color:AppTheme.muted)),
           const SizedBox(width:6),const Expanded(child:Divider()),
         ])),
-        zone(hand,fit),
+        zone(context,hand,fit),
       ])));
   });
 }

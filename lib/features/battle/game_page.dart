@@ -195,7 +195,7 @@ class _GamePageState extends State<GamePage>{
             padding:EdgeInsets.symmetric(horizontal:8),child:Icon(LucideIcons.x,size:18))),
         ]),
         SizedBox(height:29,child:Align(alignment:Alignment.centerLeft,child:Text(
-          error??(selected==null?'': '${selected.name} · ${selected.effect.isEmpty?"Sans effet textuel":selected.effect}'),
+          error??(selected==null?'': '${selected.name} · P${selected.power} · ${selected.effect.isEmpty?"Sans effet textuel":selected.effect}'),
           maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:10.5,color:AppTheme.muted)))),
         Expanded(child:game.winner>=0?FilledButton(onPressed:resolving?null:()=>Navigator.pop(context),child:const Text('Retour')):
           aiTurn?OutlinedButton(onPressed:resolving?null:thinking?_cancel:(){setState(()=>paused=false);_advance();},

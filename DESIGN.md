@@ -11,3 +11,6 @@ Zones fixes : puissance en haut à gauche, octonite en haut à droite, nom centr
 - Mindbug: brain #C6A9EC
 Octonite : hexagone avec quantité au centre, invisible à zéro. Neutralisation : grisé/barré. Puissance modifiée verte ou rouge, base en petit. Sélection : bordure lumineuse sans changement de dimensions. Libellés d'accessibilité. Pas de tracés Lucide approximatifs.
 Plateau : adversaire en haut, joueur en bas, main visible, actions fixes, cibles légales signalées. Événements publics dans l’ordre réel du moteur, snapshots intermédiaires, sons désactivables et choix par popup paginée. Réutilisé pour combat, analyse, puzzles, éditeur. V0.2 pour les cartes et le plateau.
+
+## Combat V0.10.3
+Le combat ne comporte plus de dialogue de résolution ni de choix. Les cartes et les compteurs s’animent directement sur le plateau ; un bandeau fixe indique le dernier événement. La barre d’action affiche les choix légaux, filtrés par sélection de carte, avec pagination si nécessaire. Le journal et l’information complète s’ouvrent sur des écrans dédiés. Le système de mise à jour conserve ses confirmations Android.
