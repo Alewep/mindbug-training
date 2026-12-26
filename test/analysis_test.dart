@@ -14,6 +14,7 @@ import 'package:mindbug_training/ai/search.dart';
 import 'package:mindbug_training/features/battle/training_menu.dart';
 import 'package:mindbug_training/features/battle/game_page.dart';
 import 'package:mindbug_training/features/analysis/review_page.dart';
+import 'package:mindbug_training/features/analysis/move_quality.dart';
 
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -93,18 +94,43 @@ void main(){
     expect(find.text('Revue de partie'),findsOneWidget);
     expect(find.text('Aucun choix non forcé à analyser.'),findsOneWidget);
   });
+  test('Move grades distinguish near-best, mistakes, blunders and deep tactical discoveries',(){
+    const best=Move('play','a'),other=Move('play','b');
+    PositionAnalysis result(double loss,{int depth=3,bool neural=true,bool hiddenDiscovery=false})=>PositionAnalysis([
+      ActionEstimate(best,.6,shallowScore:hiddenDiscovery ? .1 : .6),
+      ActionEstimate(other,.6-loss/50,shallowScore:.4),
+    ],.2,depth,100,4,10,neural);
+    expect(classifyMove(result(0),best),MoveQuality.best);
+    expect(classifyMove(result(.4),other),MoveQuality.best);
+    expect(classifyMove(result(2),other),MoveQuality.good);
+    expect(classifyMove(result(6),other),MoveQuality.mistake);
+    expect(classifyMove(result(21),other),MoveQuality.blunder);
+    expect(classifyMove(result(15,hiddenDiscovery:true),best),MoveQuality.brilliant);
+    expect(classifyMove(result(15,hiddenDiscovery:true,depth:1),best),MoveQuality.best);
+    expect(classifyMove(result(15,hiddenDiscovery:true,neural:false),best),MoveQuality.best);
+    expect(classifyMove(null,best),isNull);
+  });
   testWidgets('Review opens the original position and all scored actions',(tester)async{
     final g=start();
     expect(g.actor,0);
     final a=analyzePosition(AnalysisRequest(GameObservation.fromGame(g,g.actor),model:model,depth:1));
     final d=ReviewDecision(g,a.best.move,analysis:a);
-    await tester.pumpWidget(MaterialApp(home:ReviewPage(decisions:[d],model:model,winner:1)));
+    await tester.pumpWidget(MaterialApp(home:ReviewPage(decisions:[d,ReviewDecision(g,a.actions.last.move,analysis:a)],model:model,winner:1)));
     await tester.pumpAndSettle();
-    expect(find.text('1/1 décisions analysées'),findsOneWidget);
+    expect(find.text('2/2 décisions analysées'),findsOneWidget);
     expect(d.loss,0);
-    await tester.tap(find.byType(ListTile).last);await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('start-review')));
+    await tester.tap(find.byKey(const ValueKey('start-review')));await tester.pumpAndSettle();
     expect(find.text('Tour ${d.turn}'),findsOneWidget);
     expect(find.text('Coup joué'),findsOneWidget);
+    expect(find.text('1 / 2'),findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('review-next')));await tester.pumpAndSettle();
+    expect(find.text('2 / 2'),findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('review-prev')));await tester.pumpAndSettle();
+    expect(find.text('1 / 2'),findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('review-alternatives')));
+    await tester.tap(find.byKey(const ValueKey('review-alternatives')));await tester.pumpAndSettle();
+    expect(find.text('Actions possibles'),findsOneWidget);
     expect(tester.takeException(),isNull);
   });
 }
