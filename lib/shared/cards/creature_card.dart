@@ -24,7 +24,7 @@ class CreatureCard extends StatelessWidget {
           color: selected ? const Color(0xFF2C3828) : AppTheme.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9),
             side: BorderSide(color: selected || target ? AppTheme.accent : const Color(0xFF657173),
-              width: selected ? 2 : 1)),
+              width: selected ? 2.5 : target ? 1.5 : 1)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(onTap: onTap, onLongPress: onLongPress,
             child: Padding(padding: EdgeInsets.all(6 * scale), child: Column(
