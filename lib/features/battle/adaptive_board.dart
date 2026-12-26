@@ -129,7 +129,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
       key:ValueKey('clash-$animationSerial'),duration:Duration(milliseconds:reduced?0:560),
       tween:Tween(begin:0,end:1),
       builder:(context,t,_){
-        final travel=t<.40?Curves.easeIn.transform(t/.40):t<.58?1.0:1-Curves.easeOut.transform((t-.58)/.42);
+        final travel=t<.40?Curves.easeIn.transform((t/.40).clamp(0.0,1.0).toDouble()):t<.58?1.0:1-Curves.easeOut.transform(((t-.58)/.42).clamp(0.0,1.0).toDouble());
         final flash=(1-(t-.43).abs()/.14).clamp(0.0,1.0).toDouble();
         final shake=t>=.40&&t<.58?math.sin((t-.40)*80)*3:0.0;
         final ac=Offset.lerp(source.center,contactA,travel)!+Offset(shake,0);
