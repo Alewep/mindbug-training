@@ -19,7 +19,7 @@ class _CatalogPageState extends State<CatalogPage>{
     return Column(children:[
       Padding(padding:const EdgeInsets.all(12),child:Column(children:[
         Text(tr('Catalogue global · ${all.length} cartes connues','Global catalog · ${all.length} known cards')),
-        TextField(decoration:InputDecoration(prefixIcon:Icon(Icons.search),hintText:tr('Rechercher une carte','Search cards')),
+        TextField(decoration:InputDecoration(prefixIcon:const Icon(Icons.search),hintText:tr('Rechercher une carte','Search cards')),
           onChanged:(v)=>setState(()=>query=v)),
         DropdownButton<CardKeyword?>(value:keyword,isExpanded:true,
           items:[DropdownMenuItem(value:null,child:Text(tr('Toutes les capacités','All keywords'))),
