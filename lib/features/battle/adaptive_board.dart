@@ -221,8 +221,7 @@ class _AdaptiveBattleBoardState extends State<AdaptiveBattleBoard>{
           zone(context,hand,fit,'hand',handScroll),
         ]),
         if(hasImpact)Positioned.fill(child:impact(context,rects,areaWidth,c.maxHeight,ownTop+fit.rowHeight+18.5)),
-        if(pending!=null)Positioned(left:0,right:0,top:fieldCenter,child:IgnorePointer(child:FractionalTranslation(
-          translation:const Offset(0,-.5),child:Center(
+        if(pending!=null)Positioned(left:0,right:0,top:fieldCenter-(overlayWidth*1.53+36)/2,height:overlayWidth*1.53+36,child:IgnorePointer(child:Center(
           child:Container(key:const ValueKey('mindbug-overlay'),padding:const EdgeInsets.all(6),
             decoration:BoxDecoration(color:AppTheme.surface,borderRadius:BorderRadius.circular(12),
               border:Border.all(color:const Color(0xFFC6A9EC),width:2),
@@ -232,15 +231,15 @@ class _AdaptiveBattleBoardState extends State<AdaptiveBattleBoard>{
               animatedCard(context,pending!,overlayWidth),
             ]),
           ),
-        )))),
-        if(discardOptions.isNotEmpty)Positioned(left:0,right:0,top:fieldCenter,child:FractionalTranslation(translation:const Offset(0,-.5),child:Center(child:Container(
+        ))),
+        if(discardOptions.isNotEmpty)Positioned(left:0,right:0,top:fieldCenter-(fit.rowHeight+32)/2,height:fit.rowHeight+32,child:Center(child:Container(
           key:const ValueKey('discard-overlay'),padding:const EdgeInsets.symmetric(vertical:6),
           decoration:BoxDecoration(color:AppTheme.surface,border:Border.all(color:AppTheme.accent),borderRadius:BorderRadius.circular(10)),
           child:Column(mainAxisSize:MainAxisSize.min,children:[
             Text(tr('DÉFAUSSE · CIBLES','DISCARD · TARGETS'),style:const TextStyle(fontSize:10,color:AppTheme.muted,fontWeight:FontWeight.bold)),
             zone(context,discardOptions,fit,'discard',discardScroll),
           ]),
-        )))),
+        ))),
       ])));
   });
 }
