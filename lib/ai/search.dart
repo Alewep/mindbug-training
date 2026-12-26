@@ -11,16 +11,16 @@ class SearchRequest {
   final GameObservation? observation;
   final int player, depth, millis, seed;
   final NeuralModel? model;
-  final bool sampled;
-  SearchRequest.full(this.full,{required this.player,required this.depth,required this.millis,this.seed=0,this.model}):observation=null,sampled=false;
-  SearchRequest.hidden(this.observation,{required this.player,required this.depth,required this.millis,this.seed=0,this.model,this.sampled=false}):full=null;
+  final bool sampled,quiescence;
+  SearchRequest.full(this.full,{required this.player,required this.depth,required this.millis,this.seed=0,this.model,this.quiescence=true}):observation=null,sampled=false;
+  SearchRequest.hidden(this.observation,{required this.player,required this.depth,required this.millis,this.seed=0,this.model,this.sampled=false,this.quiescence=true}):full=null;
 }
 class SearchResult {
   final Move move;
   final double score;
-  final int nodes,depth;
+  final int nodes,depth,quiescenceNodes;
   final String method;
-  const SearchResult(this.move,this.score,this.nodes,this.depth,this.method);
+  const SearchResult(this.move,this.score,this.nodes,this.depth,this.method,{this.quiescenceNodes=0});
 }
 
 double evaluate(Game g,int p){
@@ -41,6 +41,28 @@ double evaluate(Game g,int p){
   return value(p)-value(1-p);
 }
 class _Timeout implements Exception{}
+/// Resolve the current action at the nominal horizon, never stand pat inside
+/// an effect. The safety limit aborts the iteration rather than scoring a
+/// partially resolved position.
+const int maxQuiescenceDecisions=64;
+double _quiesce(Game g,int player,PositionScore score,double alpha,double beta,
+    void Function() tick,void Function() extension,[int remaining=maxQuiescenceDecisions]){
+  tick();
+  if(g.winner>=0||g.phase=='turn')return score(g,player);
+  if(remaining==0)throw _Timeout();
+  extension();
+  final moves=g.legal();
+  if(moves.isEmpty)throw StateError('Unresolved phase without a legal decision: ${g.phase}');
+  final maximizing=g.actor==player;
+  double best=maximizing?double.negativeInfinity:double.infinity;
+  for(final m in moves){
+    final v=_quiesce(g.afterLegal(m),player,score,alpha,beta,tick,extension,remaining-1);
+    if(maximizing){best=max(best,v);alpha=max(alpha,best);}
+    else{best=min(best,v);beta=min(beta,best);}
+    if(alpha>=beta)break;
+  }
+  return best;
+}
 class _Entry{
   final int depth,flag;
   final double score;
@@ -50,14 +72,15 @@ class _Entry{
 class _Minimax {
   final int player,budget;
   final NeuralModel? model;
+  final bool quiescence;
   double score(Game g)=>g.winner>=0||model==null?evaluate(g,player):1000*model!.score(g,player);
   final Stopwatch watch=Stopwatch()..start();
   final Map<String,_Entry> table={};
-  int nodes=0;
-  _Minimax(this.player,this.budget,this.model);
+  int nodes=0,qNodes=0;
+  _Minimax(this.player,this.budget,this.model,this.quiescence);
   void tick(){
     nodes++;
-    if(nodes>1000000||((nodes&31)==0&&watch.elapsedMilliseconds>=budget))throw _Timeout();
+    if(nodes>1000000||((nodes==1||(nodes&31)==0)&&watch.elapsedMilliseconds>=budget))throw _Timeout();
   }
   List<Move> ordered(Game g,Move? preferred){
     final moves=g.legal().toList();
@@ -71,10 +94,11 @@ class _Minimax {
     moves.sort((a,b)=>rank(b).compareTo(rank(a)));return moves;
   }
   double search(Game g,int depth,double alpha,double beta){
+    if(depth<=0&&quiescence)return _quiesce(g,player,(state,_)=>score(state),alpha,beta,tick,()=>qNodes++);
     tick();
     if(depth<=0||g.winner>=0)return score(g);
     final key=g.key, entry=table[key],a0=alpha,b0=beta;
-    if(entry!=null&&entry.depth>=depth){
+    if(entry!=null&&entry.depth==depth){
       if(entry.flag==0)return entry.score;
       if(entry.flag==1)alpha=max(alpha,entry.score);
       if(entry.flag==2)beta=min(beta,entry.score);
@@ -97,7 +121,7 @@ class _Minimax {
     final moves=g.legal();
     if(moves.isEmpty)throw StateError('No legal action');
     Move best=moves.first;
-    double bestScore=score(g);int completed=0;
+    double bestScore=0;int completed=0;
     for(int d=1;d<=maxDepth;d++){
       try{
         double candidateScore=double.negativeInfinity;Move candidate=best;
@@ -109,7 +133,7 @@ class _Minimax {
         if(bestScore.abs()>=100000)break;
       }on _Timeout{break;}
     }
-    return SearchResult(best,bestScore,nodes,completed,'Minimax αβ');
+    return SearchResult(best,bestScore,nodes,completed,quiescence?'Minimax αβ + Q':'Minimax αβ',quiescenceNodes:qNodes);
   }
 }
 class _Arm {
@@ -124,10 +148,10 @@ SearchResult hiddenSearch(SearchRequest r){
   final roots=obs.legal;
   if(roots.isEmpty)throw StateError('No legal action');
   final tree=<String,Map<String,_Arm>>{};
-  int iterations=0,nodes=0;
+  int iterations=0,nodes=0,qNodes=0;
   String? rootKey;
   final rootMoveKeys=<Move,String>{};
-  while(iterations<600&&watch.elapsedMilliseconds<r.millis){
+  while(iterations<600&&nodes<1000000&&watch.elapsedMilliseconds<r.millis){
     final g=obs.sample(random);
     rootKey??=informationKey(g,g.actor);
     for(final m in roots){rootMoveKeys[m]=informationMove(g,m);}
@@ -165,7 +189,16 @@ SearchResult hiddenSearch(SearchRequest r){
       }
       if(watch.elapsedMilliseconds>=r.millis)break;
     }
-    final value=r.model?.score(g,r.player)??heuristicScore(g,r.player);
+    final PositionScore score=r.model?.score??heuristicScore;
+    double value;
+    try{
+      if(r.quiescence){
+        value=_quiesce(g,r.player,score,double.negativeInfinity,double.infinity,(){
+          nodes++;
+          if(nodes>1000000||watch.elapsedMilliseconds>=r.millis)throw _Timeout();
+        },()=>qNodes++);
+      }else{value=score(g,r.player);}
+    }on _Timeout{break;}
     for(final a in path){a.visits++;a.total+=value;}
     iterations++;
   }
@@ -175,7 +208,7 @@ SearchResult hiddenSearch(SearchRequest r){
     final arm=root?[rootMoveKeys[m]];
     if(arm!=null&&arm.visits>count){count=arm.visits;best=m;value=arm.total/max(1,arm.visits);}
   }
-  return SearchResult(best,value,nodes,iterations,'ISMCTS expérimental');
+  return SearchResult(best,value,nodes,iterations,r.quiescence?'ISMCTS + Q':'ISMCTS expérimental',quiescenceNodes:qNodes);
 }
 typedef PositionScore=double Function(Game,int);
 double heuristicScore(Game g,int p){
@@ -189,8 +222,11 @@ class _SampleTree{
   final void Function() tick;
   final table=<String,_Entry>{};
   final history=<Move,int>{};
-  _SampleTree(this.player,this.score,this.tick);
+  final bool quiescence;
+  int qNodes=0;
+  _SampleTree(this.player,this.score,this.tick,this.quiescence);
   double look(Game g,int left,double alpha,double beta){
+    if(left<=0&&quiescence)return _quiesce(g,player,score,alpha,beta,tick,()=>qNodes++);
     tick();
     if(left<=0||g.winner>=0)return score(g,player);
     final moves=g.legal();if(moves.isEmpty)return score(g,player);
@@ -240,7 +276,7 @@ class _SampleTree{
 /// score (+1) of each unevaluated world, so no promising root is discarded.
 /// All scores passed to this function must be in [-1,1].
 SearchResult sampledDecision(GameObservation obs,int player,int depth,Random rng,PositionScore score,
-    {int worlds=2,int? millis,bool iterative=false}){
+    {int worlds=2,int? millis,bool iterative=false,bool quiescence=false}){
   final roots=obs.legal;
   if(roots.isEmpty)throw StateError('No legal action');
   if(roots.length==1)return SearchResult(roots.single,0,0,0,'Forced');
@@ -250,9 +286,9 @@ SearchResult sampledDecision(GameObservation obs,int player,int depth,Random rng
   void tick(){
     nodes++;
     // A monotonic clock check every 32 nodes reduces hot-loop overhead.
-    if(millis!=null&&(nodes>1000000||((nodes&31)==0&&watch.elapsedMilliseconds>=millis)))throw _Timeout();
+    if(nodes>1000000||(millis!=null&&(nodes==1||(nodes&31)==0)&&watch.elapsedMilliseconds>=millis))throw _Timeout();
   }
-  final trees=List.generate(worlds,(_)=>_SampleTree(player,score,tick));
+  final trees=List.generate(worlds,(_)=>_SampleTree(player,score,tick,quiescence));
   // Root successors are immutable to the search; build only once per world.
   final children=[for(final world in samples)[for(final root in roots)world.afterLegal(root)]];
   var order=List.generate(roots.length,(i)=>i);
@@ -279,7 +315,7 @@ SearchResult sampledDecision(GameObservation obs,int player,int depth,Random rng
       order.sort((a,b){final c=sums[b].compareTo(sums[a]);return c==0?a.compareTo(b):c;});
     }on _Timeout{break;}
   }
-  return SearchResult(roots[bestIndex],value,nodes,completed,depth==1?'Greedy (sampled)':'Sampled minimax');
+  return SearchResult(roots[bestIndex],value,nodes,completed,quiescence?'Sampled minimax + Q':depth==1?'Greedy (sampled)':'Sampled minimax',quiescenceNodes:trees.fold<int>(0,(n,t)=>n+t.qNodes));
 }
 /// Complete root evaluations at a common horizon. Unlike the opponent search,
 /// this intentionally does not prune whole root actions: every legal action
@@ -295,9 +331,9 @@ class ActionEstimate {
 class PositionAnalysis {
   final List<ActionEstimate> actions;
   final double baseline;
-  final int depth,nodes,worlds,elapsedMs;
+  final int depth,nodes,worlds,elapsedMs,quiescenceNodes;
   final bool neural;
-  const PositionAnalysis(this.actions,this.baseline,this.depth,this.nodes,this.worlds,this.elapsedMs,this.neural);
+  const PositionAnalysis(this.actions,this.baseline,this.depth,this.nodes,this.worlds,this.elapsedMs,this.neural,{this.quiescenceNodes=0});
   double get baselinePercent=>(baseline+1)*50;
   ActionEstimate get best=>actions.first;
   ActionEstimate? forMove(Move move){
@@ -309,7 +345,8 @@ class AnalysisRequest {
   final GameObservation observation;
   final NeuralModel? model;
   final int depth,millis,seed,worlds;
-  const AnalysisRequest(this.observation,{this.model,this.depth=4,this.millis=1000,this.seed=0,this.worlds=4});
+  final bool quiescence;
+  const AnalysisRequest(this.observation,{this.model,this.depth=4,this.millis=1000,this.seed=0,this.worlds=4,this.quiescence=true});
 }
 PositionAnalysis analyzePosition(AnalysisRequest request){
   final obs=request.observation,p=obs.viewer,roots=obs.legal;
@@ -323,16 +360,20 @@ PositionAnalysis analyzePosition(AnalysisRequest request){
   int nodes=0,completed=0;
   void tick(){
     nodes++;
-    if(nodes>1000000||((nodes&31)==0&&watch.elapsedMilliseconds>=request.millis))throw _Timeout();
+    if(nodes>1000000||((nodes==1||(nodes&31)==0)&&watch.elapsedMilliseconds>=request.millis))throw _Timeout();
   }
-  final trees=List.generate(worlds.length,(_)=>_SampleTree(p,score,tick));
+  final trees=List.generate(worlds.length,(_)=>_SampleTree(p,score,tick,request.quiescence));
   final children=[for(final g in worlds)[for(final m in roots)g.afterLegal(m)]];
-  // Always compute a complete one-decision comparison, even on a tight budget.
-  var scores=[for(int i=0;i<roots.length;i++)
-    children.fold<double>(0,(sum,row)=>sum+score(row[i],p))/worlds.length];
-  final shallow=List<double>.of(scores);
-  nodes=roots.length*worlds.length;completed=1;
-  for(int d=2;d<=request.depth;d++){
+  // Legacy reference is kept for reproducible benchmarks. The normal analysis
+  // publishes only completed horizons with every root evaluated to a quiet leaf.
+  List<double>? scores,shallow;
+  if(!request.quiescence){
+    scores=[for(int i=0;i<roots.length;i++)
+      children.fold<double>(0,(sum,row)=>sum+score(row[i],p))/worlds.length];
+    shallow=List<double>.of(scores);
+    nodes=roots.length*worlds.length;completed=1;
+  }
+  for(int d=request.quiescence?1:2;d<=request.depth;d++){
     final next=List<double>.filled(roots.length,0);
     try{
       if(watch.elapsedMilliseconds>=request.millis)break;
@@ -342,14 +383,17 @@ PositionAnalysis analyzePosition(AnalysisRequest request){
         }
       }
       scores=next.map((s)=>s/worlds.length).toList();
+      shallow??=List<double>.of(scores);
       completed=d;
     }on _Timeout{break;}
   }
+  if(scores==null)throw StateError('No complete stabilized analysis within budget');
+  final values=scores;
   final order=List.generate(roots.length,(i)=>i)..sort((a,b){
-    final cmp=scores[b].compareTo(scores[a]);return cmp==0?a.compareTo(b):cmp;
+    final cmp=values[b].compareTo(values[a]);return cmp==0?a.compareTo(b):cmp;
   });
-  return PositionAnalysis([for(final i in order)ActionEstimate(roots[i],scores[i],shallowScore:shallow[i])],
-    baseline,completed,nodes,worlds.length,watch.elapsedMilliseconds,model!=null);
+  return PositionAnalysis([for(final i in order)ActionEstimate(roots[i],values[i],shallowScore:shallow![i])],
+    baseline,completed,nodes,worlds.length,watch.elapsedMilliseconds,model!=null,quiescenceNodes:trees.fold<int>(0,(n,t)=>n+t.qNodes));
 }
 void _analysisWorker((SendPort,AnalysisRequest) input){
   try{input.$1.send(analyzePosition(input.$2));}
@@ -387,11 +431,11 @@ SearchResult search(SearchRequest request){
     if(!model.compatibleGame(g))throw StateError('Neural model incompatible with rotation');
   }
   if(request.full!=null){
-    return _Minimax(request.player,request.millis,model).run(request.full!,request.depth);
+    return _Minimax(request.player,request.millis,model,request.quiescence).run(request.full!,request.depth);
   }
   if(request.sampled||request.depth==1){
     return sampledDecision(request.observation!,request.player,request.depth,Random(request.seed),
-      model?.score??heuristicScore,millis:request.millis,iterative:true);
+      model?.score??heuristicScore,millis:request.millis,iterative:true,quiescence:request.quiescence);
   }
   return hiddenSearch(request);
 }
