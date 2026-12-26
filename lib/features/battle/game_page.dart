@@ -117,6 +117,15 @@ class _GamePageState extends State<GamePage>{
   }
   void _cancel(){ticket++;job?.cancel();job=null;setState((){thinking=false;paused=true;});}
   String get prompt=>switch(game.phase){
+    'garden_discard'=>'Choisir une carte à défausser',
+    'reveal_wipe'=>'Révéler une carte ou passer',
+    'copy_play'=>'Choisir un effet Jouer à copier',
+    'revive_death'=>'Choisir une créature dans une défausse',
+    'paid_recover'=>'Reprendre une carte de votre défausse',
+    'death_token_target'=>'Choisir un ennemi avec octonite',
+    'marmite_token'=>'Placer une octonite',
+    'discard_control'=>'Choisir deux cartes à défausser ou passer',
+    'control_target'=>'Choisir une créature à contrôler',
     'finished'=>game.winner==2?'Égalité':local?'Joueur ${game.winner+1} gagne':game.winner==0?'Victoire !':'Défaite',
     'mindbug'=>'Mindbug ou laisser jouer ?', 'allocate'=>'Répartir l’octonite (${game.queue.first.n})',
     'block'=>'Bloquer ou laisser passer ?', 'hunter'=>'Choisis une cible de Chasseur',
