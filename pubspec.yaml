@@ -16,3 +16,4 @@ flutter:
   uses-material-design: true
   assets:
     - data/snapshots/v1.json
+    - data/snapshots/v2.json
