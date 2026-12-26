@@ -17,7 +17,7 @@ class DataStore extends ChangeNotifier {
   Future<void> initialize() async {
     busy=true; notifyListeners();
     try {
-      final bundled=GameData.parse(await rootBundle.loadString('data/snapshots/v1.json'));
+      final bundled=GameData.parse(await rootBundle.loadString('data/snapshots/v2.json'));
       data=bundled;
       try {
         final prefs=await SharedPreferences.getInstance();
