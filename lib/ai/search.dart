@@ -2,14 +2,17 @@ import 'dart:isolate';
 import 'dart:math';
 import '../engine/game_engine.dart';
 import '../shared/cards/card_view_data.dart';
+import 'neural_model.dart';
 
-enum AiMode { local, minimax, hidden }
+enum AiMode { local, minimax, hidden, sampled, random }
 class SearchRequest {
   final Game? full;
   final GameObservation? observation;
   final int player, depth, millis, seed;
-  SearchRequest.full(this.full,{required this.player,required this.depth,required this.millis,this.seed=0}):observation=null;
-  SearchRequest.hidden(this.observation,{required this.player,required this.depth,required this.millis,this.seed=0}):full=null;
+  final NeuralModel? model;
+  final bool sampled;
+  SearchRequest.full(this.full,{required this.player,required this.depth,required this.millis,this.seed=0,this.model}):observation=null,sampled=false;
+  SearchRequest.hidden(this.observation,{required this.player,required this.depth,required this.millis,this.seed=0,this.model,this.sampled=false}):full=null;
 }
 class SearchResult {
   final Move move;
@@ -45,10 +48,12 @@ class _Entry{
 }
 class _Minimax {
   final int player,budget;
+  final NeuralModel? model;
+  double score(Game g)=>g.winner>=0||model==null?evaluate(g,player):1000*model!.score(g,player);
   final Stopwatch watch=Stopwatch()..start();
   final Map<String,_Entry> table={};
   int nodes=0;
-  _Minimax(this.player,this.budget);
+  _Minimax(this.player,this.budget,this.model);
   void tick(){
     nodes++;
     if(nodes>150000||watch.elapsedMilliseconds>=budget)throw _Timeout();
@@ -66,7 +71,7 @@ class _Minimax {
   }
   double search(Game g,int depth,double alpha,double beta){
     tick();
-    if(depth<=0||g.winner>=0)return evaluate(g,player);
+    if(depth<=0||g.winner>=0)return score(g);
     final key=g.key, entry=table[key],a0=alpha,b0=beta;
     if(entry!=null&&entry.depth>=depth){
       if(entry.flag==0)return entry.score;
@@ -83,7 +88,7 @@ class _Minimax {
       if(maximizing){alpha=max(alpha,best);}else{beta=min(beta,best);}
       if(alpha>=beta)break;
     }
-    if(bestMove==null)return evaluate(g,player);
+    if(bestMove==null)return score(g);
     if(table.length<40000)table[key]=_Entry(depth,best,best<=a0?2:best>=b0?1:0,bestMove);
     return best;
   }
@@ -91,7 +96,7 @@ class _Minimax {
     final moves=g.legal();
     if(moves.isEmpty)throw StateError('No legal action');
     Move best=moves.first;
-    double score=evaluate(g,player);int completed=0;
+    double bestScore=score(g);int completed=0;
     for(int d=1;d<=maxDepth;d++){
       try{
         double candidateScore=double.negativeInfinity;Move candidate=best;
@@ -99,11 +104,11 @@ class _Minimax {
           final v=search(g.after(m),d-1,candidateScore,double.infinity);
           if(v>candidateScore){candidateScore=v;candidate=m;}
         }
-        best=candidate;score=candidateScore;completed=d;
-        if(score.abs()>=100000)break;
+        best=candidate;bestScore=candidateScore;completed=d;
+        if(bestScore.abs()>=100000)break;
       }on _Timeout{break;}
     }
-    return SearchResult(best,score,nodes,completed,'Minimax αβ');
+    return SearchResult(best,bestScore,nodes,completed,'Minimax αβ');
   }
 }
 class _Arm {
@@ -159,7 +164,7 @@ SearchResult hiddenSearch(SearchRequest r){
       }
       if(watch.elapsedMilliseconds>=r.millis)break;
     }
-    final value=(evaluate(g,r.player)/65).clamp(-1.0,1.0).toDouble();
+    final value=r.model?.score(g,r.player)??heuristicScore(g,r.player);
     for(final a in path){a.visits++;a.total+=value;}
     iterations++;
   }
@@ -171,9 +176,66 @@ SearchResult hiddenSearch(SearchRequest r){
   }
   return SearchResult(best,value,nodes,iterations,'ISMCTS expérimental');
 }
-SearchResult search(SearchRequest request)=>request.full!=null
-  ?_Minimax(request.player,request.millis).run(request.full!,request.depth)
-  :hiddenSearch(request);
+typedef PositionScore=double Function(Game,int);
+double heuristicScore(Game g,int p){
+  if(g.winner>=0)return g.winner==2?0:g.winner==p?1:-1;
+  return (evaluate(g,p)/65).clamp(-.99,.99).toDouble();
+}
+/// Identical sampled-world search in the app and tournament. Depth 1 evaluates
+/// each legal action's immediate successor; higher depth explores replies.
+SearchResult sampledDecision(GameObservation obs,int player,int depth,Random rng,PositionScore score,
+    {int worlds=2,int? millis,bool iterative=false}){
+  final roots=obs.legal;
+  if(roots.isEmpty)throw StateError('No legal action');
+  if(roots.length==1)return SearchResult(roots.single,0,0,0,'Forced');
+  final watch=Stopwatch()..start();
+  final samples=List.generate(worlds,(_)=>obs.sample(rng));
+  int nodes=0,completed=0;
+  Move best=roots.first;double value=0;
+  double look(Game g,int left,double alpha,double beta){
+    nodes++;
+    if(millis!=null&&(nodes>150000||watch.elapsedMilliseconds>=millis))throw _Timeout();
+    if(left<=0||g.winner>=0)return score(g,player);
+    final moves=g.legal();if(moves.isEmpty)return score(g,player);
+    final maximizing=g.actor==player;
+    double v=maximizing?double.negativeInfinity:double.infinity;
+    for(final m in moves){
+      final next=look(g.after(m),left-1,alpha,beta);
+      if(maximizing){v=max(v,next);alpha=max(alpha,v);}else{v=min(v,next);beta=min(beta,v);}
+      if(alpha>=beta)break;
+    }
+    return v;
+  }
+  for(int d=iterative?1:depth;d<=depth;d++){
+    final sums=List<double>.filled(roots.length,0);
+    try{
+      for(final world in samples){
+        for(int i=0;i<roots.length;i++){
+          sums[i]+=look(world.after(roots[i]),d-1,double.negativeInfinity,double.infinity);
+        }
+      }
+      int index=0;
+      for(int i=1;i<sums.length;i++){if(sums[i]>sums[index])index=i;}
+      best=roots[index];value=sums[index]/worlds;completed=d;
+    }on _Timeout{break;}
+  }
+  return SearchResult(best,value,nodes,completed,depth==1?'Greedy (sampled)':'Sampled minimax');
+}
+SearchResult search(SearchRequest request){
+  final model=request.model;
+  if(model!=null){
+    final g=request.full??request.observation!.sample(Random(request.seed));
+    if(!model.compatibleGame(g))throw StateError('Neural model incompatible with rotation');
+  }
+  if(request.full!=null){
+    return _Minimax(request.player,request.millis,model).run(request.full!,request.depth);
+  }
+  if(request.sampled||request.depth==1){
+    return sampledDecision(request.observation!,request.player,request.depth,Random(request.seed),
+      model?.score??heuristicScore,millis:request.millis,iterative:true);
+  }
+  return hiddenSearch(request);
+}
 
 void _worker((SendPort,SearchRequest) input){
   try{input.$1.send(search(input.$2));}
