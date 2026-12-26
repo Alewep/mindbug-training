@@ -1,3 +1,4 @@
+import '../../data/app_language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -45,30 +46,30 @@ class UpdateService extends ChangeNotifier {
     }
     notifyListeners();
     try{await (await SharedPreferences.getInstance()).setBool(key,v);}
-    catch(_){status='Préférence non enregistrée.';notifyListeners();}
+    catch(_){status=tr('Préférence non enregistrée.','Preference not saved.');notifyListeners();}
   }
   Future<ReleaseInfo?> check({bool quiet=false}) async {
     if(busy)return available;
-    busy=true;status='Recherche…';notifyListeners();
+    busy=true;status=tr('Recherche…','Checking…');notifyListeners();
     try{
       final m=await channel.invokeMapMethod<String,dynamic>('check');
       available=m==null?null:ReleaseInfo.fromMap(m);
-      status=available==null?'Aucune mise à jour publiée plus récente.':'Mise à jour disponible.';
-    }on PlatformException catch(e){status=quiet?'Vérification indisponible.':e.message??'Vérification impossible.';}
-    on MissingPluginException{status='Mises à jour disponibles sur Android uniquement.';}
-    catch(_){status='Réponse de mise à jour invalide.';}
+      status=available==null?tr('Aucune mise à jour publiée plus récente.','No newer release.'):tr('Mise à jour disponible.','Update available.');
+    }on PlatformException catch(e){status=quiet?tr('Vérification indisponible.','Check unavailable.'):e.message??tr('Vérification impossible.','Could not check.');}
+    on MissingPluginException{status=tr('Mises à jour disponibles sur Android uniquement.','Updates are only available on Android.');}
+    catch(_){status=tr('Réponse de mise à jour invalide.','Invalid update response.');}
     finally{busy=false;notifyListeners();}
     return available;
   }
   Future<void> install() async{
     final r=available;if(r==null||busy)return;
-    busy=true;progress=0;status='Téléchargement et vérification…';notifyListeners();
+    busy=true;progress=0;status=tr('Téléchargement et vérification…','Downloading and verifying…');notifyListeners();
     try{
       final answer=await channel.invokeMethod<String>('install',{'tag':r.tag,'wifiOnly':wifiOnly});
-      status=answer=='permission'?'Autorise cette source dans Android, reviens puis appuie de nouveau sur Installer.':
-        'APK vérifiée. Confirme l’installation dans Android.';
-    }on PlatformException catch(e){status=e.message??'Installation impossible.';}
-    catch(_){status='Installation impossible.';}
+      status=answer=='permission'?tr('Autorise cette source dans Android, reviens puis appuie de nouveau sur Installer.','Allow this source in Android, return and tap Install again.'):
+        tr('APK vérifiée. Confirme l’installation dans Android.','APK verified. Confirm installation in Android.');
+    }on PlatformException catch(e){status=e.message??tr('Installation impossible.','Installation failed.');}
+    catch(_){status=tr('Installation impossible.','Installation failed.');}
     finally{busy=false;notifyListeners();}
   }
   Future<void> startup(BuildContext context) async{
@@ -79,11 +80,11 @@ class UpdateService extends ChangeNotifier {
     if(r==null||!context.mounted||ModalRoute.of(context)?.isCurrent!=true)return;
     final shellContext=context;
     await showDialog<void>(context:context,builder:(context)=>AlertDialog(
-      title:const Text('Mise à jour disponible'),
-      content:Text('Version installée : $version\nNouvelle version : ${r.version}\n\n${r.notes.isEmpty?"Une nouvelle APK est disponible.":r.notes.length>400?r.notes.substring(0,400):r.notes}'),
+      title:Text(tr('Mise à jour disponible','Update available')),
+      content:Text(tr('Version installée : $version\nNouvelle version : ${r.version}','Installed version: $version\nNew version: ${r.version}')+'\n\n'+(r.notes.isEmpty?tr('Une nouvelle APK est disponible.','A new APK is available.'):r.notes.length>400?r.notes.substring(0,400):r.notes)),
       actions:[
-        TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Plus tard')),
-        FilledButton(onPressed:(){Navigator.pop(context);Navigator.of(shellContext).push(MaterialPageRoute<void>(builder:(_)=>const UpdatePage()));},child:const Text('Voir la mise à jour')),
+        TextButton(onPressed:()=>Navigator.pop(context),child:Text(tr('Plus tard','Later'))),
+        FilledButton(onPressed:(){Navigator.pop(context);Navigator.of(shellContext).push(MaterialPageRoute<void>(builder:(_)=>const UpdatePage()));},child:Text(tr('Voir la mise à jour','View update'))),
       ]));
   }
 }
@@ -96,24 +97,24 @@ class _UpdatePageState extends State<UpdatePage>{
   @override void initState(){super.initState();unawaited(service.load());}
   @override Widget build(BuildContext context)=>ListenableBuilder(listenable:service,builder:(context,_){
     final r=service.available;
-    return Scaffold(appBar:AppBar(title:const Text('Mises à jour')),body:SafeArea(child:ListView(
+    return Scaffold(appBar:AppBar(title:Text(tr('Mises à jour','Updates'))),body:SafeArea(child:ListView(
       padding:const EdgeInsets.all(16),children:[
         Text('Mindbug Training · ${service.version}',style:Theme.of(context).textTheme.titleLarge),
-        SwitchListTile(title:const Text('Vérification au lancement'),value:service.auto,onChanged:(v)=>service.setting('update_auto',v)),
-        SwitchListTile(title:const Text('Téléchargement APK en Wi-Fi uniquement'),value:service.wifiOnly,onChanged:(v)=>service.setting('update_wifi',v)),
-        SwitchListTile(title:const Text('Catalogue et rotations automatiques'),value:service.autoData,onChanged:(v)=>service.setting('update_data',v)),
-        FilledButton.tonal(onPressed:service.busy?null:()=>service.check(),child:const Text('Rechercher une mise à jour')),
+        SwitchListTile(title:Text(tr('Vérification au lancement','Check at startup')),value:service.auto,onChanged:(v)=>service.setting('update_auto',v)),
+        SwitchListTile(title:Text(tr('Téléchargement APK en Wi-Fi uniquement','Download APK on Wi-Fi only')),value:service.wifiOnly,onChanged:(v)=>service.setting('update_wifi',v)),
+        SwitchListTile(title:Text(tr('Catalogue et rotations automatiques','Automatic catalog and rotations')),value:service.autoData,onChanged:(v)=>service.setting('update_data',v)),
+        FilledButton.tonal(onPressed:service.busy?null:()=>service.check(),child:Text(tr('Rechercher une mise à jour','Check for an update'))),
         if(r!=null)Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           Text('Version ${r.version}',style:Theme.of(context).textTheme.titleLarge),
           Text('${(r.size/1000000).toStringAsFixed(1)} Mo'),
           if(r.notes.isNotEmpty)Text(r.notes),
           const SizedBox(height:10),
-          FilledButton(onPressed:service.busy?null:service.install,child:const Text('Télécharger et installer')),
+          FilledButton(onPressed:service.busy?null:service.install,child:Text(tr('Télécharger et installer','Download and install'))),
         ]))),
         if(service.busy)LinearProgressIndicator(value:service.progress>0?service.progress/100:null),
         if(service.status.isNotEmpty)Text(service.status),
         const SizedBox(height:12),
-        const Text('L’installation nécessite ta confirmation Android. L’APK est vérifiée (SHA-256, numéro de version, nom du paquet et certificat identique). Les parties restent accessibles hors ligne.'),
+        Text(tr('L’installation nécessite ta confirmation Android. L’APK est vérifiée (SHA-256, numéro de version, nom du paquet et certificat identique). Les parties restent accessibles hors ligne.','Android confirmation is required. The APK is verified (SHA-256, version code, package name and matching certificate). Games remain available offline.')),
       ])));
   });
 }
