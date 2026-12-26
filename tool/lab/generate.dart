@@ -80,7 +80,7 @@ Future<void> main(List<String> args) async{
   final meta={'schema':2,'rules_version':neuralRulesVersion,'games_requested':total,'games_finished':finished,'games_capped':capped,'games_attempted':finished+capped,
     'positions':rows,'max_positions_per_game':16,'perspective':'random player, not only decision maker','split_games':splits,'wins':wins,'seconds':watch.elapsedMilliseconds/1000,
     'data_revision':data.revision,'rotation_id':rotation.id,'rotation_revision':rotation.revision,
-    'pool':probe.pool,'tokens':data.cards.keys.toList()..sort(),'phases':phases,'stat_names':statNames,'stat_scale':neuralStatScale,
+    'pool':probe.pool,'tokens':data.cards.keys.toList()..sort(),'phases':neuralPhases,'stat_names':statNames,'stat_scale':neuralStatScale,
     'policy':'15% random, 2 sampled worlds, depth 2 heuristic','seed':20261227};
   File('${dir.path}/dataset.json').writeAsStringSync(jsonEncode(meta));
   stdout.writeln(jsonEncode(meta));
