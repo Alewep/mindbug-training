@@ -6,27 +6,23 @@ import '../../shared/cards/card_view_data.dart';
 import '../../shared/cards/creature_card.dart';
 import '../../shared/theme/app_theme.dart';
 
-/// One board layout for all phone sizes, without a scrollable surface.
-/// Cards have one common width across every zone; dense fields wrap.
+/// A fixed five-slot strip. Card size is a function of the screen, never of card counts.
 class BoardFit {
   final double width;
   final int columns;
   const BoardFit(this.width,this.columns);
   static const double gap=4;
   static const double overhead=117;
-  int rows(int n)=>n==0?0:(n+columns-1)~/columns;
-  double height(int n)=>n==0?18:rows(n)*width*1.53+(rows(n)-1)*gap;
-  static BoardFit calculate(double availableWidth,double availableHeight,List<int> counts,{double extraOverhead=0}){
-    final maxW=math.min(138.0,availableWidth);
-    for(double w=maxW;w>=8;w-=1){
-      final cols=math.max(1,((availableWidth+gap)/(w+gap)).floor());
-      final f=BoardFit(w,cols);
-      if(overhead+extraOverhead+counts.fold<double>(0,(s,n)=>s+f.height(n))<=availableHeight)return f;
-    }
-    return BoardFit(math.min(8.0,availableWidth),math.max(1,((availableWidth+gap)/12).floor()));
+  double get rowHeight=>width*1.53;
+  double get viewportWidth=>columns*width+(columns-1)*gap;
+  double height(int n)=>rowHeight;
+  static BoardFit calculate(double availableWidth,double availableHeight){
+    final horizontal=(availableWidth-4*gap)/5;
+    final vertical=(availableHeight-overhead)/3/1.53;
+    return BoardFit(math.max(1.0,math.min(138.0,math.min(horizontal,vertical))),5);
   }
 }
-class AdaptiveBattleBoard extends StatelessWidget {
+class AdaptiveBattleBoard extends StatefulWidget {
   final List<CardViewData> enemy,own,hand,discardOptions;
   final CardViewData? pending;
   final Set<String> selectedIds;
@@ -46,6 +42,44 @@ class AdaptiveBattleBoard extends StatelessWidget {
     required this.enemyDiscard,required this.ownDiscard,required this.enemyName,required this.ownName,
     required this.status,this.targets=const{},this.highlight,this.onCard,this.animatedId,this.animationKind,this.animationSerial=0,this.animationColor=AppTheme.accent,
     this.pending,this.discardOptions=const[],this.selectedIds=const{},this.collisionTargetId,this.directTargetIsEnemy});
+  @override State<AdaptiveBattleBoard> createState()=>_AdaptiveBattleBoardState();
+}
+class _AdaptiveBattleBoardState extends State<AdaptiveBattleBoard>{
+  final enemyScroll=ScrollController();
+  final ownScroll=ScrollController();
+  final handScroll=ScrollController();
+  final discardScroll=ScrollController();
+  @override void dispose(){
+    enemyScroll.dispose();ownScroll.dispose();handScroll.dispose();discardScroll.dispose();
+    super.dispose();
+  }
+  List<CardViewData> get enemy=>widget.enemy;
+  List<CardViewData> get own=>widget.own;
+  List<CardViewData> get hand=>widget.hand;
+  List<CardViewData> get discardOptions=>widget.discardOptions;
+  CardViewData? get pending=>widget.pending;
+  Set<String> get selectedIds=>widget.selectedIds;
+  String? get collisionTargetId=>widget.collisionTargetId;
+  bool? get directTargetIsEnemy=>widget.directTargetIsEnemy;
+  int get enemyHp=>widget.enemyHp;
+  int get ownHp=>widget.ownHp;
+  int get enemyBugs=>widget.enemyBugs;
+  int get ownBugs=>widget.ownBugs;
+  int get enemyHand=>widget.enemyHand;
+  int get enemyDeck=>widget.enemyDeck;
+  int get ownDeck=>widget.ownDeck;
+  int get enemyDiscard=>widget.enemyDiscard;
+  int get ownDiscard=>widget.ownDiscard;
+  String get enemyName=>widget.enemyName;
+  String get ownName=>widget.ownName;
+  String get status=>widget.status;
+  Set<String> get targets=>widget.targets;
+  String? get highlight=>widget.highlight;
+  String? get animatedId=>widget.animatedId;
+  String? get animationKind=>widget.animationKind;
+  int get animationSerial=>widget.animationSerial;
+  Color get animationColor=>widget.animationColor;
+  ValueChanged<CardViewData>? get onCard=>widget.onCard;
   Widget bar(String name,int hp,int bugs,int hand,int deck,int discard)=>SizedBox(height:37,
     child:Row(children:[
       Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -86,28 +120,34 @@ class AdaptiveBattleBoard extends StatelessWidget {
       },
     );
   }
-  Widget zone(BuildContext context,List<CardViewData> cards,BoardFit fit,{Set<String> hidden=const{}})=>SizedBox(height:fit.height(cards.length),
-    child:cards.isEmpty?Center(child:Text(tr('Terrain vide','Empty board'),style:const TextStyle(color:AppTheme.muted,fontSize:11))):
-      Column(mainAxisSize:MainAxisSize.min,children:[
-        for(int i=0;i<fit.rows(cards.length);i++)...[
-          if(i>0)const SizedBox(height:BoardFit.gap),
-          Row(mainAxisAlignment:MainAxisAlignment.center,children:[
-            for(int j=i*fit.columns;j<math.min((i+1)*fit.columns,cards.length);j++)...[
-              if(j>i*fit.columns)const SizedBox(width:BoardFit.gap),
-              animatedCard(context,cards[j],fit.width,hidden:hidden),
-            ],
-          ]),
-        ],
-      ]));
-  /// Exact card coordinates in the same fixed-size rows as [zone].
-  Map<String,Rect> cardRects(List<CardViewData> cards,BoardFit fit,double areaWidth,double top){
+  /// Always reserve a full row, even when it is empty. The first card stays in slot one.
+  Widget zone(BuildContext context,List<CardViewData> cards,BoardFit fit,String name,ScrollController controller,{Set<String> hidden=const{}}){
+    final overflow=cards.length>fit.columns;
+    final children=<Widget>[
+      for(int j=0;j<cards.length;j++)...[
+        if(j>0)const SizedBox(width:BoardFit.gap),
+        animatedCard(context,cards[j],fit.width,hidden:hidden),
+      ],
+    ];
+    return SizedBox(key:ValueKey('zone-$name'),width:fit.viewportWidth,height:fit.rowHeight,
+      child:cards.isEmpty?Center(child:Text(tr('Aucune carte','No cards'),style:const TextStyle(color:AppTheme.muted,fontSize:11))):
+      overflow?Scrollbar(controller:controller,thumbVisibility:true,
+        child:SingleChildScrollView(key:ValueKey('scroll-$name'),controller:controller,
+          scrollDirection:Axis.horizontal,clipBehavior:Clip.hardEdge,
+          physics:collisionTargetId!=null||directTargetIsEnemy!=null?const NeverScrollableScrollPhysics():const ClampingScrollPhysics(),
+          child:Row(mainAxisSize:MainAxisSize.min,children:children))):
+      Row(children:children));
+  }
+  /// Match the visible strip positions, including manual horizontal scrolling.
+  /// If a combatant is outside the viewport, its temporary impact image enters from that edge.
+  Map<String,Rect> cardRects(List<CardViewData> cards,BoardFit fit,double areaWidth,double top,ScrollController controller){
     final result=<String,Rect>{};
+    final left=(areaWidth-fit.viewportWidth)/2;
+    final maxOffset=math.max(0.0,(cards.length-fit.columns)*(fit.width+BoardFit.gap));
+    final offset=cards.length>fit.columns&&controller.hasClients?controller.offset.clamp(0.0,maxOffset).toDouble():0.0;
     for(int i=0;i<cards.length;i++){
-      final row=i~/fit.columns,col=i%fit.columns;
-      final n=math.min(fit.columns,cards.length-row*fit.columns);
-      final rowWidth=n*fit.width+(n-1)*BoardFit.gap;
-      result[cards[i].id]=Rect.fromLTWH((areaWidth-rowWidth)/2+col*(fit.width+BoardFit.gap),
-        top+row*(fit.width*1.53+BoardFit.gap),fit.width,fit.width*1.53);
+      final x=left+i*(fit.width+BoardFit.gap)-offset;
+      result[cards[i].id]=Rect.fromLTWH(x.clamp(left,left+fit.viewportWidth-fit.width).toDouble(),top,fit.width,fit.rowHeight);
     }
     return result;
   }
@@ -150,43 +190,55 @@ class AdaptiveBattleBoard extends StatelessWidget {
   }
   @override Widget build(BuildContext context)=>LayoutBuilder(builder:(context,c){
     final areaWidth=math.max(8.0,c.maxWidth-12);
-    final extra=discardOptions.isEmpty?0.0:19.0;
-    final fit=BoardFit.calculate(areaWidth,c.maxHeight,[enemy.length,own.length,hand.length,
-      if(pending!=null)1,if(discardOptions.isNotEmpty)discardOptions.length],extraOverhead:extra);
-    final pendingHeight=pending==null?0.0:fit.height(1);
-    final discardHeight=discardOptions.isEmpty?0.0:fit.height(discardOptions.length)+extra;
-    final free=math.max(0.0,c.maxHeight-BoardFit.overhead-fit.height(enemy.length)-fit.height(own.length)-fit.height(hand.length)-pendingHeight-discardHeight);
-    final ownTop=37+fit.height(enemy.length)+free+24+pendingHeight;
-    final rects={...cardRects(enemy,fit,areaWidth,37),...cardRects(own,fit,areaWidth,ownTop)};
+    final fit=BoardFit.calculate(areaWidth,c.maxHeight);
+    final free=math.max(0.0,c.maxHeight-BoardFit.overhead-3*fit.rowHeight);
+    final ownTop=37+fit.rowHeight+free+24;
+    final rects={...cardRects(enemy,fit,areaWidth,37,enemyScroll),...cardRects(own,fit,areaWidth,ownTop,ownScroll)};
     final hasImpact=animatedId!=null&&rects.containsKey(animatedId)&&
       ((collisionTargetId!=null&&rects.containsKey(collisionTargetId))||directTargetIsEnemy!=null);
     final hidden=<String>{if(hasImpact)animatedId!,if(hasImpact&&collisionTargetId!=null)collisionTargetId!};
+    // A temporary overlay does not participate in row sizing or reposition cards.
+    final overlayWidth=math.min(fit.width,math.max(1.0,(c.maxHeight-30)/1.53));
     return MediaQuery.withClampedTextScaling(maxScaleFactor:1,child:Padding(padding:const EdgeInsets.symmetric(horizontal:6),
       child:Stack(children:[
         Column(children:[
           bar(enemyName,enemyHp,enemyBugs,enemyHand,enemyDeck,enemyDiscard),
-          zone(context,enemy,fit,hidden:hidden),const Spacer(),
+          zone(context,enemy,fit,'enemy',enemyScroll,hidden:hidden),const Spacer(),
           SizedBox(height:24,child:Row(children:[
             const Expanded(child:Divider()),const SizedBox(width:6),
-            Flexible(flex:5,child:Text(pending==null?status:tr('Mindbug ?','Mindbug?'),maxLines:1,overflow:TextOverflow.ellipsis,
-              style:TextStyle(fontSize:11,fontWeight:FontWeight.w800,color:pending==null?AppTheme.accent:const Color(0xFFC6A9EC)))),
+            Flexible(flex:5,child:Text(status,maxLines:1,overflow:TextOverflow.ellipsis,
+              style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800,color:AppTheme.accent))),
             const SizedBox(width:6),const Expanded(child:Divider()),
           ])),
-          if(pending!=null)zone(context,[pending!],fit),
-          const Spacer(),zone(context,own,fit,hidden:hidden),
+          const Spacer(),zone(context,own,fit,'own',ownScroll,hidden:hidden),
           bar(ownName,ownHp,ownBugs,hand.length,ownDeck,ownDiscard),
-          if(discardOptions.isNotEmpty)...[
-            SizedBox(height:19,child:Center(child:Text(tr('DÉFAUSSE · CIBLES','DISCARD · TARGETS'),style:const TextStyle(fontSize:10,color:AppTheme.muted,fontWeight:FontWeight.bold)))),
-            zone(context,discardOptions,fit),
-          ],
           SizedBox(height:19,child:Row(children:[
             Text(tr('MAIN','HAND'),style:const TextStyle(fontSize:10,color:AppTheme.muted,fontWeight:FontWeight.bold)),
             const SizedBox(width:5),Text('${hand.length}',style:const TextStyle(fontSize:10,color:AppTheme.muted)),
             const SizedBox(width:6),const Expanded(child:Divider()),
           ])),
-          zone(context,hand,fit),
+          zone(context,hand,fit,'hand',handScroll),
         ]),
-        if(hasImpact)Positioned.fill(child:impact(context,rects,areaWidth,c.maxHeight,ownTop+fit.height(own.length)+18.5)),
+        if(hasImpact)Positioned.fill(child:impact(context,rects,areaWidth,c.maxHeight,ownTop+fit.rowHeight+18.5)),
+        if(pending!=null)Positioned.fill(child:IgnorePointer(child:Center(
+          child:Container(key:const ValueKey('mindbug-overlay'),padding:const EdgeInsets.all(6),
+            decoration:BoxDecoration(color:AppTheme.surface,borderRadius:BorderRadius.circular(12),
+              border:Border.all(color:const Color(0xFFC6A9EC),width:2),
+              boxShadow:const [BoxShadow(color:Colors.black54,blurRadius:12,spreadRadius:2)]),
+            child:Column(mainAxisSize:MainAxisSize.min,children:[
+              Text(tr('Mindbug ?','Mindbug?'),style:const TextStyle(color:Color(0xFFC6A9EC),fontWeight:FontWeight.bold,fontSize:12)),
+              animatedCard(context,pending!,overlayWidth),
+            ]),
+          ),
+        ))),
+        if(discardOptions.isNotEmpty)Positioned.fill(child:Center(child:Container(
+          key:const ValueKey('discard-overlay'),padding:const EdgeInsets.symmetric(vertical:6),
+          decoration:BoxDecoration(color:AppTheme.surface,border:Border.all(color:AppTheme.accent),borderRadius:BorderRadius.circular(10)),
+          child:Column(mainAxisSize:MainAxisSize.min,children:[
+            Text(tr('DÉFAUSSE · CIBLES','DISCARD · TARGETS'),style:const TextStyle(fontSize:10,color:AppTheme.muted,fontWeight:FontWeight.bold)),
+            zone(context,discardOptions,fit,'discard',discardScroll),
+          ]),
+        ))),
       ])));
   });
 }
