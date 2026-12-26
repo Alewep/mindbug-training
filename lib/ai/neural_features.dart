@@ -2,7 +2,7 @@ import '../engine/game_engine.dart';
 
 const neuralRulesVersion='observed_v4_engine_1';
 const neuralStatScale=<double>[3,2,5,5,5,10,3,2,5,5,5,10,1,1,20,3,30,45];
-const phases=['turn','mindbug','allocate','quick','hunter','block','fury','discard4','discard_self','sacrifice','deathOrder','garden_discard','reveal_wipe','copy_play','revive_death','paid_recover','death_token_target','marmite_token','discard_control','control_target'];
+const neuralPhases=['turn','mindbug','allocate','quick','hunter','block','fury','discard4','discard_self','sacrifice','deathOrder','garden_discard','reveal_wipe','copy_play','revive_death','paid_recover','death_token_target','marmite_token','discard_control','control_target'];
 const statNames=['own_hp','own_mindbugs','own_hand_count','own_deck_count','own_board_count','own_discard_count',
   'opp_hp','opp_mindbugs','opp_hidden_hand_count','opp_hidden_deck_count','opp_board_count','opp_discard_count',
   'active_is_self','actor_is_self','turn','pending_octonite_count','unused_hidden_count','total_hidden_count'];
