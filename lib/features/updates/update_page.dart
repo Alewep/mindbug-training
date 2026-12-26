@@ -24,7 +24,7 @@ class UpdateService extends ChangeNotifier {
   static const channel=MethodChannel('mindbug_training/updater');
   bool auto=true,wifiOnly=true,autoData=true,busy=false,loaded=false;
   int progress=0;
-  String version='0.10.8',status='';
+  String version='0.10.9',status='';
   ReleaseInfo? available;
   Future<void> load() async {
     if(loaded)return;
