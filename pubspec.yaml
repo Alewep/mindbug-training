@@ -17,3 +17,4 @@ flutter:
   assets:
     - data/snapshots/v1.json
     - data/snapshots/v2.json
+    - data/snapshots/v3.json
