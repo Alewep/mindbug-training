@@ -89,7 +89,7 @@ Future<void> main(List<String> args) async{
       if(g.winner<0){capped++;continue;}
       finished++;wins[g.winner]++;splits[split]=splits[split]!+1;
       for(final row in positions){
-        row['target']=g.winner==2?.5:g.winner==row['player']?1.0:0.0;
+        row['target']=g.winner == 2 ? 0.5 : (g.winner == row['player'] ? 1.0 : 0.0);
         out.writeln(jsonEncode(row));rows++;
       }
       if((id+1)%100==0){stdout.writeln('Games ${id+1}/$total, positions=$rows');await out.flush();}
