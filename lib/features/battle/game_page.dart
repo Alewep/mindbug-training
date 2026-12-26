@@ -77,7 +77,7 @@ class _GamePageState extends State<GamePage>{
         // Hold the previous public field for a brief destruction fade.
         setState((){
           event=f.event;lastEvent=f.event;serial++;
-          if(f.event.kind!='destroy')visible=f.state;
+          if(f.event.kind!='destroy'&&f.event.targetPlayer==null)visible=f.state;
           journal.add(f.event);if(journal.length>180)journal.removeAt(0);
         });
         final impact=f.event.kind=='combat'||f.event.targetPlayer!=null;
@@ -85,6 +85,7 @@ class _GamePageState extends State<GamePage>{
           // The hit sound and haptic coincide with contact at 40% of the 560ms animation.
           await Future<void>.delayed(const Duration(milliseconds:224));
           if(!mounted)return;
+          if(f.event.targetPlayer!=null)setState(()=>visible=f.state);
           unawaited(_sound(f.event.kind));
           if(sound)unawaited(HapticFeedback.mediumImpact());
           await Future<void>.delayed(const Duration(milliseconds:356));
@@ -194,7 +195,7 @@ class _GamePageState extends State<GamePage>{
     'control'=>tr('Contrôler','Take control'),_=>game.label(m),
   };
   String get selectionPrompt=>selection.needsSecond(legal)
-    ?tr('Sélectionne une deuxième carte','Select a second card'):prompt;
+    ?(choices.any((m)=>BattleSelection.ids(m).isNotEmpty)?tr('Choisis une action ou une cible','Choose an action or a target'):tr('Sélectionne une deuxième carte','Select a second card')):prompt;
   Widget eventBand(){
     final e=event??lastEvent;
     final kind=e?.kind??'turn';
