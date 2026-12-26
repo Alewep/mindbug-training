@@ -10,17 +10,17 @@ on:
       games:
         description: Nombre de parties
         required: true
-        default: '1200'
+        default: '10000'
 permissions:
   contents: read
 jobs:
   train:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
-      OPENBLAS_NUM_THREADS: '1'
-      OMP_NUM_THREADS: '1'
-      GAMES: ${{ inputs.games || '1200' }}
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      GAMES: ${{ inputs.games || '10000' }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -36,7 +36,7 @@ jobs:
       - run: python tool/lab/train.py
       - uses: actions/upload-artifact@v4
         with:
-          name: mindbug-eval-model
+          name: mindbug-eval-v2-128x3
           path: |
             lab_out/eval_model.json
             lab_out/metrics.json

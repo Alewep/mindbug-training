@@ -58,13 +58,13 @@ Move choose(Game g,Random rng){
   return legal[best];
 }
 Future<void> main(List<String> args) async{
-  final total=args.isEmpty?1200:int.parse(args[0]);
+  final total=args.isEmpty?10000:int.parse(args[0]);
   if(total<50||total>100000)throw ArgumentError('games: 50..100000');
   final data=GameData.parse(File('data/snapshots/v1.json').readAsStringSync());
   final rotation=data.rotations.values.first;
   final dir=Directory('lab_out')..createSync(recursive:true);
   final out=File('${dir.path}/positions.jsonl').openWrite();
-  final rng=Random(918273);
+  final rng=Random(20261226);
   final watch=Stopwatch()..start();
   final probe=Game.start(data,rotation,trainingSubset:true,seed:3);
   final swapped=probe.clone();
@@ -99,7 +99,7 @@ Future<void> main(List<String> args) async{
     'positions':rows,'split_games':splits,'wins':wins,'seconds':watch.elapsedMilliseconds/1000,
     'data_revision':data.revision,'rotation_id':rotation.id,'rotation_revision':rotation.revision,
     'pool':probe.pool,'tokens':data.cards.keys.toList()..sort(),'phases':phases,'stat_names':statNames,
-    'policy':'15% random, 2 sampled worlds, depth 2 heuristic','seed':918273};
+    'policy':'15% random, 2 sampled worlds, depth 2 heuristic','seed':20261226};
   File('${dir.path}/dataset.json').writeAsStringSync(jsonEncode(meta));
   stdout.writeln(jsonEncode(meta));
 }
