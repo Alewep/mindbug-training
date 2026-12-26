@@ -280,6 +280,96 @@ SearchResult sampledDecision(GameObservation obs,int player,int depth,Random rng
   }
   return SearchResult(roots[bestIndex],value,nodes,completed,depth==1?'Greedy (sampled)':'Sampled minimax');
 }
+/// Complete root evaluations at a common horizon. Unlike the opponent search,
+/// this intentionally does not prune whole root actions: every legal action
+/// needs a comparable score for coaching.
+class ActionEstimate {
+  final Move move;
+  final double score;
+  const ActionEstimate(this.move,this.score);
+  double get percent=>(score+1)*50;
+}
+class PositionAnalysis {
+  final List<ActionEstimate> actions;
+  final double baseline;
+  final int depth,nodes,worlds,elapsedMs;
+  final bool neural;
+  const PositionAnalysis(this.actions,this.baseline,this.depth,this.nodes,this.worlds,this.elapsedMs,this.neural);
+  double get baselinePercent=>(baseline+1)*50;
+  ActionEstimate get best=>actions.first;
+  ActionEstimate? forMove(Move move){
+    for(final a in actions){if(a.move==move)return a;}
+    return null;
+  }
+}
+class AnalysisRequest {
+  final GameObservation observation;
+  final NeuralModel? model;
+  final int depth,millis,seed,worlds;
+  const AnalysisRequest(this.observation,{this.model,this.depth=4,this.millis=1000,this.seed=0,this.worlds=4});
+}
+PositionAnalysis analyzePosition(AnalysisRequest request){
+  final obs=request.observation,p=obs.viewer,roots=obs.legal;
+  if(roots.isEmpty)throw StateError('No legal action');
+  final watch=Stopwatch()..start(),rng=Random(request.seed);
+  final worlds=List.generate(request.worlds.clamp(1,16).toInt(),(_)=>obs.sample(rng));
+  final model=request.model;
+  if(model!=null&&!model.compatibleGame(worlds.first))throw StateError('Incompatible model');
+  final PositionScore score=model?.score??heuristicScore;
+  final baseline=worlds.fold<double>(0,(sum,g)=>sum+score(g,p))/worlds.length;
+  int nodes=0,completed=0;
+  void tick(){
+    nodes++;
+    if(nodes>1000000||((nodes&31)==0&&watch.elapsedMilliseconds>=request.millis))throw _Timeout();
+  }
+  final trees=List.generate(worlds.length,(_)=>_SampleTree(p,score,tick));
+  final children=[for(final g in worlds)[for(final m in roots)g.afterLegal(m)]];
+  // Always compute a complete one-decision comparison, even on a tight budget.
+  var scores=[for(int i=0;i<roots.length;i++)
+    children.fold<double>(0,(sum,row)=>sum+score(row[i],p))/worlds.length];
+  nodes=roots.length*worlds.length;completed=1;
+  for(int d=2;d<=request.depth;d++){
+    final next=List<double>.filled(roots.length,0);
+    try{
+      if(watch.elapsedMilliseconds>=request.millis)break;
+      for(int w=0;w<worlds.length;w++){
+        for(int i=0;i<roots.length;i++){
+          next[i]+=trees[w].look(children[w][i],d-1,double.negativeInfinity,double.infinity);
+        }
+      }
+      scores=next.map((s)=>s/worlds.length).toList();
+      completed=d;
+    }on _Timeout{break;}
+  }
+  final order=List.generate(roots.length,(i)=>i)..sort((a,b){
+    final cmp=scores[b].compareTo(scores[a]);return cmp==0?a.compareTo(b):cmp;
+  });
+  return PositionAnalysis([for(final i in order)ActionEstimate(roots[i],scores[i])],
+    baseline,completed,nodes,worlds.length,watch.elapsedMilliseconds,model!=null);
+}
+void _analysisWorker((SendPort,AnalysisRequest) input){
+  try{input.$1.send(analyzePosition(input.$2));}
+  catch(e){input.$1.send(e.toString());}
+}
+/// Separate cancellable worker; no full Game is sent across the analysis boundary.
+class AnalysisJob{
+  final ReceivePort _port=ReceivePort();
+  Isolate? _isolate;
+  bool _cancelled=false;
+  Future<PositionAnalysis?> run(AnalysisRequest request)async{
+    final result=_port.first;
+    try{
+      _isolate=await Isolate.spawn(_analysisWorker,(_port.sendPort,request));
+      if(_cancelled){_isolate?.kill(priority:Isolate.immediate);return null;}
+      final value=await result;
+      if(_cancelled)return null;
+      if(value is PositionAnalysis)return value;
+      throw StateError(value.toString());
+    }finally{_isolate?.kill();_port.close();}
+  }
+  void cancel(){_cancelled=true;_isolate?.kill(priority:Isolate.immediate);_port.close();}
+}
+
 SearchResult search(SearchRequest request){
   final model=request.model;
   if(model!=null){
