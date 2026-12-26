@@ -1,3 +1,4 @@
+import '../../data/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../shared/theme/app_theme.dart';
@@ -7,25 +8,25 @@ import '../battle/training_menu.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
-  static const modules = <(String,String,String,IconData)>[
-    ('Jouer','Parties locales et contre l’IA','V0.8',LucideIcons.swords),
-    ('Puzzles','Résoudre des positions tactiques','V0.12',LucideIcons.puzzle),
-    ('Analyser','Étudier les coups et les variantes','V0.11',LucideIcons.chartLine),
-    ('Éditeur','Construire une position','V0.14',LucideIcons.layoutGrid),
+  List<(String,String,String,IconData)> get modules => <(String,String,String,IconData)>[
+    (tr('Jouer','Play'),tr('Parties locales et contre l’IA','Local games and games against AI'),'V0.8',LucideIcons.swords),
+    ('Puzzles',tr('Résoudre des positions tactiques','Solve tactical positions'),'V0.12',LucideIcons.puzzle),
+    (tr('Analyser','Analyze'),tr('Étudier les coups et les variantes','Study moves and variations'),'V0.11',LucideIcons.chartLine),
+    (tr('Éditeur','Editor'),tr('Construire une position','Build a position'),'V0.14',LucideIcons.layoutGrid),
   ];
   @override
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      const Text('ENTRAÎNEMENT STRATÉGIQUE',style: TextStyle(color: AppTheme.accent,letterSpacing: 1.4)),
+      Text(tr('ENTRAÎNEMENT STRATÉGIQUE','STRATEGIC TRAINING'),style: TextStyle(color: AppTheme.accent,letterSpacing: 1.4)),
       const SizedBox(height: 12),
       ListenableBuilder(listenable: DataStore.instance, builder: (context, _) {
         final r = DataStore.instance.selected;
         return SectionPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-          const Text('ROTATION ACTIVE',style: TextStyle(color: AppTheme.muted)),
+          Text(tr('ROTATION ACTIVE','ACTIVE ROTATION'),style: TextStyle(color: AppTheme.muted)),
           const SizedBox(height: 6),
-          Text(r?.name ?? 'Composition à confirmer',style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 18)),
-          Text(r == null ? 'Aucune rotation sélectionnée.' : '${r.copies.length} cartes · ${r.total} exemplaires · ${r.complete ? "complète" : "à confirmer"}'),
+          Text(r?.name ?? tr('Composition à confirmer','Unconfirmed composition'),style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 18)),
+          Text(r == null ? tr('Aucune rotation sélectionnée.','No rotation selected.') : tr('${r.copies.length} cartes · ${r.total} exemplaires · ${r.complete ? "complète" : "à confirmer"}','${r.copies.length} cards · ${r.total} copies · ${r.complete ? "complete" : "unconfirmed"}')),
         ]));
       }),
       const SizedBox(height: 20),
@@ -36,20 +37,20 @@ class HomePage extends StatelessWidget {
           title: Text(title,style: const TextStyle(fontSize: 20,fontWeight: FontWeight.w600)),
           subtitle: Text(subtitle),trailing: const Icon(Icons.chevron_right,color: AppTheme.accent),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => title == 'Jouer' ? const TrainingMenu() :
+            builder: (_) => title == tr('Jouer','Play') ? const TrainingMenu() :
               Scaffold(appBar: AppBar(title: Text(title)),
               body: SafeArea(child: ListView(padding: const EdgeInsets.all(16),children: [
                 SectionPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
                   Text(subtitle),const SizedBox(height: 12),
-                  Text('Prévu en $version',style: const TextStyle(color: AppTheme.accent)),
-                  const Text('Fonctionnalité non implémentée.'),
+                  Text(tr('Prévu en $version','Planned for $version'),style: const TextStyle(color: AppTheme.accent)),
+                  Text(tr('Fonctionnalité non implémentée.','Feature not implemented.')),
                 ])),
               ]))),
           )),
         )),
         const SizedBox(height: 8),
       ],
-      const Text('Prototype non officiel · V0.10.3 · Hors ligne',style: TextStyle(color: AppTheme.muted)),
+      Text(tr('Prototype non officiel · V0.10.3 · Hors ligne','Unofficial prototype · V0.10.4 · Offline'),style: TextStyle(color: AppTheme.muted)),
     ],
   );
 }
