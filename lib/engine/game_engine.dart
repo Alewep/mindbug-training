@@ -39,7 +39,10 @@ class Move {
 class BattleEvent {
   final String kind, title, detail;
   final CardViewData? card;
-  const BattleEvent(this.kind,this.title,this.detail,{this.card});
+  /// Public combat metadata, never used by the rules or the search.
+  final String? targetId;
+  final int? targetPlayer;
+  const BattleEvent(this.kind,this.title,this.detail,{this.card,this.targetId,this.targetPlayer});
 }
 typedef BattleEventSink = void Function(BattleEvent event, Game snapshot);
 /// Decision queue: actor is not necessarily the active player.
@@ -126,10 +129,10 @@ class Game {
       keywords:p==null?c.def.keywords:rawKeywords(c,p),toughSpent:c.spent,
       suppressed:p!=null&&suppressed(c,p)?rawKeywords(c,p):const{},effect:c.def.effect);
   }
-  void emit(String kind,String title,String detail,{Unit? unit,int? controller}){
+  void emit(String kind,String title,String detail,{Unit? unit,int? controller,String? targetId,int? targetPlayer}){
     final sink=_eventSink;
     if(sink==null)return;
-    sink(BattleEvent(kind,title,detail,card:unit==null?null:view(unit,controller:controller)),this);
+    sink(BattleEvent(kind,title,detail,card:unit==null?null:view(unit,controller:controller),targetId:targetId,targetPlayer:targetPlayer),this);
   }
   String playerName(int p)=>tr('Joueur ${p+1}','Player ${p+1}');
   void prepend(List<Task> tasks)=>queue.insertAll(0,tasks);
@@ -271,7 +274,7 @@ class Game {
         if(m.kind=='hunt'){emit('attack',tr('Chasseur','Hunter'),tr('${board(t.id)?.def.name??"Créature"} cible ${board(m.a)?.def.name??"une créature"}.','${board(t.id)?.def.name??"Creature"} targets ${board(m.a)?.def.name??"a creature"}.'),unit:board(t.id),controller:p);combat(t.id,m.a,p);}
         else prepend([Task('block',1-p,id:t.id)]);
       case 'block':
-        if(m.kind=='pass'){own.hp--;emit('damage',tr('Attaque non bloquée','Unblocked attack'),tr('${playerName(p)} perd 1 PV (reste ${own.hp}).','${playerName(p)} loses 1 life (${own.hp} remaining).'),unit:board(t.id),controller:1-p);checkWin();}
+        if(m.kind=='pass'){own.hp--;emit('damage',tr('Attaque non bloquée','Unblocked attack'),tr('${playerName(p)} perd 1 PV (reste ${own.hp}).','${playerName(p)} loses 1 life (${own.hp} remaining).'),unit:board(t.id),controller:1-p,targetPlayer:p);checkWin();}
         else{emit('block',tr('Blocage','Block'),tr('${board(m.a)?.def.name??"Créature"} bloque ${board(t.id)?.def.name??"l’attaque"}.','${board(m.a)?.def.name??"Creature"} blocks ${board(t.id)?.def.name??"the attack"}.'),unit:board(m.a),controller:p);combat(t.id,m.a,1-p);}
       case 'fury':
         if(m.kind=='attack')prepend([Task('attackStart',p,id:m.a,n:1)]);
@@ -321,7 +324,7 @@ class Game {
   void combat(String attacker,String blocker,int p){
     final a=board(attacker),b=board(blocker);if(a==null||b==null)return;
     final ap=power(a,p),bp=power(b,1-p);
-    emit('combat','Combat','${a.def.name} ($ap) contre ${b.def.name} ($bp).',unit:a,controller:p);
+    emit('combat','Combat',tr('${a.def.name} ($ap) contre ${b.def.name} ($bp).','${a.def.name} ($ap) vs ${b.def.name} ($bp).'),unit:a,controller:p,targetId:b.uid);
     final dead=<String>[
       if(ap<=bp||has(b,1-p,CardKeyword.poisonous))a.uid,
       if(bp<=ap||has(a,p,CardKeyword.poisonous))b.uid,
