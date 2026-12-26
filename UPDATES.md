@@ -1,23 +1,78 @@
-# Mises à jour Android V0.10.2
+# Mises à jour Android
 
-## Activation unique de la signature
-Le dépôt est public. Ne jamais y déposer une clé, un mot de passe ou un fichier contenant leur encodage. La clé reste sous le contrôle du propriétaire. Le connecteur actuel ne dispose pas d'une action de création de secrets.
+## 1. Configurer la signature (une fois)
 
-Sur un ordinateur de confiance disposant de Java (keytool), Git et GitHub CLI (gh), clonez le dépôt, connectez-vous avec gh auth login, puis lancez :
+**Prérequis :** appareil de confiance, Java (keytool), Git et GitHub CLI.
 
 ```bash
+git clone https://github.com/Alewep/mindbug-training.git
+cd mindbug-training
+gh auth login
 bash tool/setup_release_key.sh
 ```
 
-Le script crée ou réutilise une clé PKCS12 avec alias mindbug, et configure les deux secrets chiffrés ANDROID_RELEASE_KEYSTORE_B64 et ANDROID_RELEASE_PASSWORD. Sauvegarder la clé et son mot de passe hors ligne. Ne jamais les remplacer en cours de vie du paquet. Pour une configuration manuelle, encoder le fichier PKCS12 en base64 sans saut de ligne et saisir les deux secrets dans Settings > Secrets and variables > Actions. Ne jamais les envoyer dans le chat.
+| Secret GitHub Actions | Contenu |
+|---|---|
+| `ANDROID_RELEASE_KEYSTORE_B64` | Clé PKCS12 encodée en base64, sans saut de ligne |
+| `ANDROID_RELEASE_PASSWORD` | Mot de passe de la clé |
 
-Relancer le workflow Android APK (test et publication) sur main. Sans les secrets, seuls les artefacts de test sont générés, aucune Release n'est publiée. Après tests, la Release contient l'APK signée et update.json (taille, SHA-256, paquet, versionCode, notes). Le numéro de build augmente avec le numéro de workflow. Chaque Release possède un tag immuable version-build.
+- Alias de signature : `mindbug`.
+- Le script crée ou réutilise la clé et envoie les secrets chiffrés.
+- Configuration manuelle possible : Settings → Secrets and variables → Actions.
+- Sauvegarder la clé et le mot de passe hors ligne.
+- Ne jamais les publier dans Git, les logs ou un chat.
+- Ne pas remplacer la clé pendant la vie du paquet.
 
-## Installation initiale
-Télécharger Mindbug-Training.apk depuis https://github.com/Alewep/mindbug-training/releases/latest lorsque la Release existe. Les anciennes APK de test utilisent potentiellement une autre signature : exporter d'abord les données JSON depuis Rotations, puis désinstaller si Android refuse la mise à jour. Réinstaller une seule fois la version signée permanente, puis réimporter les données si nécessaire. Les préférences et autres données locales non exportées peuvent être perdues lors de cette migration.
+## 2. Publier
 
-## Mise à jour intégrée
-Au lancement (option désactivable), l'application vérifie la dernière Release via HTTPS. Depuis le bouton Mises à jour, lancer une vérification manuelle et télécharger. Le téléchargement est limité en taille et peut être limité au Wi-Fi. Le paquet, versionCode croissant, certificat de signature identique et SHA-256 sont vérifiés avant d'ouvrir l'installateur Android. L'utilisateur doit autoriser cette source et confirmer l'installation ; pas d'installation silencieuse. Les données restent accessibles hors ligne. Les rotations/catalogue sont actualisés séparément.
+```mermaid
+flowchart TD
+    A["GitHub Actions : Android APK"] --> B["Analyse, tests et compilation"]
+    B --> C{"Secrets configurés ?"}
+    C -->|Non| D["Artefact de test uniquement"]
+    C -->|Oui| E["APK signée + update.json"]
+    E --> F["Release GitHub"]
+```
+
+- [Workflow Android](https://github.com/Alewep/mindbug-training/actions/workflows/android.yml) → Run workflow → main.
+- [Dernière Release](https://github.com/Alewep/mindbug-training/releases/latest) : `Mindbug-Training.apk` et `update.json`.
+- Tag immuable version-build ; numéro de build croissant avec le workflow.
+
+## 3. Installer la première Release
+
+| Situation | Action |
+|---|---|
+| Signature identique | Installer par-dessus |
+| Signature de test différente | Exporter les rotations JSON, désinstaller puis installer la Release |
+| Migration | Réimporter les données exportées |
+
+Les préférences et autres données locales non exportées peuvent être perdues lors d'une désinstallation.
+
+## 4. Utiliser les mises à jour intégrées
+
+```mermaid
+flowchart TD
+    A["Lancement ou recherche manuelle"] --> B["Vérification HTTPS"]
+    B --> C{"Version plus récente ?"}
+    C -->|Non| D["Rien à installer"]
+    C -->|Oui| E["Télécharger"]
+    E --> F["Contrôler APK"]
+    F --> G["Confirmation Android"]
+    G --> H["Installation"]
+```
+
+| Réglage | Défaut |
+|---|---|
+| Vérification au lancement | Activée |
+| Téléchargement APK en Wi-Fi | Activé |
+| Catalogue et rotations automatiques | Activés |
+
+**Contrôles :** taille, SHA-256, paquet, versionCode croissant, certificat identique.
 
 ## Limites
-Pas de clé permanente configurée tant que le propriétaire n'a pas exécuté cette procédure. Les APK de test ne constituent pas une chaîne de mises à jour signée garantie. Vérification SHA-256 liée à la Release HTTPS ; la confiance forte repose sur la signature Android et l'installateur. Le test réel de téléchargement, autorisation et installation d'une version suivante doit être effectué sur téléphone après publication de deux versions signées.
+
+- Installation silencieuse impossible : autorisation de la source et confirmation Android.
+- Jeu hors ligne ; données et APK mises à jour séparément.
+- APK de test : signature persistante non garantie.
+- SHA-256 lié à la Release HTTPS ; la confiance repose sur la signature Android.
+- Validation réelle : installer deux Releases successives sur téléphone.
