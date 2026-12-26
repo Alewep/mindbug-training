@@ -6,7 +6,7 @@ import 'package:mindbug_training/shared/cards/card_view_data.dart';
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
   late GameData data;
-  setUpAll(()async{data=GameData.parse(await rootBundle.loadString('data/snapshots/v2.json'));});
+  setUpAll(()async{data=GameData.parse(await rootBundle.loadString('data/snapshots/v3.json'));});
   Unit u(String id,String def)=>Unit(id,data.cards[def]!);
   test('Mindbug: décision adverse, vol, nouvelle action du joueur actif',(){
     final a=Side()..hand.addAll([u('a','vannihile'),u('b','chou')]);
@@ -63,10 +63,10 @@ void main(){
     expect(()=>Game.start(data,r),throwsStateError);
     final g=Game.start(data,r,trainingSubset:true,seed:1);
     expect(g.sides.every((s)=>s.hand.length==5&&s.deck.length==5),isTrue);
-    expect(g.pool.values.fold(0,(a,b)=>a+b),greaterThanOrEqualTo(20));
+    expect(g.pool.values.fold(0,(a,b)=>a+b),46);
   });
 
-  test('Catalogue révision 2 : noms confirmés, quantités inchangées',(){
+  test('Catalogue révision 3 : noms confirmés, quantités inchangées',(){
     final expected={
       'topinambour':'Topinambourrin',
       'ninja':'Ninja Shurigraine',
@@ -75,11 +75,12 @@ void main(){
       'baleine':'Baleinoptèrgine sidérale',
       'sardine':'Le huitième jardinier',
     };
-    expect(data.revision,2);
+    expect(data.revision,3);
     for(final e in expected.entries){expect(data.cards[e.key]!.name,e.value);}
     expect(data.cards['sardine']!.effect,startsWith('Attaque :'));
     expect(data.cards['sardine']!.octonite,1);
-    expect(data.cards['sardine']!.mechanic,isNull);
+    expect(data.cards['sardine']!.mechanic,'garden_discard');
+    expect(data.cards.values.every(Game.supports),isTrue);
     final r=data.rotations['online_capture']!;
     expect(r.copies.length,32);
     expect(r.total,46);
