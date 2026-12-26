@@ -31,8 +31,8 @@ class Move {
   final String kind,a,b;
   const Move(this.kind,[this.a='',this.b='']);
   String get key=>'$kind:$a:$b';
-  @override bool operator==(Object o)=>o is Move&&o.key==key;
-  @override int get hashCode=>key.hashCode;
+  @override bool operator==(Object o)=>o is Move&&o.kind==kind&&o.a==a&&o.b==b;
+  @override int get hashCode=>Object.hash(kind,a,b);
 }
 
 /// Public presentation events, emitted only when a listener is supplied.
@@ -71,6 +71,7 @@ class Game {
     return (randomState >> 8)%length;
   }
   BattleEventSink? _eventSink;
+  bool _simulation=false;
   int active, turn, winner;
   final List<String> history;
   Game._(this.catalog,this.pool,this.dataRevision,this.rotationId,this.rotationRevision,
@@ -108,11 +109,17 @@ class Game {
   }
   Game clone()=>Game._(catalog,pool,dataRevision,rotationId,rotationRevision,
     sides.map((s)=>s.clone()).toList(),List.of(queue),active,turn,winner,List.of(history),pending:pending?.clone(),unused:unused.map((c)=>c.clone()).toList(),randomState:randomState);
+  /// Search-only deep copy: no history, no UI work, and no shared mutable units.
+  Game simulationCopy()=>Game._(catalog,pool,dataRevision,rotationId,rotationRevision,
+    [sides[0].clone(),sides[1].clone()],List.of(queue),active,turn,winner,[],pending:pending?.clone(),
+    unused:[for(final c in unused)c.clone()],randomState:randomState).._simulation=true;
+  /// Only for a move already obtained from legal() on this exact position.
+  Game afterLegal(Move m){final g=simulationCopy();g.applyLegal(m);return g;}
   int get actor=>queue.isEmpty?active:queue.first.actor;
   String get phase=>winner>=0?'finished':queue.first.kind;
   Unit? board(String id){for(final s in sides){for(final c in s.board){if(c.uid==id)return c;}}return null;}
   Unit? card(String id){if(pending?.uid==id)return pending;
-    for(final s in sides){for(final c in [...s.board,...s.hand,...s.discard]){if(c.uid==id)return c;}}return null;}
+    for(final s in sides){for(final c in s.board){if(c.uid==id)return c;}for(final c in s.hand){if(c.uid==id)return c;}for(final c in s.discard){if(c.uid==id)return c;}}return null;}
   int owner(String id){for(int p=0;p<2;p++){if(sides[p].board.any((c)=>c.uid==id)||sides[p].discard.any((c)=>c.uid==id))return p;}return -1;}
   String mechanic(Unit c)=>c.def.mechanic??'unsupported';
   Set<CardKeyword> rawKeywords(Unit c,int p)=>{
@@ -120,8 +127,12 @@ class Game {
     if(c.tempSneaky||(mechanic(c)=='offturn_sneaky'&&p!=active))CardKeyword.sneaky,
   };
   bool suppressed(Unit c,int p)=>c.tokens>0&&sides[1-p].board.any((e)=>mechanic(e)=='suppress_keywords');
-  bool has(Unit c,int p,CardKeyword k)=>!suppressed(c,p)&&rawKeywords(c,p).contains(k);
-  int power(Unit c,int p)=>c.def.power+c.bonus+sides[p].board.where((e)=>e.uid!=c.uid&&mechanic(e)=='boost_allies').fold(0,(v,e)=>v+e.tokens);
+  bool has(Unit c,int p,CardKeyword k)=>!suppressed(c,p)&&(c.def.keywords.contains(k)||(k==CardKeyword.sneaky&&(c.tempSneaky||(mechanic(c)=='offturn_sneaky'&&p!=active))));
+  int power(Unit c,int p){
+    int v=c.def.power+c.bonus;
+    for(final e in sides[p].board){if(e.uid!=c.uid&&mechanic(e)=='boost_allies')v+=e.tokens;}
+    return v;
+  }
   CardViewData view(Unit c,{int? controller}){
     final p=controller;
     return CardViewData(id:c.uid,name:c.def.name,basePower:c.def.power,
@@ -141,7 +152,7 @@ class Game {
     if(winner>=0)return;
     if(sides[0].hp<=0&&sides[1].hp<=0){winner=2;}
     else if(sides[0].hp<=0){winner=1;}else if(sides[1].hp<=0){winner=0;}
-    if(winner>=0){queue.clear();emit('finish',tr('Fin de partie','Game over'),winner==2?tr('Égalité','Draw'): tr('${playerName(winner)} remporte la partie.','${playerName(winner)} wins.'));}
+    if(winner>=0){queue.clear();if(_eventSink!=null)emit('finish',tr('Fin de partie','Game over'),winner==2?tr('Égalité','Draw'): tr('${playerName(winner)} remporte la partie.','${playerName(winner)} wins.'));}
   }
   static const deathEffects={'heal2','destroy_big','last_wipe','recover_bug','discard_self','steal_hand','death_token_target','marmite'};
   static const playEffects={'steal_life','discard4','sacrifice','reveal_wipe','revive_death','copy_play','discard_control'};
@@ -154,18 +165,25 @@ class Game {
       default:return [];
     }
   }
-  bool actionAvailable(Unit c,int p)=>actionMoves(c,p).isNotEmpty;
+  bool actionAvailable(Unit c,int p){
+    switch(mechanic(c)){
+      case 'extra_destroy':return c.tokens>0&&sides[1-p].board.isNotEmpty;
+      case 'paid_control':return c.tokens>0&&sides[1-p].board.any((e)=>e.tokens>0);
+      case 'fig_action':return true;
+      default:return false;
+    }
+  }
   void resetCard(Unit c){c.tokens=0;c.bonus=0;c.spent=false;c.tempSneaky=false;}
   void enter(Unit c,int p){
     resetCard(c);sides[p].board.add(c);
-    emit('play',tr('Carte jouée','Card played'),c.def.name,unit:c,controller:p);
+    if(_eventSink!=null)emit('play',tr('Carte jouée','Card played'),c.def.name,unit:c,controller:p);
     prepend([if(c.def.octonite>0)Task('allocate',p,id:c.uid,n:c.def.octonite),
       Task('playEffect',p,id:c.uid),Task('quickCheck',p,id:c.uid)]);
   }
   void takeControl(String id,int p){
     final c=board(id);if(c==null||owner(id)==p)return;
     sides[1-p].board.remove(c);sides[p].board.add(c);
-    emit('effect',tr('Contrôle transféré','Control transferred'),c.def.name,unit:c,controller:p);
+    if(_eventSink!=null)emit('effect',tr('Contrôle transféré','Control transferred'),c.def.name,unit:c,controller:p);
   }
   void resolveAction(Move m,int p,{required bool normal}){
     final c=board(m.a)!;
@@ -177,7 +195,7 @@ class Game {
       if(hand.isNotEmpty){final picked=hand.removeAt(nextRandom(hand.length));sides[1-p].refill();enter(picked,p);}
     }else{
       c.tokens--;
-      emit('effect','Action · ${c.def.name}',c.def.effect,unit:c,controller:p);
+      if(_eventSink!=null)emit('effect','Action · ${c.def.name}',c.def.effect,unit:c,controller:p);
       if(effect=='extra_destroy')destroy([m.b]);
       if(effect=='paid_control')takeControl(m.b,p);
     }
@@ -240,13 +258,17 @@ class Game {
   }
   void apply(Move m){
     if(!legal().contains(m))throw StateError('Action illégale : ${m.key}');
+    applyLegal(m);
+  }
+  /// Trusted search transition. The caller must supply a currently legal move.
+  void applyLegal(Move m){
     final t=queue.removeAt(0),p=t.actor,own=sides[p];
-    log('J${p+1} · ${label(m)}');
+    if(!_simulation)log('J${p+1} · ${label(m)}');
     switch(t.kind){
       case 'turn':
         if(m.kind=='play'){
           pending=own.hand.firstWhere((c)=>c.uid==m.a);own.hand.remove(pending);own.refill();
-          emit('play',tr('Carte proposée','Card proposed'),tr('${playerName(p)} joue ${pending!.def.name}.','${playerName(p)} plays ${pending!.def.name}.'),unit:pending);
+          if(_eventSink!=null)emit('play',tr('Carte proposée','Card proposed'),tr('${playerName(p)} joue ${pending!.def.name}.','${playerName(p)} plays ${pending!.def.name}.'),unit:pending);
           prepend([Task('mindbug',1-p)]);
         }else if(m.kind=='attack'){
           prepend([Task('attackStart',p,id:m.a),Task('end',1-active)]);
@@ -257,7 +279,7 @@ class Game {
         final steal=m.kind=='mindbug',controller=steal?p:1-p;
         if(steal)own.bugs--;
         final c=pending!;pending=null;sides[controller].board.add(c);
-        emit(steal?'mindbug':'play',steal?tr('Mindbug !','Mindbug!'):tr('Carte acceptée','Card accepted'),steal?tr('${playerName(p)} prend le contrôle de ${c.def.name}. Le joueur actif conserve son tour.','${playerName(p)} takes control of ${c.def.name}. The active player continues their turn.'):tr('${c.def.name} rejoint le terrain de ${playerName(controller)}.','${c.def.name} enters ${playerName(controller)}\'s board.'),unit:c,controller:controller);
+        if(_eventSink!=null)emit(steal?'mindbug':'play',steal?tr('Mindbug !','Mindbug!'):tr('Carte acceptée','Card accepted'),steal?tr('${playerName(p)} prend le contrôle de ${c.def.name}. Le joueur actif conserve son tour.','${playerName(p)} takes control of ${c.def.name}. The active player continues their turn.'):tr('${c.def.name} rejoint le terrain de ${playerName(controller)}.','${c.def.name} enters ${playerName(controller)}\'s board.'),unit:c,controller:controller);
         prepend([
           if(c.def.octonite>0)Task('allocate',controller,id:c.uid,n:c.def.octonite),
           Task('playEffect',controller,id:c.uid),Task('quickCheck',controller,id:c.uid),
@@ -265,39 +287,39 @@ class Game {
         ]);
       case 'allocate':
         final c=board(m.a)!;c.tokens++;
-        emit('token','Octonite +1',tr('${c.def.name} possède ${c.tokens} octonite(s).','${c.def.name} has ${c.tokens} octonite.'),unit:c,controller:owner(c.uid));
+        if(_eventSink!=null)emit('token','Octonite +1',tr('${c.def.name} possède ${c.tokens} octonite(s).','${c.def.name} has ${c.tokens} octonite.'),unit:c,controller:owner(c.uid));
         if(t.n>1)prepend([Task('allocate',p,id:t.id,n:t.n-1)]);
       case 'quick':
         if(m.kind=='attack')prepend([Task('attackStart',p,id:m.a)]);
         if(m.kind=='action')resolveAction(m,p,normal:false);
       case 'hunter':
-        if(m.kind=='hunt'){emit('attack',tr('Chasseur','Hunter'),tr('${board(t.id)?.def.name??"Créature"} cible ${board(m.a)?.def.name??"une créature"}.','${board(t.id)?.def.name??"Creature"} targets ${board(m.a)?.def.name??"a creature"}.'),unit:board(t.id),controller:p);combat(t.id,m.a,p);}
+        if(m.kind=='hunt'){if(_eventSink!=null)emit('attack',tr('Chasseur','Hunter'),tr('${board(t.id)?.def.name??"Créature"} cible ${board(m.a)?.def.name??"une créature"}.','${board(t.id)?.def.name??"Creature"} targets ${board(m.a)?.def.name??"a creature"}.'),unit:board(t.id),controller:p);combat(t.id,m.a,p);}
         else prepend([Task('block',1-p,id:t.id)]);
       case 'block':
-        if(m.kind=='pass'){own.hp--;emit('damage',tr('Attaque non bloquée','Unblocked attack'),tr('${playerName(p)} perd 1 PV (reste ${own.hp}).','${playerName(p)} loses 1 life (${own.hp} remaining).'),unit:board(t.id),controller:1-p,targetPlayer:p);checkWin();}
-        else{emit('block',tr('Blocage','Block'),tr('${board(m.a)?.def.name??"Créature"} bloque ${board(t.id)?.def.name??"l’attaque"}.','${board(m.a)?.def.name??"Creature"} blocks ${board(t.id)?.def.name??"the attack"}.'),unit:board(m.a),controller:p);combat(t.id,m.a,1-p);}
+        if(m.kind=='pass'){own.hp--;if(_eventSink!=null)emit('damage',tr('Attaque non bloquée','Unblocked attack'),tr('${playerName(p)} perd 1 PV (reste ${own.hp}).','${playerName(p)} loses 1 life (${own.hp} remaining).'),unit:board(t.id),controller:1-p,targetPlayer:p);checkWin();}
+        else{if(_eventSink!=null)emit('block',tr('Blocage','Block'),tr('${board(m.a)?.def.name??"Créature"} bloque ${board(t.id)?.def.name??"l’attaque"}.','${board(m.a)?.def.name??"Creature"} blocks ${board(t.id)?.def.name??"the attack"}.'),unit:board(m.a),controller:p);combat(t.id,m.a,1-p);}
       case 'fury':
         if(m.kind=='attack')prepend([Task('attackStart',p,id:m.a,n:1)]);
       case 'discard4':case 'discard_self':
         final c=own.hand.firstWhere((c)=>c.uid==m.a);
         own.hand.remove(c);own.discard.add(c);own.refill();
-        emit('discard',tr('Défausse','Discard'),tr('${playerName(p)} défausse ${c.def.name}.','${playerName(p)} discards ${c.def.name}.'),unit:c);
-        if(t.kind=='discard4'&&c.def.power>=4){own.hp--;emit('damage',tr('Perte de PV','Life lost'),tr('${playerName(p)} perd 1 PV (reste ${own.hp}).','${playerName(p)} loses 1 life (${own.hp} remaining).'));}
-      case 'sacrifice':emit('effect',tr('Choix de destruction','Choose creatures to defeat'),tr('${playerName(p)} désigne les créatures à détruire.','${playerName(p)} chooses creatures to defeat.'));destroy([if(m.a.isNotEmpty)m.a,if(m.b.isNotEmpty)m.b]);
+        if(_eventSink!=null)emit('discard',tr('Défausse','Discard'),tr('${playerName(p)} défausse ${c.def.name}.','${playerName(p)} discards ${c.def.name}.'),unit:c);
+        if(t.kind=='discard4'&&c.def.power>=4){own.hp--;if(_eventSink!=null)emit('damage',tr('Perte de PV','Life lost'),tr('${playerName(p)} perd 1 PV (reste ${own.hp}).','${playerName(p)} loses 1 life (${own.hp} remaining).'));}
+      case 'sacrifice':if(_eventSink!=null)emit('effect',tr('Choix de destruction','Choose creatures to defeat'),tr('${playerName(p)} désigne les créatures à détruire.','${playerName(p)} chooses creatures to defeat.'));destroy([if(m.a.isNotEmpty)m.a,if(m.b.isNotEmpty)m.b]);
       case 'garden_discard':
         final c=own.hand.firstWhere((c)=>c.uid==m.a);own.hand.remove(c);own.discard.add(c);own.refill();
-        emit('discard',tr('Défausse','Discard'),c.def.name,unit:c);
+        if(_eventSink!=null)emit('discard',tr('Défausse','Discard'),c.def.name,unit:c);
         if(t.n>1)prepend([Task('garden_discard',p,n:t.n-1)]);
       case 'reveal_wipe':
         if(m.kind=='reveal'){
           final c=own.hand.firstWhere((c)=>c.uid==m.a);
-          emit('effect',tr('Carte révélée','Card revealed'),c.def.name,unit:c);
+          if(_eventSink!=null)emit('effect',tr('Carte révélée','Card revealed'),c.def.name,unit:c);
           destroy(sides[1-p].board.where((e)=>c.def.keywords.any((k)=>has(e,1-p,k))).map((e)=>e.uid).toList());
         }
       case 'copy_play':
         if(m.kind=='reveal'){
           final c=own.hand.firstWhere((c)=>c.uid==m.a);
-          emit('effect',tr('Effet Jouer copié','Play effect copied'),c.def.name,unit:c);
+          if(_eventSink!=null)emit('effect',tr('Effet Jouer copié','Play effect copied'),c.def.name,unit:c);
           prepend([Task('playEffect',p,id:t.id,ids:[c.def.id])]);
         }
       case 'revive_death':
@@ -306,7 +328,7 @@ class Game {
         final c=own.discard.firstWhere((c)=>c.uid==m.a);own.discard.remove(c);resetCard(c);own.hand.add(c);
       case 'death_token_target':destroy([m.a]);
       case 'marmite_token':
-        final c=board(m.a)!;c.tokens++;emit('token','Octonite +1',c.def.name,unit:c,controller:owner(c.uid));
+        final c=board(m.a)!;c.tokens++;if(_eventSink!=null)emit('token','Octonite +1',c.def.name,unit:c,controller:owner(c.uid));
       case 'discard_control':
         if(m.kind=='discard_pair'){
           final a=own.hand.firstWhere((c)=>c.uid==m.a),b=own.hand.firstWhere((c)=>c.uid==m.b);
@@ -324,7 +346,7 @@ class Game {
   void combat(String attacker,String blocker,int p){
     final a=board(attacker),b=board(blocker);if(a==null||b==null)return;
     final ap=power(a,p),bp=power(b,1-p);
-    emit('combat','Combat',tr('${a.def.name} ($ap) contre ${b.def.name} ($bp).','${a.def.name} ($ap) vs ${b.def.name} ($bp).'),unit:a,controller:p,targetId:b.uid);
+    if(_eventSink!=null)emit('combat','Combat',tr('${a.def.name} ($ap) contre ${b.def.name} ($bp).','${a.def.name} ($ap) vs ${b.def.name} ($bp).'),unit:a,controller:p,targetId:b.uid);
     final dead=<String>[
       if(ap<=bp||has(b,1-p,CardKeyword.poisonous))a.uid,
       if(bp<=ap||has(a,p,CardKeyword.poisonous))b.uid,
@@ -338,9 +360,9 @@ class Game {
     }
     final deaths=<String>[];
     for(final x in candidates){
-      if(x.tough){x.c.spent=true;emit('shield',tr('Coriace consommé','Tough spent'),tr('${x.c.def.name} résiste à la destruction.','${x.c.def.name} survives defeat.'),unit:x.c,controller:x.p);continue;}
+      if(x.tough){x.c.spent=true;if(_eventSink!=null)emit('shield',tr('Coriace consommé','Tough spent'),tr('${x.c.def.name} résiste à la destruction.','${x.c.def.name} survives defeat.'),unit:x.c,controller:x.p);continue;}
       sides[x.p].board.remove(x.c);sides[x.p].discard.add(x.c);
-      emit('destroy',tr('Créature détruite','Creature defeated'),tr('${x.c.def.name} rejoint la défausse de ${playerName(x.p)}.','${x.c.def.name} enters ${playerName(x.p)}\'s discard pile.'),unit:x.c,controller:x.p);
+      if(_eventSink!=null)emit('destroy',tr('Créature détruite','Creature defeated'),tr('${x.c.def.name} rejoint la défausse de ${playerName(x.p)}.','${x.c.def.name} enters ${playerName(x.p)}\'s discard pile.'),unit:x.c,controller:x.p);
       if(deathEffects.contains(mechanic(x.c)))deaths.add(x.c.uid);
     }
     if(deaths.isNotEmpty)prepend([Task('deathOrder',active,ids:deaths)]);
@@ -351,13 +373,13 @@ class Game {
       if(queue.isEmpty)throw StateError('Decision queue empty');
       final t=queue.first,p=t.actor,own=sides[p],opp=sides[1-p],u=board(t.id);
       if(t.kind=='turn'){
-        if(legal().isEmpty){winner=1-p;queue.clear();emit('finish',tr('Fin de partie','Game over'),tr('${playerName(p)} ne dispose plus d’action. ${playerName(winner)} gagne.','${playerName(p)} has no legal action. ${playerName(winner)} wins.'));}return;
+        if(own.hand.isEmpty&&own.board.isEmpty){winner=1-p;queue.clear();if(_eventSink!=null)emit('finish',tr('Fin de partie','Game over'),tr('${playerName(p)} ne dispose plus d’action. ${playerName(winner)} gagne.','${playerName(p)} has no legal action. ${playerName(winner)} wins.'));}return;
       }
       if({'mindbug','allocate','hunter','block','fury','quick','sacrifice','discard4','discard_self','deathOrder','garden_discard','reveal_wipe','copy_play','revive_death','paid_recover','death_token_target','marmite_token','discard_control','control_target'}.contains(t.kind)){
         final moves=legal();
         if(moves.isEmpty){queue.removeAt(0);continue;}
         // Forced decisions are explicit too, except a no-Mindbug acceptance.
-        if(t.kind=='mindbug'&&own.bugs==0){apply(const Move('accept'));return;}
+        if(t.kind=='mindbug'&&own.bugs==0){applyLegal(const Move('accept'));return;}
         return;
       }
       queue.removeAt(0);
@@ -366,7 +388,7 @@ class Game {
           active=p;turn++;
           for(final s in sides){for(final c in s.board){c.bonus=0;c.tempSneaky=false;}}
           prepend([Task('turn',p)]);
-          emit('turn',tr('Tour $turn','Turn $turn'),tr('${playerName(p)} prend la main.','${playerName(p)} takes their turn.'));
+          if(_eventSink!=null)emit('turn',tr('Tour $turn','Turn $turn'),tr('${playerName(p)} prend la main.','${playerName(p)} takes their turn.'));
         case 'playEffect':
           if(u==null)break;
           switch(t.ids.isEmpty?mechanic(u):catalog[t.ids.first]!.mechanic){
@@ -375,53 +397,53 @@ class Game {
             case 'copy_play':prepend([Task('copy_play',p,id:u.uid)]);
             case 'discard_control':prepend([Task('discard_control',p,id:u.uid)]);
             case 'steal_life':
-              if(own.hp<opp.hp){opp.hp--;own.hp++;emit('effect',tr('Jouer · ${u.def.name}','Play · ${u.def.name}'),tr('1 PV volé : ${playerName(p)} a ${own.hp} PV, ${playerName(1-p)} en a ${opp.hp}.','1 life stolen: ${playerName(p)} has ${own.hp} life, ${playerName(1-p)} has ${opp.hp}.'),unit:u,controller:p);}
-              else{emit('effect',tr('Jouer · ${u.def.name}','Play · ${u.def.name}'),tr('Condition non remplie : aucun PV volé.','Condition not met: no life stolen.'),unit:u,controller:p);}
+              if(own.hp<opp.hp){opp.hp--;own.hp++;if(_eventSink!=null)emit('effect',tr('Jouer · ${u.def.name}','Play · ${u.def.name}'),tr('1 PV volé : ${playerName(p)} a ${own.hp} PV, ${playerName(1-p)} en a ${opp.hp}.','1 life stolen: ${playerName(p)} has ${own.hp} life, ${playerName(1-p)} has ${opp.hp}.'),unit:u,controller:p);}
+              else{if(_eventSink!=null)emit('effect',tr('Jouer · ${u.def.name}','Play · ${u.def.name}'),tr('Condition non remplie : aucun PV volé.','Condition not met: no life stolen.'),unit:u,controller:p);}
             case 'discard4':
-              if(opp.hand.isNotEmpty){emit('effect',tr('Jouer · ${u.def.name}','Play · ${u.def.name}'),u.def.effect,unit:u,controller:p);prepend([Task('discard4',1-p)]);}
+              if(opp.hand.isNotEmpty){if(_eventSink!=null)emit('effect',tr('Jouer · ${u.def.name}','Play · ${u.def.name}'),u.def.effect,unit:u,controller:p);prepend([Task('discard4',1-p)]);}
             case 'sacrifice':
-              emit('effect',tr('Jouer · ${u.def.name}','Play · ${u.def.name}'),u.def.effect,unit:u,controller:p);prepend([Task('sacrifice',p,id:u.uid)]);
+              if(_eventSink!=null)emit('effect',tr('Jouer · ${u.def.name}','Play · ${u.def.name}'),u.def.effect,unit:u,controller:p);prepend([Task('sacrifice',p,id:u.uid)]);
           }
         case 'quickCheck':
-          if(u!=null&&has(u,p,CardKeyword.swift)){emit('effect',tr('Rapide · ${u.def.name}','Fast · ${u.def.name}'),tr('Une action immédiate peut être choisie.','An immediate action may be chosen.'),unit:u,controller:p);prepend([Task('quick',p,id:u.uid)]);}
+          if(u!=null&&has(u,p,CardKeyword.swift)){if(_eventSink!=null)emit('effect',tr('Rapide · ${u.def.name}','Fast · ${u.def.name}'),tr('Une action immédiate peut être choisie.','An immediate action may be chosen.'),unit:u,controller:p);prepend([Task('quick',p,id:u.uid)]);}
         case 'attackStart':
           if(u==null)break;
-          emit('attack',t.n==1?tr('Furie · deuxième attaque','Frenzy · second attack'):tr('Attaque','Attack'),tr('${playerName(p)} attaque avec ${u.def.name}.','${playerName(p)} attacks with ${u.def.name}.'),unit:u,controller:p);
+          if(_eventSink!=null)emit('attack',t.n==1?tr('Furie · deuxième attaque','Frenzy · second attack'):tr('Attaque','Attack'),tr('${playerName(p)} attaque avec ${u.def.name}.','${playerName(p)} attacks with ${u.def.name}.'),unit:u,controller:p);
           prepend([Task('attackDefend',p,id:u.uid),if(t.n==0)Task('furyCheck',p,id:u.uid)]);
           switch(mechanic(u)){
             case 'garden_discard':
               final count=own.board.fold<int>(0,(n,c)=>n+c.tokens);
               if(count>0&&opp.hand.isNotEmpty)prepend([Task('garden_discard',1-p,n:min(count,opp.hand.length))]);
             case 'paid_recover':if(u.tokens>0){u.tokens--;prepend([Task('paid_recover',p,id:u.uid)]);}
-            case 'paid_unused':if(u.tokens>0){u.tokens--;if(unused.isNotEmpty){own.hand.add(unused.removeAt(0));emit('effect',tr('Pioche inutilisée','Unused pile draw'),playerName(p));}}
+            case 'paid_unused':if(u.tokens>0){u.tokens--;if(unused.isNotEmpty){own.hand.add(unused.removeAt(0));if(_eventSink!=null)emit('effect',tr('Pioche inutilisée','Unused pile draw'),playerName(p));}}
             case 'marmite':prepend([Task('marmite_token',p,id:u.uid)]);
             case 'wipe_keywords':
-              emit('effect',tr('Attaque · ${u.def.name}','Attack · ${u.def.name}'),u.def.effect,unit:u,controller:p);
+              if(_eventSink!=null)emit('effect',tr('Attaque · ${u.def.name}','Attack · ${u.def.name}'),u.def.effect,unit:u,controller:p);
               destroy(opp.board.where((c)=>has(c,1-p,CardKeyword.sneaky)||has(c,1-p,CardKeyword.poisonous)).map((c)=>c.uid).toList());
-            case 'boost8':u.bonus+=8;emit('effect',tr('Puissance +8','+8 power'),u.def.name,unit:u,controller:p);
-            case 'paid_boost8':if(u.tokens>0){u.tokens--;u.bonus+=8;emit('effect',tr('Octonite · puissance +8','Octonite · +8 power'),u.def.name,unit:u,controller:p);}
-            case 'paid_sneaky':if(u.tokens>0){u.tokens--;u.tempSneaky=true;emit('effect',tr('Octonite · Furtif','Octonite · Sneaky'),u.def.name,unit:u,controller:p);}
-            case 'wipe':if(u.tokens>0){u.tokens--;emit('effect','Octonite · ${u.def.name}',u.def.effect,unit:u,controller:p);destroy(opp.board.map((c)=>c.uid).toList());}
+            case 'boost8':u.bonus+=8;if(_eventSink!=null)emit('effect',tr('Puissance +8','+8 power'),u.def.name,unit:u,controller:p);
+            case 'paid_boost8':if(u.tokens>0){u.tokens--;u.bonus+=8;if(_eventSink!=null)emit('effect',tr('Octonite · puissance +8','Octonite · +8 power'),u.def.name,unit:u,controller:p);}
+            case 'paid_sneaky':if(u.tokens>0){u.tokens--;u.tempSneaky=true;if(_eventSink!=null)emit('effect',tr('Octonite · Furtif','Octonite · Sneaky'),u.def.name,unit:u,controller:p);}
+            case 'wipe':if(u.tokens>0){u.tokens--;if(_eventSink!=null)emit('effect','Octonite · ${u.def.name}',u.def.effect,unit:u,controller:p);destroy(opp.board.map((c)=>c.uid).toList());}
           }
         case 'attackDefend':
           if(u==null)break;
           if(has(u,p,CardKeyword.hunter)&&opp.board.isNotEmpty)prepend([Task('hunter',p,id:u.uid)]);
           else prepend([Task('block',1-p,id:u.uid)]);
         case 'furyCheck':
-          if(u!=null&&has(u,p,CardKeyword.frenzy)){emit('effect',tr('Furie · ${u.def.name}','Frenzy · ${u.def.name}'),tr('Une seconde attaque est disponible.','A second attack is available.'),unit:u,controller:p);prepend([Task('fury',p,id:u.uid)]);}
+          if(u!=null&&has(u,p,CardKeyword.frenzy)){if(_eventSink!=null)emit('effect',tr('Furie · ${u.def.name}','Frenzy · ${u.def.name}'),tr('Une seconde attaque est disponible.','A second attack is available.'),unit:u,controller:p);prepend([Task('fury',p,id:u.uid)]);}
         case 'death':
           final c=card(t.id);if(c==null)break;
-          if(opp.board.any((e)=>mechanic(e)=='suppress_death')){emit('shield',tr('Effet Détruit neutralisé','Defeated effect suppressed'),c.def.name,unit:c);break;}
-          emit('effect',tr('Détruit · ${c.def.name}','Defeated · ${c.def.name}'),c.def.effect,unit:c);
+          if(opp.board.any((e)=>mechanic(e)=='suppress_death')){if(_eventSink!=null)emit('shield',tr('Effet Détruit neutralisé','Defeated effect suppressed'),c.def.name,unit:c);break;}
+          if(_eventSink!=null)emit('effect',tr('Détruit · ${c.def.name}','Defeated · ${c.def.name}'),c.def.effect,unit:c);
           switch(mechanic(c)){
             case 'steal_hand':
-              if(opp.hand.isNotEmpty){own.hand.add(opp.hand.removeAt(nextRandom(opp.hand.length)));opp.refill();emit('effect',tr('Carte volée','Card stolen'),playerName(p));}
+              if(opp.hand.isNotEmpty){own.hand.add(opp.hand.removeAt(nextRandom(opp.hand.length)));opp.refill();if(_eventSink!=null)emit('effect',tr('Carte volée','Card stolen'),playerName(p));}
             case 'death_token_target':prepend([Task('death_token_target',p,id:c.uid)]);
-            case 'marmite':opp.hp-=c.tokens;emit('damage','Marmite Trooper',tr('${c.tokens} PV perdus','${c.tokens} life lost'));
-            case 'heal2':own.hp+=2;emit('heal',tr('+2 PV','+2 life'),tr('${playerName(p)} possède ${own.hp} PV.','${playerName(p)} has ${own.hp} life.'));
+            case 'marmite':opp.hp-=c.tokens;if(_eventSink!=null)emit('damage','Marmite Trooper',tr('${c.tokens} PV perdus','${c.tokens} life lost'));
+            case 'heal2':own.hp+=2;if(_eventSink!=null)emit('heal',tr('+2 PV','+2 life'),tr('${playerName(p)} possède ${own.hp} PV.','${playerName(p)} has ${own.hp} life.'));
             case 'destroy_big':destroy(opp.board.where((e)=>power(e,1-p)>=7).map((e)=>e.uid).toList());
             case 'last_wipe':if(own.board.isEmpty)destroy(opp.board.map((e)=>e.uid).toList());
-            case 'recover_bug':if(own.bugs==0){own.bugs++;emit('mindbug',tr('Mindbug récupéré','Mindbug refreshed'),playerName(p));}
+            case 'recover_bug':if(own.bugs==0){own.bugs++;if(_eventSink!=null)emit('mindbug',tr('Mindbug récupéré','Mindbug refreshed'),playerName(p));}
             case 'discard_self':if(own.hand.isNotEmpty)prepend([Task('discard_self',p)]);
           }
         default:throw StateError('Unknown task ${t.kind}');
@@ -431,7 +453,7 @@ class Game {
   }
   String get key{
     String units(List<Unit> cs)=>cs.map((c)=>'${c.uid}:${c.def.id}:${c.tokens}:${c.bonus}:${c.spent}:${c.tempSneaky}').join(',');
-    return '$active/$winner/$randomState/${units(unused)}/${queue.map((t)=>t.key).join("|")}/${pending?.uid??""}/${sides.map((s)=>"${s.hp}:${s.bugs}:${units(s.hand)}:${units(s.deck)}:${units(s.board)}:${units(s.discard)}").join("|")}';
+    return '$active/$turn/$winner/$randomState/${units(unused)}/${queue.map((t)=>t.key).join("|")}/${pending==null?"":units([pending!])}/${sides.map((s)=>"${s.hp}:${s.bugs}:${units(s.hand)}:${units(s.deck)}:${units(s.board)}:${units(s.discard)}").join("|")}';
   }
 }
 
@@ -458,7 +480,7 @@ class GameObservation {
   }
   List<Move> get legal=>_visible.legal();
   Game sample(Random random){
-    final g=_visible.clone(), remaining=Map<String,int>.of(g.pool);
+    final g=_visible.simulationCopy(), remaining=Map<String,int>.of(g.pool);
     for(final s in g.sides){for(final c in [...s.hand,...s.board,...s.discard]){
       remaining.update(c.def.id,(n)=>n-1,ifAbsent:()=>-1);
     }}
