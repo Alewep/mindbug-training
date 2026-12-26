@@ -1,0 +1,42 @@
+name: IA - benchmark profondeur 4 et 5
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/ai/**'
+      - 'lib/engine/**'
+      - 'tool/benchmark_search.dart'
+      - 'tool/compare_search_benchmark.py'
+      - '.github/workflows/search-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - name: Compile original and optimized AOT search
+        run: |
+          git worktree add --detach /tmp/mindbug-before 0dafd64852a30e6b2dc91e89d9c9c1fee6626bdd
+          cp tool/benchmark_search.dart /tmp/mindbug-before/tool/
+          (cd /tmp/mindbug-before && flutter pub get && dart compile exe tool/benchmark_search.dart -o /tmp/before)
+          flutter pub get
+          dart compile exe tool/benchmark_search.dart -o /tmp/after
+      - name: Compare on identical positions
+        run: |
+          (cd /tmp/mindbug-before && /tmp/before "$GITHUB_WORKSPACE/benchmark_before.json")
+          /tmp/after benchmark_after.json
+          python3 tool/compare_search_benchmark.py benchmark_before.json benchmark_after.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mindbug-search-benchmark-v0108
+          path: benchmark_*.json
