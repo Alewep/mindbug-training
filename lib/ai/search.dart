@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:isolate';
 import 'dart:math';
 import '../engine/game_engine.dart';
@@ -354,20 +355,26 @@ void _analysisWorker((SendPort,AnalysisRequest) input){
 /// Separate cancellable worker; no full Game is sent across the analysis boundary.
 class AnalysisJob{
   final ReceivePort _port=ReceivePort();
+  final Completer<PositionAnalysis?> _result=Completer<PositionAnalysis?>();
   Isolate? _isolate;
   bool _cancelled=false;
   Future<PositionAnalysis?> run(AnalysisRequest request)async{
-    final result=_port.first;
+    if(_cancelled)return null;
+    final subscription=_port.listen((value){
+      if(_result.isCompleted)return;
+      if(value is PositionAnalysis){_result.complete(value);}
+      else{_result.completeError(StateError(value.toString()));}
+    });
     try{
       _isolate=await Isolate.spawn(_analysisWorker,(_port.sendPort,request));
       if(_cancelled){_isolate?.kill(priority:Isolate.immediate);return null;}
-      final value=await result;
-      if(_cancelled)return null;
-      if(value is PositionAnalysis)return value;
-      throw StateError(value.toString());
-    }finally{_isolate?.kill();_port.close();}
+      return await _result.future;
+    }finally{_isolate?.kill();_port.close();await subscription.cancel();}
   }
-  void cancel(){_cancelled=true;_isolate?.kill(priority:Isolate.immediate);_port.close();}
+  void cancel(){
+    _cancelled=true;_isolate?.kill(priority:Isolate.immediate);_port.close();
+    if(!_result.isCompleted)_result.complete(null);
+  }
 }
 
 SearchResult search(SearchRequest request){
