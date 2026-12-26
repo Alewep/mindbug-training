@@ -185,7 +185,7 @@ class _GamePageState extends State<GamePage>{
           Icon(iconFor(kind),color:colorFor(kind),size:20),const SizedBox(width:8),
           Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(e?.title??tr('Combat','Battle'),maxLines:1,overflow:TextOverflow.ellipsis,
-              style:const TextStyle(color:colorFor(kind),fontWeight:FontWeight.w800,fontSize:12)),
+              style:TextStyle(color:colorFor(kind),fontWeight:FontWeight.w800,fontSize:12)),
             Text(detail,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:11)),
           ])),
         ])),
