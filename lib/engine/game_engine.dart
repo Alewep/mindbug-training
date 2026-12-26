@@ -16,8 +16,8 @@ class Side {
   int hp=3, bugs=2;
   final List<Unit> hand=[], deck=[], board=[], discard=[];
   Side clone()=>Side()..hp=hp..bugs=bugs
-    ..hand.addAll(hand.map((c)=>c.clone()))..deck.addAll(deck.map((c)=>c.clone()))
-    ..board.addAll(board.map((c)=>c.clone()))..discard.addAll(discard.map((c)=>c.clone()));
+    ..hand.addAll([for(final c in hand)c.clone()])..deck.addAll([for(final c in deck)c.clone()])
+    ..board.addAll([for(final c in board)c.clone()])..discard.addAll([for(final c in discard)c.clone()]);
   void refill(){while(hand.length<5&&deck.isNotEmpty){hand.add(deck.removeAt(0));}}
 }
 class Task {
@@ -117,8 +117,8 @@ class Game {
   Game afterLegal(Move m){final g=simulationCopy();g.applyLegal(m);return g;}
   int get actor=>queue.isEmpty?active:queue.first.actor;
   String get phase=>winner>=0?'finished':queue.first.kind;
-  Unit? board(String id){for(final s in sides){for(final c in s.board){if(c.uid==id)return c;}}return null;}
-  Unit? card(String id){if(pending?.uid==id)return pending;
+  Unit? board(String id){if(id.isEmpty)return null;for(final s in sides){for(final c in s.board){if(c.uid==id)return c;}}return null;}
+  Unit? card(String id){if(id.isEmpty)return null;if(pending?.uid==id)return pending;
     for(final s in sides){for(final c in s.board){if(c.uid==id)return c;}for(final c in s.hand){if(c.uid==id)return c;}for(final c in s.discard){if(c.uid==id)return c;}}return null;}
   int owner(String id){for(int p=0;p<2;p++){if(sides[p].board.any((c)=>c.uid==id)||sides[p].discard.any((c)=>c.uid==id))return p;}return -1;}
   String mechanic(Unit c)=>c.def.mechanic??'unsupported';
@@ -376,8 +376,8 @@ class Game {
         if(own.hand.isEmpty&&own.board.isEmpty){winner=1-p;queue.clear();if(_eventSink!=null)emit('finish',tr('Fin de partie','Game over'),tr('${playerName(p)} ne dispose plus d’action. ${playerName(winner)} gagne.','${playerName(p)} has no legal action. ${playerName(winner)} wins.'));}return;
       }
       if({'mindbug','allocate','hunter','block','fury','quick','sacrifice','discard4','discard_self','deathOrder','garden_discard','reveal_wipe','copy_play','revive_death','paid_recover','death_token_target','marmite_token','discard_control','control_target'}.contains(t.kind)){
-        final moves=legal();
-        if(moves.isEmpty){queue.removeAt(0);continue;}
+        // These phases always contain an explicit accept/pass/skip/direct option.
+        if(!{'mindbug','hunter','block','fury','quick','sacrifice','reveal_wipe','copy_play','discard_control'}.contains(t.kind)&&legal().isEmpty){queue.removeAt(0);continue;}
         // Forced decisions are explicit too, except a no-Mindbug acceptance.
         if(t.kind=='mindbug'&&own.bugs==0){applyLegal(const Move('accept'));return;}
         return;
