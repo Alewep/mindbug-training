@@ -58,13 +58,14 @@ Move choose(Game g,Random rng){
   return legal[best];
 }
 Future<void> main(List<String> args) async{
-  final total=args.isEmpty?10000:int.parse(args[0]);
+  final total=args.isEmpty?100000:int.parse(args[0]);
   if(total<50||total>100000)throw ArgumentError('games: 50..100000');
   final data=GameData.parse(File('data/snapshots/v1.json').readAsStringSync());
   final rotation=data.rotations.values.first;
   final dir=Directory('lab_out')..createSync(recursive:true);
   final out=File('${dir.path}/positions.jsonl').openWrite();
   final rng=Random(20261226);
+  final sampleRng=Random(72931);
   final watch=Stopwatch()..start();
   final probe=Game.start(data,rotation,trainingSubset:true,seed:3);
   final swapped=probe.clone();
@@ -82,21 +83,23 @@ Future<void> main(List<String> args) async{
       final split=id<total*2/3?'train':id<total*5/6?'validation':'test';
       final positions=<Map<String,dynamic>>[];
       for(int step=0;step<300&&g.winner<0;step++){
-        final p=g.actor;
+        final p=sampleRng.nextInt(2);
         positions.add({'game':id,'split':split,'player':p,'state':encode(g,p)});
         g=g.after(choose(g,rng));
       }
       if(g.winner<0){capped++;continue;}
       finished++;wins[g.winner]++;splits[split]=splits[split]!+1;
-      for(final row in positions){
+      // Uniform random positions across each completed game; separate RNG from policy.
+      positions.shuffle(sampleRng);
+      for(final row in positions.take(16)){
         row['target']=g.winner == 2 ? 0.5 : (g.winner == row['player'] ? 1.0 : 0.0);
         out.writeln(jsonEncode(row));rows++;
       }
-      if((id+1)%100==0){stdout.writeln('Games ${id+1}/$total, positions=$rows');await out.flush();}
+      if((id+1)%1000==0){stdout.writeln('Games ${id+1}/$total, positions=$rows');await out.flush();}
     }
   }finally{await out.close();}
   final meta={'schema':1,'games_requested':total,'games_finished':finished,'games_capped':capped,
-    'positions':rows,'split_games':splits,'wins':wins,'seconds':watch.elapsedMilliseconds/1000,
+    'positions':rows,'max_positions_per_game':16,'perspective':'random player, not only decision maker','split_games':splits,'wins':wins,'seconds':watch.elapsedMilliseconds/1000,
     'data_revision':data.revision,'rotation_id':rotation.id,'rotation_revision':rotation.revision,
     'pool':probe.pool,'tokens':data.cards.keys.toList()..sort(),'phases':phases,'stat_names':statNames,
     'policy':'15% random, 2 sampled worlds, depth 2 heuristic','seed':20261226};
