@@ -22,7 +22,7 @@ class _RotationsPageState extends State<RotationsPage>{
   @override Widget build(BuildContext context)=>ListenableBuilder(listenable:store,builder:(context,_){
     final data=store.data;
     return ListView(padding:const EdgeInsets.all(12),children:[
-      Text(tr('Rotations proposées','Available rotations'),style:TextStyle(fontSize:20,fontWeight:FontWeight.w700)),
+      Text(tr('Rotations proposées','Available rotations'),style:const TextStyle(fontSize:20,fontWeight:FontWeight.w700)),
       Text(tr('Données révision ${data?.revision??0}','Data revision ${data?.revision??0}')),
       for(final r in data?.rotations.values??const <RotationDefinition>[]) Card(child:ListTile(
         leading:Icon(store.selectedId==r.id?Icons.radio_button_checked:Icons.radio_button_unchecked),
