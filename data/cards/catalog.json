@@ -1,0 +1,796 @@
+{
+  "schema": 1,
+  "revision": 4,
+  "cards": [
+    {
+      "id": "apple_bot",
+      "legacy_ids": [
+        "pom_bot"
+      ],
+      "names": {
+        "fr": "Pom' Bot",
+        "en": "Apple Bot"
+      },
+      "effects": {
+        "fr": "Détruit : gagnez 2 PV.",
+        "en": "Defeated: Gain 2 life."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 3,
+      "keywords": [
+        "sneaky"
+      ],
+      "octonite": 0,
+      "mechanic": "heal2",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "space_whale",
+      "legacy_ids": [
+        "baleine"
+      ],
+      "names": {
+        "fr": "Baleinoptèrgine sidérale",
+        "en": "Eggplant Space Whale"
+      },
+      "effects": {
+        "fr": "Détruit : détruisez les ennemis de puissance 7 ou plus.",
+        "en": "Defeated: Defeat all enemy creatures with power 7 or more."
+      },
+      "english_name_status": "publisher_description_match",
+      "power": 7,
+      "keywords": [
+        "swift"
+      ],
+      "octonite": 0,
+      "mechanic": "destroy_big",
+      "extension": "Battlefruit Galaxy",
+      "status": "known",
+      "source": "captures utilisateur individuelles (validation catalogue)",
+      "revision": 4
+    },
+    {
+      "id": "atomic_blueberry",
+      "legacy_ids": [
+        "myrtille"
+      ],
+      "names": {
+        "fr": "Myrtille atomique",
+        "en": "Atomic Blueberry"
+      },
+      "effects": {
+        "fr": "Attaque (octonite) : détruisez les créatures ennemies.",
+        "en": "Attack (Octonite): Defeat all enemy creatures."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 1,
+      "keywords": [],
+      "octonite": 1,
+      "mechanic": "wipe",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "eighth_gardener",
+      "legacy_ids": [
+        "sardine"
+      ],
+      "names": {
+        "fr": "Le huitième jardinier",
+        "en": "The Eighth Gardener"
+      },
+      "effects": {
+        "fr": "Attaque : Un adversaire se défausse d’une carte pour chaque octonite sur les créatures alliées.",
+        "en": "Attack: The opponent discards one card for each octonite on allied creatures."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 4,
+      "keywords": [
+        "swift",
+        "poisonous"
+      ],
+      "octonite": 1,
+      "mechanic": "garden_discard",
+      "extension": "Battlefruit Galaxy",
+      "status": "known",
+      "source": "captures utilisateur individuelles (validation catalogue)",
+      "revision": 4
+    },
+    {
+      "id": "klepto_veggies",
+      "legacy_ids": [
+        "klepto"
+      ],
+      "names": {
+        "fr": "Végétaux Kleptos",
+        "en": "Klepto Veggies"
+      },
+      "effects": {
+        "fr": "Détruit : Volez une carte au hasard de la main d’un adversaire.",
+        "en": "Defeated: Steal a random card from the opponent's hand."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 2,
+      "keywords": [
+        "sneaky"
+      ],
+      "octonite": 0,
+      "mechanic": "steal_hand",
+      "extension": "Battlefruit Galaxy",
+      "status": "known",
+      "source": "captures utilisateur individuelles (validation catalogue)",
+      "revision": 4
+    },
+    {
+      "id": "corn_missile",
+      "legacy_ids": [
+        "lance_maissi"
+      ],
+      "names": {
+        "fr": "Lance-maïssile",
+        "en": "Corn Missile"
+      },
+      "effects": {
+        "fr": "Jouer : Vous pouvez révéler une carte de votre main. Détruisez les créatures ennemies partageant au moins un mot-clé avec elle.",
+        "en": "Play: You may reveal a card from your hand. Defeat all enemy creatures sharing at least one keyword with it."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 3,
+      "keywords": [
+        "hunter"
+      ],
+      "octonite": 0,
+      "mechanic": "reveal_wipe",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "grape_sentinel",
+      "legacy_ids": [
+        "sentinelle"
+      ],
+      "names": {
+        "fr": "Sentinelle de la Grappetrice",
+        "en": "Grape Sentinel"
+      },
+      "effects": {
+        "fr": "",
+        "en": ""
+      },
+      "english_name_status": "provisional_translation",
+      "power": 6,
+      "keywords": [
+        "hunter"
+      ],
+      "octonite": 0,
+      "mechanic": "none",
+      "extension": "Battlefruit Galaxy",
+      "status": "known",
+      "source": "captures utilisateur individuelles (validation catalogue)",
+      "revision": 4
+    },
+    {
+      "id": "mutant_leeks",
+      "legacy_ids": [
+        "poireaux"
+      ],
+      "names": {
+        "fr": "Poireaux mutants",
+        "en": "Mutant Leeks"
+      },
+      "effects": {
+        "fr": "Attaque : détruisez les ennemis Furtifs ou Venimeux.",
+        "en": "Attack: Defeat all enemy creatures with Sneaky or Poisonous."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 5,
+      "keywords": [
+        "frenzy"
+      ],
+      "octonite": 0,
+      "mechanic": "wipe_keywords",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "olive_drones",
+      "legacy_ids": [
+        "drones"
+      ],
+      "names": {
+        "fr": "Drones olive",
+        "en": "Olive Drones"
+      },
+      "effects": {
+        "fr": "Détruit : si vous n'avez plus de créature, détruisez les ennemis.",
+        "en": "Defeated: If you have no allied creatures, defeat all enemy creatures."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 1,
+      "keywords": [
+        "sneaky"
+      ],
+      "octonite": 0,
+      "mechanic": "last_wipe",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "nut_astronaut",
+      "legacy_ids": [
+        "noistronaute"
+      ],
+      "names": {
+        "fr": "Noistronaute",
+        "en": "Nut Astronaut"
+      },
+      "effects": {
+        "fr": "Détruit : récupérez un Mindbug si vous n'en avez plus.",
+        "en": "Defeated: If you have no available Mindbugs, refresh one."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 3,
+      "keywords": [
+        "poisonous"
+      ],
+      "octonite": 0,
+      "mechanic": "recover_bug",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "bean_droid",
+      "legacy_ids": [
+        "haricoide"
+      ],
+      "names": {
+        "fr": "Haricoïde",
+        "en": "Bean Droid"
+      },
+      "effects": {
+        "fr": "Jouer : si vos PV sont inférieurs, volez 1 PV.",
+        "en": "Play: If you have less life than the opponent, steal 1 life."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 5,
+      "keywords": [
+        "poisonous"
+      ],
+      "octonite": 0,
+      "mechanic": "steal_life",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "cyborg_onions",
+      "legacy_ids": [
+        "oignons"
+      ],
+      "names": {
+        "fr": "Oignons-Cyborg",
+        "en": "Cyborg Onions"
+      },
+      "effects": {
+        "fr": "Action (octonite) : détruisez un ennemi et effectuez un autre tour.",
+        "en": "Action (Octonite): Defeat an enemy creature and take another turn."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 4,
+      "keywords": [],
+      "octonite": 1,
+      "mechanic": "extra_destroy",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "bionic_cauliflower",
+      "legacy_ids": [
+        "chou"
+      ],
+      "names": {
+        "fr": "Chou-fleur bionique",
+        "en": "Bionic Cauliflower"
+      },
+      "effects": {
+        "fr": "Attaque : gagnez +8 de puissance pendant le tour.",
+        "en": "Attack: Gain +8 power this turn."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 1,
+      "keywords": [
+        "frenzy",
+        "tough"
+      ],
+      "octonite": 0,
+      "mechanic": "boost8",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "cinnamon_monk",
+      "legacy_ids": [
+        "moine"
+      ],
+      "names": {
+        "fr": "Moine cannelle",
+        "en": "Cinnamon Monk"
+      },
+      "effects": {
+        "fr": "Jouer : jouez une carte avec un effet Détruit depuis une défausse.",
+        "en": "Play: Play a card with a Defeated effect from either discard pile."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 7,
+      "keywords": [
+        "tough"
+      ],
+      "octonite": 0,
+      "mechanic": "revive_death",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "fig_guru",
+      "legacy_ids": [
+        "figue"
+      ],
+      "names": {
+        "fr": "Figue gourou",
+        "en": "Fig Guru"
+      },
+      "effects": {
+        "fr": "Action : renvoyez cette créature en main ; jouez une carte aléatoire de la main adverse.",
+        "en": "Action: Return this creature to your hand and play a random card from the opponent's hand."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 3,
+      "keywords": [
+        "poisonous"
+      ],
+      "octonite": 0,
+      "mechanic": "fig_action",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "kiwi",
+      "legacy_ids": [
+        "kiwaie"
+      ],
+      "names": {
+        "fr": "Kiwaïe",
+        "en": "Kiwi"
+      },
+      "effects": {
+        "fr": "Attaque (octonite) : reprenez une carte de votre défausse.",
+        "en": "Attack (Octonite): Return a card from your discard pile to your hand."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 8,
+      "keywords": [
+        "swift"
+      ],
+      "octonite": 2,
+      "mechanic": "paid_recover",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "melon_master",
+      "legacy_ids": [
+        "maitre_melo"
+      ],
+      "names": {
+        "fr": "Maître Mélo",
+        "en": "Melon Master"
+      },
+      "effects": {
+        "fr": "Jouer : l'adversaire défausse une carte ; si puissance ≥ 4, il perd 1 PV.",
+        "en": "Play: The opponent discards a card. If its power is 4 or more, they lose 1 life."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 7,
+      "keywords": [
+        "tough"
+      ],
+      "octonite": 0,
+      "mechanic": "discard4",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "peach_guardian",
+      "legacy_ids": [
+        "gardien"
+      ],
+      "names": {
+        "fr": "Gardien de la pêche",
+        "en": "Peach Guardian"
+      },
+      "effects": {
+        "fr": "Les effets Détruit adverses ne se résolvent pas.",
+        "en": "Enemy Defeated effects do not resolve."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 4,
+      "keywords": [
+        "tough"
+      ],
+      "octonite": 0,
+      "mechanic": "suppress_death",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "unidentified_fruit",
+      "legacy_ids": [
+        "objet_fruite"
+      ],
+      "names": {
+        "fr": "Objet fruité non identifié",
+        "en": "Unidentified Fruity Object"
+      },
+      "effects": {
+        "fr": "Jouer : vous pouvez révéler une carte de votre main et copier son effet Jouer.",
+        "en": "Play: You may reveal a card from your hand and copy its Play effect."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 5,
+      "keywords": [
+        "hunter"
+      ],
+      "octonite": 0,
+      "mechanic": "copy_play",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "pomegranate_grenade",
+      "legacy_ids": [
+        "grenade"
+      ],
+      "names": {
+        "fr": "Grenade-grenade",
+        "en": "Pomegranate Grenade"
+      },
+      "effects": {
+        "fr": "Détruit : détruisez un ennemi portant de l'octonite.",
+        "en": "Defeated: Defeat an enemy creature with octonite."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 6,
+      "keywords": [
+        "swift",
+        "poisonous"
+      ],
+      "octonite": 2,
+      "mechanic": "death_token_target",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "tuber_cthulhu",
+      "legacy_ids": [
+        "tuberkhulu"
+      ],
+      "names": {
+        "fr": "Tuberkhulu",
+        "en": "Tuber Cthulhu"
+      },
+      "effects": {
+        "fr": "Hors de votre tour, gagne Furtif.",
+        "en": "During the opponent's turn, this creature has Sneaky."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 9,
+      "keywords": [],
+      "octonite": 0,
+      "mechanic": "offturn_sneaky",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "psycho_romanesco",
+      "legacy_ids": [
+        "psycho"
+      ],
+      "names": {
+        "fr": "Psycho romanesco",
+        "en": "Psycho Romanesco"
+      },
+      "effects": {
+        "fr": "Jouer : vous pouvez défausser 2 cartes pour prendre le contrôle d'une créature.",
+        "en": "Play: You may discard 2 cards to take control of an enemy creature."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 5,
+      "keywords": [
+        "poisonous"
+      ],
+      "octonite": 0,
+      "mechanic": "discard_control",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "plant_portal",
+      "legacy_ids": [
+        "portail"
+      ],
+      "names": {
+        "fr": "Portail de téléplantation",
+        "en": "Plant Portal"
+      },
+      "effects": {
+        "fr": "Attaque (octonite) : piochez une carte de la pile inutilisée.",
+        "en": "Attack (Octonite): Draw a card from the unused pile."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 3,
+      "keywords": [
+        "sneaky"
+      ],
+      "octonite": 2,
+      "mechanic": "paid_unused",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "pot_trooper",
+      "legacy_ids": [
+        "marmite"
+      ],
+      "names": {
+        "fr": "Marmite Trooper",
+        "en": "Pot Trooper"
+      },
+      "effects": {
+        "fr": "Attaque : placez un jeton sur une créature. Détruit : l'adversaire perd 1 PV par jeton sur cette créature.",
+        "en": "Attack: Place one octonite on a creature. Defeated: The opponent loses 1 life for each octonite on this creature."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 6,
+      "keywords": [],
+      "octonite": 0,
+      "mechanic": "marmite",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "clockwork_orange",
+      "legacy_ids": [
+        "orange"
+      ],
+      "names": {
+        "fr": "Orange mécanique",
+        "en": "Clockwork Orange"
+      },
+      "effects": {
+        "fr": "Action (octonite) : prenez le contrôle d'une créature portant de l'octonite.",
+        "en": "Action (Octonite): Take control of an enemy creature with octonite."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 3,
+      "keywords": [],
+      "octonite": 2,
+      "mechanic": "paid_control",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "plum_commando",
+      "legacy_ids": [
+        "commando"
+      ],
+      "names": {
+        "fr": "Commando Quetsche",
+        "en": "Plum Commando"
+      },
+      "effects": {
+        "fr": "Attaque (octonite) : gagnez +8 de puissance pendant le tour.",
+        "en": "Attack (Octonite): Gain +8 power this turn."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 2,
+      "keywords": [
+        "frenzy",
+        "hunter"
+      ],
+      "octonite": 1,
+      "mechanic": "paid_boost8",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "chloroclaw",
+      "legacy_ids": [
+        "chloro"
+      ],
+      "names": {
+        "fr": "Chlorogriffe",
+        "en": "Chloroclaw"
+      },
+      "effects": {
+        "fr": "Jouer : détruisez une créature alliée et une ennemie.",
+        "en": "Play: Defeat an allied creature and an enemy creature."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 8,
+      "keywords": [
+        "frenzy"
+      ],
+      "octonite": 0,
+      "mechanic": "sacrifice",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "rhubarb_barbarian",
+      "legacy_ids": [
+        "rhub"
+      ],
+      "names": {
+        "fr": "Rhubarbare",
+        "en": "Rhubarb Barbarian"
+      },
+      "effects": {
+        "fr": "Détruit : défaussez une carte.",
+        "en": "Defeated: Discard a card."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 10,
+      "keywords": [
+        "swift"
+      ],
+      "octonite": 0,
+      "mechanic": "discard_self",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "octopus",
+      "legacy_ids": [
+        "octopulpe"
+      ],
+      "names": {
+        "fr": "Octopulpe",
+        "en": "Octopus"
+      },
+      "effects": {
+        "fr": "Les mots-clés des ennemis portant de l'octonite sont neutralisés.",
+        "en": "Enemy creatures with octonite lose their keywords."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 4,
+      "keywords": [
+        "hunter"
+      ],
+      "octonite": 2,
+      "mechanic": "suppress_keywords",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    },
+    {
+      "id": "seed_ninja",
+      "legacy_ids": [
+        "ninja"
+      ],
+      "names": {
+        "fr": "Ninja Shurigraine",
+        "en": "Seed Ninja"
+      },
+      "effects": {
+        "fr": "Attaque (octonite) : Cette créature gagne Furtif lors de ce tour.",
+        "en": "Attack (Octonite): This creature gains Sneaky this turn."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 7,
+      "keywords": [],
+      "octonite": 2,
+      "mechanic": "paid_sneaky",
+      "extension": "Battlefruit Galaxy",
+      "status": "known",
+      "source": "captures utilisateur individuelles (validation catalogue)",
+      "revision": 4
+    },
+    {
+      "id": "artichoke_brawler",
+      "legacy_ids": [
+        "topinambour"
+      ],
+      "names": {
+        "fr": "Topinambourrin",
+        "en": "Artichoke Brawler"
+      },
+      "effects": {
+        "fr": "Les autres créatures alliées gagnent +1 de puissance pour chaque octonite sur cette créature.",
+        "en": "Other allied creatures gain +1 power for each octonite on this creature."
+      },
+      "english_name_status": "provisional_translation",
+      "power": 6,
+      "keywords": [],
+      "octonite": 1,
+      "mechanic": "boost_allies",
+      "extension": "Battlefruit Galaxy",
+      "status": "known",
+      "source": "captures utilisateur individuelles (validation catalogue)",
+      "revision": 4
+    },
+    {
+      "id": "vanilla_annihilator",
+      "legacy_ids": [
+        "vannihile"
+      ],
+      "names": {
+        "fr": "Vannihile",
+        "en": "Vanilla Annihilator"
+      },
+      "effects": {
+        "fr": "",
+        "en": ""
+      },
+      "english_name_status": "provisional_translation",
+      "power": 9,
+      "keywords": [
+        "tough"
+      ],
+      "octonite": 0,
+      "mechanic": "none",
+      "extension": null,
+      "status": "known",
+      "source": "captures utilisateur",
+      "revision": 4
+    }
+  ]
+}
