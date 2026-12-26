@@ -24,7 +24,7 @@ class UpdateService extends ChangeNotifier {
   static const channel=MethodChannel('mindbug_training/updater');
   bool auto=true,wifiOnly=true,autoData=true,busy=false,loaded=false;
   int progress=0;
-  String version='0.10.3',status='';
+  String version='0.10.4',status='';
   ReleaseInfo? available;
   Future<void> load() async {
     if(loaded)return;
@@ -106,7 +106,7 @@ class _UpdatePageState extends State<UpdatePage>{
         FilledButton.tonal(onPressed:service.busy?null:()=>service.check(),child:Text(tr('Rechercher une mise à jour','Check for an update'))),
         if(r!=null)Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           Text('Version ${r.version}',style:Theme.of(context).textTheme.titleLarge),
-          Text('${(r.size/1000000).toStringAsFixed(1)} Mo'),
+          Text('${(r.size/1000000).toStringAsFixed(1)} ${tr('Mo','MB')}'),
           if(r.notes.isNotEmpty)Text(r.notes),
           const SizedBox(height:10),
           FilledButton(onPressed:service.busy?null:service.install,child:Text(tr('Télécharger et installer','Download and install'))),
