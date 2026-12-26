@@ -28,7 +28,7 @@ class _TrainingMenuState extends State<TrainingMenu>{
           (AiMode.hidden,tr('ISMCTS expérimental','Experimental ISMCTS'),tr('Main et pioches adverses cachées','Hidden enemy hand and decks')),
         ]) RadioListTile<AiMode>(value:m,groupValue:mode,onChanged:(v)=>setState(()=>mode=v!),title:Text(label),subtitle:Text(subtitle)),
         if(mode!=AiMode.local)SegmentedButton<int>(
-          segments:[ButtonSegment(value:3,label:Text(tr('Rapide','Fast'))),ButtonSegment(value:5,label:Text('Normal')),ButtonSegment(value:7,label:Text('Expert'))],
+          segments:[ButtonSegment(value:3,label:Text(tr('Rapide','Fast'))),const ButtonSegment(value:5,label:Text('Normal')),const ButtonSegment(value:7,label:Text('Expert'))],
           selected:{depth},onSelectionChanged:(v)=>setState(()=>depth=v.first),showSelectedIcon:false),
         const SizedBox(height:16),
         FilledButton(onPressed:data==null||r==null||count<20?null:(){
