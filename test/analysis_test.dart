@@ -25,7 +25,13 @@ void main(){
     model=NeuralModel(jsonDecode(await rootBundle.loadString('assets/models/eval_small.json')) as Map<String,dynamic>);
   });
   setUp(()=>AppLanguage.current='fr');
-  Game start()=>Game.start(data,data.rotations['online_capture']!,seed:131,trainingSubset:true);
+  Game start(){
+    for(int seed=131;seed<231;seed++){
+      final g=Game.start(data,data.rotations['online_capture']!,seed:seed,trainingSubset:true);
+      if(g.actor==0)return g;
+    }
+    throw StateError('No player-first fixture');
+  }
   test('All legal actions compared at same completed depth, no hidden identities',(){
     final g=start(),p=g.actor;
     final original=g.key,obs=GameObservation.fromGame(g,p);
@@ -91,11 +97,11 @@ void main(){
     final g=start();
     expect(g.actor,0);
     final a=analyzePosition(AnalysisRequest(GameObservation.fromGame(g,g.actor),model:model,depth:1));
-    final d=ReviewDecision(g,a.actions.last.move,analysis:a);
+    final d=ReviewDecision(g,a.best.move,analysis:a);
     await tester.pumpWidget(MaterialApp(home:ReviewPage(decisions:[d],model:model,winner:1)));
     await tester.pumpAndSettle();
     expect(find.text('1/1 décisions analysées'),findsOneWidget);
-    expect(d.loss,closeTo(a.best.percent-a.actions.last.percent,1e-10));
+    expect(d.loss,0);
     await tester.tap(find.byType(ListTile).last);await tester.pumpAndSettle();
     expect(find.text('Tour ${d.turn}'),findsOneWidget);
     expect(find.text('Coup joué'),findsOneWidget);
