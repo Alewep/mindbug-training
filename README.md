@@ -1,8 +1,8 @@
 # Mindbug Training
 
-Application Android Flutter non officielle. V0.10.4 expérimentale : catalogue, rotations JSON, parties locales, Minimax et IA à information cachée.
+Application Android Flutter non officielle. V0.10.5 expérimentale : catalogue, rotations JSON, parties locales, Minimax et IA à information cachée.
 
-Interface combat : plateau unique adaptatif, toutes les zones visibles sans défilement, actions intégrées, animations brèves sur les cartes, bandeau d’événements et sons désactivables. Les cartes très nombreuses peuvent devenir petites ; toucher une carte affiche son texte et ses actions sans zoom.
+Interface combat : plateau unique adaptatif, toutes les zones visibles sans défilement, sélection directe des cartes puis confirmation contextuelle, carte Mindbug au centre, collision des créatures avec recul et fondu des destructions, sons synthétiques synchronisés et désactivables. Les cartes très nombreuses peuvent devenir petites ; toucher une carte affiche son texte et ses actions sans zoom.
 
 **Important :** catalogue expérimental révision 4 : 32 créatures / 46 exemplaires observés, les 32 mécaniques sont implémentées. La rotation n'est pas certifiée complète ; les textes et interactions restent à confronter à Mindbug Online. Le laboratoire V2 reste épinglé au catalogue historique v1 et les réseaux existants ne sont pas calibrés sur v4. Le catalogue actif est `data/cards/catalog.json`, les rotations sont dans `data/rotations/`. Les IDs anglais stables sont reliés aux anciens IDs par `data/cards/legacy_ids.json`. Choix FR/EN dans la barre supérieure, sauvegardé localement. Les noms anglais sont des traductions provisoires tant que non confirmés sur les cartes officielles. Le manifeste v2 exige l’APK V0.10.4 ou ultérieure. L'éditeur, l'analyse détaillée des coups et les puzzles restent prévus après V0.10.
 
