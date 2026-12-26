@@ -15,7 +15,10 @@ void main() {
     await tester.tap(find.text('Jouer'));
     await tester.pumpAndSettle();
     expect(find.text('Entraînement'), findsOneWidget);
-    await tester.pageBack();
+    // pageBack() looks for the English tooltip; the app now uses French localization.
+    final back = find.byType(BackButton);
+    expect(back, findsOneWidget);
+    await tester.tap(back);
     await tester.pumpAndSettle();
     expect(find.text('Mindbug Training'), findsOneWidget);
   });
