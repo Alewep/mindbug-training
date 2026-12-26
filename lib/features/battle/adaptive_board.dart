@@ -61,7 +61,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
     final child=CreatureCard(key:ValueKey(card.id),card:card,width:width,
       selected:selectedIds.contains(card.id)||highlight==card.id,target:targets.contains(card.id),
       onTap:onCard==null?null:()=>onCard!(card));
-    if(hidden.contains(card.id))return Opacity(opacity:0,child:IgnorePointer(child:child));
+    if(hidden.contains(card.id))return Opacity(opacity:0,child:ExcludeSemantics(child:IgnorePointer(child:child)));
     if(card.id!=animatedId)return child;
     final reduced=MediaQuery.of(context).disableAnimations;
     return TweenAnimationBuilder<double>(
@@ -111,7 +111,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
     }
     return result;
   }
-  Widget impact(BuildContext context,Map<String,Rect> rects,double width,double height){
+  Widget impact(BuildContext context,Map<String,Rect> rects,double width,double height,double ownBarY){
     final source=animatedId==null?null:rects[animatedId];
     final target=collisionTargetId==null?null:rects[collisionTargetId];
     if(source==null||(target==null&&directTargetIsEnemy==null))return const SizedBox.shrink();
@@ -119,7 +119,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
     final a=cards.firstWhere((c)=>c.id==animatedId);
     final b=target==null?null:cards.firstWhere((c)=>c.id==collisionTargetId);
     final h=source.height,w=source.width;
-    final middle=target==null?Offset(width/2,directTargetIsEnemy! ? h/2+12 : height-h/2-12):
+    final middle=target==null?Offset((width-78).clamp(w/2,width-w/2).toDouble(),(directTargetIsEnemy! ? 18+h/2 : ownBarY-h/2).clamp(h/2,height-h/2).toDouble()):
       Offset((source.center.dx+target.center.dx)/2,(source.center.dy+target.center.dy)/2);
     final direction=target==null?0.0:source.center.dy>target.center.dy?1.0:-1.0;
     final contactA=middle+Offset(0,direction*h/2);
@@ -186,7 +186,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
           ])),
           zone(context,hand,fit),
         ]),
-        if(hasImpact)Positioned.fill(child:impact(context,rects,areaWidth,c.maxHeight)),
+        if(hasImpact)Positioned.fill(child:impact(context,rects,areaWidth,c.maxHeight,ownTop+fit.height(own.length)+18.5)),
       ])));
   });
 }
