@@ -109,7 +109,7 @@ void main(){
     await tester.pumpWidget(const MaterialApp(home:Scaffold(body:Center(child:SizedBox(width:340,height:440,
       child:AdaptiveBattleBoard(enemy:[b],own:[a],hand:[],enemyHp:3,ownHp:3,enemyBugs:2,ownBugs:2,
         enemyHand:0,enemyDeck:0,ownDeck:0,enemyDiscard:0,ownDiscard:0,enemyName:'B',ownName:'A',status:'Combat',
-        animatedId:'a',collisionTargetId:'b',animationKind:'combat',animationSerial:1)))))));
+        animatedId:'a',collisionTargetId:'b',animationKind:'combat',animationSerial:1))))));
     await tester.pump();
     final source=find.byKey(const ValueKey('impact-source')),target=find.byKey(const ValueKey('impact-target'));
     expect(source,findsOneWidget);expect(target,findsOneWidget);
