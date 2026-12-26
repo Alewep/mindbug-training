@@ -1,3 +1,4 @@
+import '../../data/app_language.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -44,7 +45,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
     child:Row(children:[
       Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text(name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:13),maxLines:1),
-        Text('Main $hand · Pioche $deck · Défausse $discard',style:const TextStyle(color:AppTheme.muted,fontSize:10),maxLines:1,overflow:TextOverflow.ellipsis),
+        Text(tr('Main $hand · Pioche $deck · Défausse $discard','Hand $hand · Deck $deck · Discard $discard'),style:const TextStyle(color:AppTheme.muted,fontSize:10),maxLines:1,overflow:TextOverflow.ellipsis),
       ])),
       const Icon(LucideIcons.heart,size:18,color:Color(0xFFE68585)),const SizedBox(width:4),
       AnimatedSwitcher(duration:const Duration(milliseconds:220),child:Text('$hp',key:ValueKey(hp),style:const TextStyle(fontWeight:FontWeight.w800,fontSize:18))),const SizedBox(width:12),
@@ -80,7 +81,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
     );
   }
   Widget zone(BuildContext context,List<CardViewData> cards,BoardFit fit)=>SizedBox(height:fit.height(cards.length),
-    child:cards.isEmpty?const Center(child:Text('Terrain vide',style:TextStyle(color:AppTheme.muted,fontSize:11))):
+    child:cards.isEmpty?Center(child:Text(tr('Terrain vide','Empty board'),style:TextStyle(color:AppTheme.muted,fontSize:11))):
       Column(mainAxisSize:MainAxisSize.min,children:[
         for(int i=0;i<fit.rows(cards.length);i++)...[
           if(i>0)const SizedBox(height:BoardFit.gap),
@@ -107,7 +108,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
         const Spacer(),zone(context,own,fit),
         bar(ownName,ownHp,ownBugs,hand.length,ownDeck,ownDiscard),
         SizedBox(height:19,child:Row(children:[
-          const Text('MAIN',style:TextStyle(fontSize:10,color:AppTheme.muted,fontWeight:FontWeight.bold)),
+          Text(tr('MAIN','HAND'),style:TextStyle(fontSize:10,color:AppTheme.muted,fontWeight:FontWeight.bold)),
           const SizedBox(width:5),Text('${hand.length}',style:const TextStyle(fontSize:10,color:AppTheme.muted)),
           const SizedBox(width:6),const Expanded(child:Divider()),
         ])),
