@@ -287,7 +287,9 @@ SearchResult sampledDecision(GameObservation obs,int player,int depth,Random rng
 class ActionEstimate {
   final Move move;
   final double score;
-  const ActionEstimate(this.move,this.score);
+  final double? shallowScore;
+  const ActionEstimate(this.move,this.score,{this.shallowScore});
+  double? get shallowPercent=>shallowScore==null?null:(shallowScore!+1)*50;
   double get percent=>(score+1)*50;
 }
 class PositionAnalysis {
@@ -328,6 +330,7 @@ PositionAnalysis analyzePosition(AnalysisRequest request){
   // Always compute a complete one-decision comparison, even on a tight budget.
   var scores=[for(int i=0;i<roots.length;i++)
     children.fold<double>(0,(sum,row)=>sum+score(row[i],p))/worlds.length];
+  final shallow=List<double>.of(scores);
   nodes=roots.length*worlds.length;completed=1;
   for(int d=2;d<=request.depth;d++){
     final next=List<double>.filled(roots.length,0);
@@ -345,7 +348,7 @@ PositionAnalysis analyzePosition(AnalysisRequest request){
   final order=List.generate(roots.length,(i)=>i)..sort((a,b){
     final cmp=scores[b].compareTo(scores[a]);return cmp==0?a.compareTo(b):cmp;
   });
-  return PositionAnalysis([for(final i in order)ActionEstimate(roots[i],scores[i])],
+  return PositionAnalysis([for(final i in order)ActionEstimate(roots[i],scores[i],shallowScore:shallow[i])],
     baseline,completed,nodes,worlds.length,watch.elapsedMilliseconds,model!=null);
 }
 void _analysisWorker((SendPort,AnalysisRequest) input){
