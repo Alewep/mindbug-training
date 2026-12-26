@@ -1,3 +1,4 @@
+import '../../data/app_language.dart';
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -31,7 +32,7 @@ class _GamePageState extends State<GamePage>{
   bool get local=>widget.mode==AiMode.local;
   bool get aiTurn=>!local&&game.winner<0&&game.actor==1;
   bool get canChoose=>!thinking&&!resolving&&!aiTurn&&game.winner<0;
-  String who(int p)=>local?'Joueur ${p+1}':p==0?'Toi':'IA';
+  String who(int p)=>local?tr('Joueur ${p+1}','Player ${p+1}'):p==0?tr('Toi','You'):tr('IA','AI');
   @override void initState(){
     super.initState();game=widget.game.clone();visible=game;displayPlayer=local?game.actor:0;
     WidgetsBinding.instance.addPostFrameCallback((_)=>_advance());
@@ -57,7 +58,7 @@ class _GamePageState extends State<GamePage>{
     'effect'=>LucideIcons.zap,'discard'=>LucideIcons.layers,
     'finish'=>LucideIcons.flag,'turn'=>LucideIcons.rotateCcw,_=>LucideIcons.play,
   };
-  String readable(String s)=>local?s:s.replaceAll('Joueur 1','Toi').replaceAll('Joueur 2','IA');
+  String readable(String s)=>local?s:s.replaceAll('Joueur 1',tr('Toi','You')).replaceAll('Joueur 2',tr('IA','AI'));
   Future<void> _present(Move m) async{
     if(!mounted||resolving||!game.legal().contains(m))return;
     final frames=<({BattleEvent event,Game state})>[];
@@ -66,7 +67,7 @@ class _GamePageState extends State<GamePage>{
     try{
       final result=prior.after(m,onEvent:(event,state)=>frames.add((event:event,state:state.clone())));
       if(frames.isEmpty){
-        frames.add((event:BattleEvent('turn',prior.label(m),'${who(prior.actor)} a pris sa décision.'),state:result));
+        frames.add((event:BattleEvent('turn',prior.label(m),tr('${who(prior.actor)} a pris sa décision.','${who(prior.actor)} made a decision.')),state:result));
       }
       for(final f in frames){
         if(!mounted)return;
@@ -90,7 +91,7 @@ class _GamePageState extends State<GamePage>{
       _scheduleAdvance();
     }catch(e){
       if(!mounted)return;
-      setState((){visible=prior;event=null;resolving=false;error='Résolution impossible : $e';paused=true;});
+      setState((){visible=prior;event=null;resolving=false;error=tr('Résolution impossible : $e','Could not resolve: $e');paused=true;});
     }
   }
   void _scheduleAdvance()=>WidgetsBinding.instance.addPostFrameCallback((_)=>_advance());
@@ -109,7 +110,7 @@ class _GamePageState extends State<GamePage>{
       if(!mounted||current!=ticket)return;
       job=null;
       if(result!=null&&game.legal().contains(result.move)){await _present(result.move);}
-      else{setState((){thinking=false;paused=true;error='Recherche annulée ou action non valide.';});}
+      else{setState((){thinking=false;paused=true;error=tr('Recherche annulée ou action non valide.','Search cancelled or invalid action.');});}
     }catch(e){
       if(!mounted||current!=ticket)return;
       setState((){thinking=false;paused=true;error='$e';job=null;});
@@ -117,21 +118,21 @@ class _GamePageState extends State<GamePage>{
   }
   void _cancel(){ticket++;job?.cancel();job=null;setState((){thinking=false;paused=true;});}
   String get prompt=>switch(game.phase){
-    'garden_discard'=>'Choisir une carte à défausser',
-    'reveal_wipe'=>'Révéler une carte ou passer',
-    'copy_play'=>'Choisir un effet Jouer à copier',
-    'revive_death'=>'Choisir une créature dans une défausse',
-    'paid_recover'=>'Reprendre une carte de votre défausse',
-    'death_token_target'=>'Choisir un ennemi avec octonite',
-    'marmite_token'=>'Placer une octonite',
-    'discard_control'=>'Choisir deux cartes à défausser ou passer',
-    'control_target'=>'Choisir une créature à contrôler',
-    'finished'=>game.winner==2?'Égalité':local?'Joueur ${game.winner+1} gagne':game.winner==0?'Victoire !':'Défaite',
-    'mindbug'=>'Mindbug ou laisser jouer ?', 'allocate'=>'Répartir l’octonite (${game.queue.first.n})',
-    'block'=>'Bloquer ou laisser passer ?', 'hunter'=>'Choisis une cible de Chasseur',
-    'quick'=>'Utiliser Rapide ?', 'fury'=>'Deuxième attaque Furie ?',
-    'sacrifice'=>'Choisis les créatures à détruire', 'discard4'||'discard_self'=>'Choisis une carte à défausser',
-    'deathOrder'=>'Ordre des effets Détruit', _=>'Sélectionne une carte',
+    'garden_discard'=>tr('Choisir une carte à défausser','Choose a card to discard'),
+    'reveal_wipe'=>tr('Révéler une carte ou passer','Reveal a card or skip'),
+    'copy_play'=>tr('Choisir un effet Jouer à copier','Choose a Play effect to copy'),
+    'revive_death'=>tr('Choisir une créature dans une défausse','Choose a creature from a discard pile'),
+    'paid_recover'=>tr('Reprendre une carte de votre défausse','Return a card from your discard pile'),
+    'death_token_target'=>tr('Choisir un ennemi avec octonite','Choose an enemy with octonite'),
+    'marmite_token'=>tr('Placer une octonite','Place one octonite'),
+    'discard_control'=>tr('Choisir deux cartes à défausser ou passer','Discard two cards or skip'),
+    'control_target'=>tr('Choisir une créature à contrôler','Choose a creature to control'),
+    'finished'=>game.winner==2?tr('Égalité','Draw'):local?tr('Joueur ${game.winner+1} gagne','Player ${game.winner+1} wins'):game.winner==0?tr('Victoire !','Victory!'):tr('Défaite','Defeat'),
+    'mindbug'=>tr('Mindbug ou laisser jouer ?','Mindbug or accept?'), 'allocate'=>tr('Répartir l’octonite (${game.queue.first.n})','Distribute octonite (${game.queue.first.n})'),
+    'block'=>tr('Bloquer ou laisser passer ?','Block or pass?'), 'hunter'=>tr('Choisis une cible de Chasseur','Choose a Hunter target'),
+    'quick'=>tr('Utiliser Rapide ?','Use Fast?'), 'fury'=>tr('Deuxième attaque Furie ?','Second Frenzy attack?'),
+    'sacrifice'=>tr('Choisis les créatures à détruire','Choose creatures to defeat'), 'discard4'||'discard_self'=>tr('Choisis une carte à défausser','Choose a card to discard'),
+    'deathOrder'=>tr('Ordre des effets Détruit','Order of Defeated effects'), _=>tr('Sélectionne une carte','Select a card'),
   };
   CardViewData? get decisionCard{
     if(game.pending!=null)return game.view(game.pending!);
@@ -161,19 +162,19 @@ class _GamePageState extends State<GamePage>{
     await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>Scaffold(
       appBar:AppBar(title:Text(title)),
       body:SafeArea(child:ListView(padding:const EdgeInsets.all(12),children:[
-        if(lines.isEmpty)const Text('Aucun événement.'),
+        if(lines.isEmpty)Text(tr('Aucun événement.','No events.')),
         for(final line in lines)Padding(padding:const EdgeInsets.symmetric(vertical:6),child:Text(line)),
       ])))));
     if(mounted)_scheduleAdvance();
   }
   String shortLabel(Move m)=>switch(m.kind){
-    'accept'=>'Laisser jouer','mindbug'=>'Mindbug !','pass'=>'Ne pas bloquer','skip'=>'Passer',
-    'direct'=>'Attaque normale',_=>game.label(m),
+    'accept'=>tr('Laisser jouer','Accept'),'mindbug'=>tr('Mindbug !','Mindbug!'),'pass'=>tr('Ne pas bloquer','Pass'),'skip'=>tr('Passer','Skip'),
+    'direct'=>tr('Attaque normale','Normal attack'),_=>game.label(m),
   };
   Widget eventBand(){
     final e=event??lastEvent;
     final kind=e?.kind??'turn';
-    final detail=e==null?'Les actions apparaissent ici.':readable(e.detail);
+    final detail=e==null?tr('Les actions apparaissent ici.','Actions appear here.'):readable(e.detail);
     return SizedBox(height:45,child:ClipRect(child:AnimatedSwitcher(
       duration:const Duration(milliseconds:180),
       transitionBuilder:(child,a)=>FadeTransition(opacity:a,child:SlideTransition(
@@ -183,7 +184,7 @@ class _GamePageState extends State<GamePage>{
         child:Row(children:[
           Icon(iconFor(kind),color:colorFor(kind),size:20),const SizedBox(width:8),
           Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(e?.title??'Combat',maxLines:1,overflow:TextOverflow.ellipsis,
+            Text(e?.title??tr('Combat','Battle'),maxLines:1,overflow:TextOverflow.ellipsis,
               style:TextStyle(color:colorFor(kind),fontWeight:FontWeight.w800,fontSize:12)),
             Text(detail,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:11)),
           ])),
@@ -198,28 +199,28 @@ class _GamePageState extends State<GamePage>{
     return SizedBox(height:104,child:Padding(padding:const EdgeInsets.fromLTRB(6,2,6,2),child:Column(
       crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         Row(children:[
-          Expanded(child:Text(resolving?'Résolution…':thinking?'L’IA réfléchit…':paused&&aiTurn?'IA en pause':prompt,
+          Expanded(child:Text(resolving?tr('Résolution…','Resolving…'):thinking?tr('L’IA réfléchit…','AI thinking…'):paused&&aiTurn?tr('IA en pause','AI paused'):prompt,
             maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:12))),
           if(selectedId!=null)InkWell(onTap:()=>setState((){selectedId=null;page=0;}),child:const Padding(
             padding:EdgeInsets.symmetric(horizontal:8),child:Icon(LucideIcons.x,size:18))),
         ]),
         SizedBox(height:29,child:Align(alignment:Alignment.centerLeft,child:Text(
-          error??(selected==null?'': '${selected.name} · P${selected.power} · ${selected.effect.isEmpty?"Sans effet textuel":selected.effect}'),
+          error??(selected==null?'': '${selected.name} · P${selected.power} · ${selected.effect.isEmpty?tr("Sans effet textuel","No ability text"):selected.effect}'),
           maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:10.5,color:AppTheme.muted)))),
-        Expanded(child:game.winner>=0?FilledButton(onPressed:resolving?null:()=>Navigator.pop(context),child:const Text('Retour')):
+        Expanded(child:game.winner>=0?FilledButton(onPressed:resolving?null:()=>Navigator.pop(context),child:Text(tr('Retour','Back'))):
           aiTurn?OutlinedButton(onPressed:resolving?null:thinking?_cancel:(){setState(()=>paused=false);_advance();},
-            child:Text(thinking?'Annuler la recherche':resolving?'Résolution…':'Reprendre l’IA')):
+            child:Text(thinking?tr('Annuler la recherche','Cancel search'):resolving?tr('Résolution…','Resolving…'):tr('Reprendre l’IA','Resume AI'))):
           resolving?const Center(child:LinearProgressIndicator(minHeight:2)):
           Row(children:[
             if(pages>1)IconButton(constraints:const BoxConstraints.tightFor(width:30),padding:EdgeInsets.zero,
-              tooltip:'Actions précédentes',onPressed:current>0?()=>setState(()=>page=current-1):null,icon:const Icon(LucideIcons.chevronLeft,size:20)),
+              tooltip:tr('Actions précédentes','Previous actions'),onPressed:current>0?()=>setState(()=>page=current-1):null,icon:const Icon(LucideIcons.chevronLeft,size:20)),
             for(final m in all.skip(current*2).take(2))Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:2),
               child:FilledButton.tonal(style:FilledButton.styleFrom(padding:const EdgeInsets.symmetric(horizontal:5)),
                 onPressed:()=>_present(m),child:Text(shortLabel(m),maxLines:2,overflow:TextOverflow.ellipsis,
                 style:const TextStyle(fontSize:11),textAlign:TextAlign.center)))),
-            if(all.isEmpty)const Expanded(child:Center(child:Text('Aucune action',style:TextStyle(fontSize:11)))),
+            if(all.isEmpty)Expanded(child:Center(child:Text(tr('Aucune action','No actions'),style:TextStyle(fontSize:11)))),
             if(pages>1)IconButton(constraints:const BoxConstraints.tightFor(width:30),padding:EdgeInsets.zero,
-              tooltip:'Actions suivantes ${current+1}/$pages',onPressed:current+1<pages?()=>setState(()=>page=current+1):null,icon:const Icon(LucideIcons.chevronRight,size:20)),
+              tooltip:tr('Actions suivantes ${current+1}/$pages','Next actions ${current+1}/$pages'),onPressed:current+1<pages?()=>setState(()=>page=current+1):null,icon:const Icon(LucideIcons.chevronRight,size:20)),
           ])),
       ],
     )));
@@ -227,17 +228,17 @@ class _GamePageState extends State<GamePage>{
   @override Widget build(BuildContext context){
     final p=displayPlayer,o=1-p,own=visible.sides[p],enemy=visible.sides[o];
     return Scaffold(appBar:AppBar(toolbarHeight:44,title:Text(
-      local?'Partie locale':widget.mode==AiMode.hidden?'ISMCTS':'Minimax',style:const TextStyle(fontSize:17)),
+      local?tr('Partie locale','Local game'):widget.mode==AiMode.hidden?'ISMCTS':'Minimax',style:const TextStyle(fontSize:17)),
       actions:[
-        if(widget.mode==AiMode.minimax)IconButton(tooltip:'Information complète',onPressed:resolving||thinking?null:()=>_details('Information complète',[
+        if(widget.mode==AiMode.minimax)IconButton(tooltip:tr('Information complète','Perfect information'),onPressed:resolving||thinking?null:()=>_details(tr('Information complète','Perfect information'),[
           for(int p=0;p<2;p++)...[
-            'Joueur ${p+1} · Main : ${game.sides[p].hand.map((c)=>c.def.name).join(", ")}',
-            'Joueur ${p+1} · Pioche : ${game.sides[p].deck.map((c)=>c.def.name).join(", ")}',
+            tr('Joueur ${p+1} · Main : ${game.sides[p].hand.map((c)=>c.def.name).join(", ")}','Player ${p+1} · Hand: ${game.sides[p].hand.map((c)=>c.def.name).join(", ")}'),
+            tr('Joueur ${p+1} · Pioche : ${game.sides[p].deck.map((c)=>c.def.name).join(", ")}','Player ${p+1} · Deck: ${game.sides[p].deck.map((c)=>c.def.name).join(", ")}'),
           ],
         ]),icon:const Icon(LucideIcons.eye)),
-        IconButton(tooltip:'Journal',onPressed:resolving||thinking?null:()=>_details('Journal du combat',
+        IconButton(tooltip:tr('Journal','Log'),onPressed:resolving||thinking?null:()=>_details(tr('Journal du combat','Battle log'),
           journal.reversed.map((e)=>'${e.title} · ${readable(e.detail)}').toList()),icon:const Icon(LucideIcons.history)),
-        IconButton(tooltip:sound?'Couper les sons':'Activer les sons',onPressed:()=>setState(()=>sound=!sound),
+        IconButton(tooltip:sound?tr('Couper les sons','Mute sounds'):tr('Activer les sons','Enable sounds'),onPressed:()=>setState(()=>sound=!sound),
           icon:Icon(sound?LucideIcons.volume2:LucideIcons.volumeX)),
       ]),body:SafeArea(child:Column(children:[
         eventBand(),
@@ -249,7 +250,7 @@ class _GamePageState extends State<GamePage>{
           enemyHand:enemy.hand.length,enemyDeck:enemy.deck.length,ownDeck:own.deck.length,
           enemyDiscard:enemy.discard.length,ownDiscard:own.discard.length,
           enemyName:who(o),ownName:who(p),
-          status:'Tour ${visible.turn} · ${resolving?"Résolution":who(game.active)}',
+          status:tr('Tour ${visible.turn} · ${resolving?"Résolution":who(game.active)}','Turn ${visible.turn} · ${resolving?"Resolving":who(game.active)}'),
           targets:legal.expand((m)=>[m.a,m.b]).where((id)=>id.isNotEmpty).toSet(),
           highlight:selectedId??event?.card?.id,onCard:resolving?null:_select,
           animatedId:event?.card?.id,animationKind:event?.kind,animationSerial:serial,
