@@ -104,7 +104,7 @@ class _ReviewPageState extends State<ReviewPage>{
   }
   Widget decisionTile(ReviewDecision d)=>ListTile(
     contentPadding:EdgeInsets.zero,
-    title:Text(tr('T${d.turn} · ${d.labels[d.chosen]}','T${d.turn} · ${d.labels[d.chosen]}'),maxLines:2,overflow:TextOverflow.ellipsis),
+    title:Text('T${d.turn} · ${d.labels[d.chosen]}',maxLines:2,overflow:TextOverflow.ellipsis),
     subtitle:d.analysis==null?Text(tr('En attente','Pending')):Text(tr('Meilleur : ${d.labels[d.analysis!.best.move]}','Best: ${d.labels[d.analysis!.best.move]}'),maxLines:2,overflow:TextOverflow.ellipsis),
     trailing:d.loss==null?null:Text('-${d.loss!.toStringAsFixed(1)} pts',style:TextStyle(color:estimateColor(d.loss!),fontWeight:FontWeight.w700)),
     onTap:d.analysis==null?null:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReviewPositionPage(decision:d))));
@@ -127,7 +127,7 @@ class ReviewPositionPage extends StatelessWidget{
       Expanded(flex:2,child:ListView(children:[for(final e in a.actions)ListTile(
         dense:true,title:Text(d.labels[e.move]??e.move.kind),
         subtitle:Text(e.move==d.chosen?tr('Coup joué','Played'):e.move==a.best.move?tr('Meilleur coup','Best move'):'-${(a.best.percent-e.percent).toStringAsFixed(1)} pts'),
-        trailing:Text(estimateText(e),style:TextStyle(color:estimateColor(a.best.percent-e.percent),fontWeight:FontWeight.bold)),
+        trailing:Text(a.neural?estimateText(e):'${e.percent.toStringAsFixed(0)}/100',style:TextStyle(color:estimateColor(a.best.percent-e.percent),fontWeight:FontWeight.bold)),
         selected:e.move==d.chosen,
       )])),
     ])));
