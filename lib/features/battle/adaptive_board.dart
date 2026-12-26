@@ -81,7 +81,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
     );
   }
   Widget zone(BuildContext context,List<CardViewData> cards,BoardFit fit)=>SizedBox(height:fit.height(cards.length),
-    child:cards.isEmpty?Center(child:Text(tr('Terrain vide','Empty board'),style:TextStyle(color:AppTheme.muted,fontSize:11))):
+    child:cards.isEmpty?Center(child:Text(tr('Terrain vide','Empty board'),style:const TextStyle(color:AppTheme.muted,fontSize:11))):
       Column(mainAxisSize:MainAxisSize.min,children:[
         for(int i=0;i<fit.rows(cards.length);i++)...[
           if(i>0)const SizedBox(height:BoardFit.gap),
@@ -108,7 +108,7 @@ class AdaptiveBattleBoard extends StatelessWidget {
         const Spacer(),zone(context,own,fit),
         bar(ownName,ownHp,ownBugs,hand.length,ownDeck,ownDiscard),
         SizedBox(height:19,child:Row(children:[
-          Text(tr('MAIN','HAND'),style:TextStyle(fontSize:10,color:AppTheme.muted,fontWeight:FontWeight.bold)),
+          Text(tr('MAIN','HAND'),style:const TextStyle(fontSize:10,color:AppTheme.muted,fontWeight:FontWeight.bold)),
           const SizedBox(width:5),Text('${hand.length}',style:const TextStyle(fontSize:10,color:AppTheme.muted)),
           const SizedBox(width:6),const Expanded(child:Divider()),
         ])),
