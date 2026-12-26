@@ -1,0 +1,51 @@
+name: IA - étude contrôlée quiescence (4000 parties)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tool/quiescence_study.dart'
+      - 'tool/analyze_quiescence_study.py'
+      - '.github/workflows/quiescence-study.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        protocol: [time, depth]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/quiescence_study.dart -o /tmp/qstudy
+      - run: /tmp/qstudy ${{ matrix.protocol }} ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study-${{ matrix.protocol }}-${{ matrix.shard }}
+          path: study_${{ matrix.protocol }}_${{ matrix.shard }}.json
+          if-no-files-found: error
+  report:
+    needs: match
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: study-*
+          path: study-input
+      - run: python3 tool/analyze_quiescence_study.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quiescence-study-report
+          path: quiescence_study_report.json
