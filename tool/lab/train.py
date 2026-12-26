@@ -7,13 +7,13 @@ meta=json.loads((OUT/"dataset.json").read_text())
 tokens=meta["tokens"]; phases=meta["phases"]
 zones=["hand","ownDiscard","oppDiscard","pending","source","ownBoard","oppBoard"]
 n=len(tokens); index={t:i for i,t in enumerate(tokens)}
-scale=np.array([3,2,5,5,5,10,3,2,5,5,5,10,1,1,20,3,30,45],dtype=np.float32)
+scale=np.array(meta['stat_scale'],dtype=np.float32)
 assert len(meta["stat_names"])==len(scale)
 dim=len(scale)+len(phases)+17*n
 def encode(s):
     v=np.zeros(dim,np.float32)
     v[:len(scale)]=np.asarray(s["stats"],np.float32)/scale
-    if s["phase"] in phases: v[len(scale)+phases.index(s["phase"])]=1
+    v[len(scale)+phases.index(s["phase"])]=1
     off=len(scale)+len(phases)
     for z in zones[:5]:
         vals=s[z] if z not in ("pending","source") else ([] if s[z] is None else [s[z]])
@@ -25,9 +25,9 @@ def encode(s):
             v[k:k+6]+=np.array([1,power/10,octonite/3,spent,suppressed,temp],np.float32)
         off+=6*n
     return v
-assert dim == 573
+assert dim == 582 and meta['data_revision']==4 and meta['games_finished']==meta['games_requested']
 import time
-architectures={"small":[573,32,1],"deep":[573,128,64,32,1]}
+architectures={"small":[dim,32,1],"deep":[dim,128,64,32,1]}
 batch_size=1024
 dropout=.10
 l2=.0001
@@ -112,7 +112,7 @@ def train(name,architecture):
     report={"architecture":architecture,"best_epoch":best_epoch,"validation":history[best_epoch-1],
             "test":test,"history":history,"parameter_count":sum(a.size for a in best),
             "seconds":time.perf_counter()-start_time,"batched_test_seconds":inference_seconds}
-    model={"schema":2,"data_revision":meta["data_revision"],"rotation_id":meta["rotation_id"],
+    model={"schema":3,"rules_version":meta["rules_version"],"data_revision":meta["data_revision"],"rotation_id":meta["rotation_id"],
            "rotation_revision":meta["rotation_revision"],"pool":meta["pool"],"tokens":tokens,"phases":phases,
            "zones":zones,"stat_names":meta["stat_names"],"stat_scale":scale.tolist(),
            "architecture":architecture,"weights":[a.tolist() for a in best],"activation":"relu_sigmoid",
