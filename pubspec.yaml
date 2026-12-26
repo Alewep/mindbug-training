@@ -1,7 +1,7 @@
 name: mindbug_training
 description: Application Android non officielle d'entraînement à Mindbug.
 publish_to: 'none'
-version: 0.10.6+16
+version: 0.10.7+17
 environment:
   sdk: '>=3.8.0 <4.0.0'
 dependencies:
@@ -17,6 +17,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/models/
     - data/snapshots/v1.json
     - data/snapshots/v2.json
     - data/snapshots/v3.json
