@@ -116,11 +116,11 @@ class _GamePageState extends State<GamePage>{
     if(!mounted||thinking||resolving||paused||game.winner>=0||!aiTurn)return;
     if(ModalRoute.of(context)?.isCurrent==false)return;
     final current=++ticket;
-    final worker=SearchJob();job=worker;
     setState((){thinking=true;error=null;});
     if(widget.mode==AiMode.random){
       final moves=game.legal();await _present(moves[random.nextInt(moves.length)]);return;
     }
+    final worker=SearchJob();job=worker;
     final duration=switch(widget.depth){1=>350,2=>700,3=>900,5=>1600,_=>2600};
     final request=widget.mode==AiMode.hidden||widget.mode==AiMode.sampled
       ?SearchRequest.hidden(GameObservation.fromGame(game,1),player:1,depth:widget.depth,millis:duration,seed:random.nextInt(1<<30),model:widget.model,sampled:widget.mode==AiMode.sampled)
