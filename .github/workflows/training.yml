@@ -8,15 +8,18 @@ on:
   workflow_dispatch:
     inputs:
       games:
-        description: Nombre de parties
+        description: Nombre de parties terminées (100000 pour publication)
         required: true
         default: '100000'
 permissions:
   contents: read
+concurrency:
+  group: neural-v4-training
+  cancel-in-progress: false
 jobs:
   train:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     env:
       OPENBLAS_NUM_THREADS: '2'
       OMP_NUM_THREADS: '2'
@@ -36,13 +39,21 @@ jobs:
         run: |
           dart compile exe tool/lab/generate.dart -o /tmp/mindbug-generate
           dart compile exe tool/lab/tournament.dart -o /tmp/mindbug-tournament
-      - run: /tmp/mindbug-generate "$GAMES"
-      - run: python tool/lab/train.py
-      - name: Paired independent tournament
+      - name: Smoke test entire training pipeline
+        run: |
+          /tmp/mindbug-generate 50
+          python tool/lab/train.py
+          /tmp/mindbug-tournament 2
+          rm -rf lab_out
+      - name: Generate full V4 self-play dataset
+        run: /tmp/mindbug-generate "$GAMES"
+      - name: Train both networks from scratch
+        run: python tool/lab/train.py
+      - name: Independent paired tournaments (1600 games)
         run: /tmp/mindbug-tournament 100
       - uses: actions/upload-artifact@v4
         with:
-          name: mindbug-eval-v2-comparison
+          name: mindbug-eval-v4-comparison
           path: |
             lab_out/eval_small.json
             lab_out/eval_deep.json
@@ -50,3 +61,45 @@ jobs:
             lab_out/metrics.json
             lab_out/dataset.json
           if-no-files-found: error
+  integrate:
+    needs: train
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.games == '100000')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: mindbug-eval-v4-comparison
+          path: lab_out
+      - name: Validate and embed real trained weights
+        run: python3 tool/lab/package_models.py
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Commit trained weights and request APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          # Never publish a model trained against a changed source tree.
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "::error::main changed during training; artifacts preserved, review compatibility before integration"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/models/
+          git commit -m "ai: embed two validated V4 networks trained on 100000 completed games"
+          git push origin HEAD:main
+          gh workflow run android.yml --ref main
