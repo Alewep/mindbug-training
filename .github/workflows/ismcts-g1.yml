@@ -1,0 +1,72 @@
+name: IA - ISMCTS Generation 1
+on:
+  push:
+    branches: [ismcts-generation1]
+    paths:
+      - '.github/workflows/ismcts-g1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/ismcts_g1/generate.dart -o /tmp/generate
+      - run: /tmp/generate 0 smoke
+      - run: python3 -m pip install numpy
+      - run: OPENBLAS_NUM_THREADS=2 python3 tool/lab/train.py
+  generate:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/ismcts_g1/generate.dart -o /tmp/generate
+      - run: /tmp/generate ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ismcts-g1-shard-${{ matrix.shard }}
+          path: shard_out/
+          if-no-files-found: error
+          retention-days: 7
+  train:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ismcts-g1-shard-*
+          path: shards
+      - run: python3 tool/ismcts_g1/merge.py
+      - run: python3 -m pip install numpy
+      - run: OPENBLAS_NUM_THREADS=2 python3 tool/lab/train.py
+      - run: |
+          mkdir -p result
+          cp lab_out/eval_small.json result/eval_mlp-ismcts-g1-s.json
+          cp lab_out/eval_deep.json result/eval_mlp-ismcts-g1-l.json
+          cp lab_out/metrics.json lab_out/dataset.json result/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ismcts-g1-models
+          path: result/
+          if-no-files-found: error
+          retention-days: 90
