@@ -1,0 +1,340 @@
+{
+  "schema": 1,
+  "baseline_commit": "3cdc0074cfce10569443a390c67096b5199ad533",
+  "scope": {
+    "rotation": "online_capture",
+    "data_revision": 4,
+    "rotation_revision": 4,
+    "rules_version": "observed_v4_engine_1",
+    "features": 582
+  },
+  "algorithms": [
+    {
+      "id": "MM-training-v1",
+      "path": "tool/lab/generate.dart",
+      "note": "Professeur H historique non optimisé, profondeur 2, deux mondes."
+    },
+    {
+      "id": "MM-full-v1",
+      "path": "lib/ai/search/minimax.dart",
+      "note": "Information complète."
+    },
+    {
+      "id": "MM-v1",
+      "path": "lib/ai/search/sampled_minimax.dart",
+      "note": "Minimax échantillonné, alpha-bêta."
+    },
+    {
+      "id": "IS-v1",
+      "path": "lib/ai/search/ismcts_rollout.dart",
+      "note": "Version historique utilisée par le dispatch de l'application."
+    },
+    {
+      "id": "IS-v2",
+      "path": "lib/ai/search/ismcts.dart",
+      "note": "Évaluation immédiate de feuille, expérimental, pas activé dans le dispatch."
+    }
+  ],
+  "generations": [
+    {
+      "family": "minimax",
+      "generation": 1,
+      "experiment": "EXP-001",
+      "status": "embedded",
+      "teacher": "H",
+      "search": "MM-training-v1",
+      "depth": 2,
+      "quiescence": false,
+      "worlds": 2,
+      "exploration": 0.15,
+      "folder": "research/generations/minimax/g01",
+      "weights": [
+        {
+          "id": "minimax-g1-s",
+          "runtime_id": "small",
+          "path": "assets/models/eval_small.json",
+          "architecture": [
+            582,
+            32,
+            1
+          ]
+        },
+        {
+          "id": "minimax-g1-l",
+          "runtime_id": "deep",
+          "path": "assets/models/eval_deep.json",
+          "architecture": [
+            582,
+            128,
+            64,
+            32,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "family": "minimax",
+      "generation": 2,
+      "experiment": "EXP-004",
+      "status": "embedded",
+      "teacher": "minimax-g1-s",
+      "search": "MM-v1",
+      "depth": 5,
+      "quiescence": true,
+      "worlds": 2,
+      "budget_ms": 2000,
+      "exploration": 0.1,
+      "folder": "research/generations/minimax/g02",
+      "weights": [
+        {
+          "id": "minimax-g2-s",
+          "runtime_id": "mlp-g2-s",
+          "path": "assets/models/eval_mlp-g2-s.json",
+          "architecture": [
+            582,
+            32,
+            1
+          ]
+        },
+        {
+          "id": "minimax-g2-l",
+          "runtime_id": "mlp-g2-l",
+          "path": "assets/models/eval_mlp-g2-l.json",
+          "architecture": [
+            582,
+            128,
+            64,
+            32,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "family": "ismcts",
+      "generation": 1,
+      "experiment": "EXP-007",
+      "status": "experimental",
+      "teacher": "H",
+      "search": "IS-v2",
+      "depth": 2,
+      "quiescence": false,
+      "iterations": 600,
+      "budget_ms": null,
+      "exploration": 0.15,
+      "folder": "research/generations/ismcts/g01",
+      "weights": [
+        {
+          "id": "ismcts-g1-s",
+          "path": "research/generations/ismcts/g01/eval_mlp-ismcts-g1-s.json",
+          "architecture": [
+            582,
+            32,
+            1
+          ],
+          "sha256": "7518ed5507f8d0ee05a0a7c525e207f5c89e553e050f0016b4fb97cea396fa3a"
+        },
+        {
+          "id": "ismcts-g1-l",
+          "path": "research/generations/ismcts/g01/eval_mlp-ismcts-g1-l.json",
+          "architecture": [
+            582,
+            128,
+            64,
+            32,
+            1
+          ],
+          "sha256": "58fcb95629e5c0239207e00c733f3e87c9a58bb5ea03aff9dd64dd74cf239c77"
+        }
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "EXP-001",
+      "title": "Minimax G1 : entraînement et tournoi",
+      "status": "completed",
+      "run": 51897300812,
+      "games": 100000,
+      "artifact": {
+        "id": 17893472647,
+        "name": "mindbug-eval-v4-comparison"
+      },
+      "folder": "research/generations/minimax/g01",
+      "scope": "100000 parties d'entraînement ; 1600 parties de tournoi",
+      "sources": [
+        "tool/lab/generate.dart",
+        "tool/lab/train.py",
+        "tool/lab/tournament.dart"
+      ],
+      "note": "Données observées V4 ; G1 historique."
+    },
+    {
+      "id": "EXP-002",
+      "title": "Optimisation du moteur et de Minimax",
+      "status": "completed",
+      "run": 51939287970,
+      "scope": "33 positions, AOT ; P4/P5",
+      "sources": [
+        "RESULTS.md"
+      ],
+      "note": "Conserver les scores et les temps avant/après ; le rapport historique documente la mesure."
+    },
+    {
+      "id": "EXP-003",
+      "title": "Quiescence : étude contrôlée",
+      "status": "completed",
+      "run": 51979448259,
+      "games": 4000,
+      "artifact": {
+        "id": 17928260735,
+        "name": "quiescence-study-report"
+      },
+      "folder": "research/experiments/EXP-003",
+      "sources": [
+        "tool/quiescence_study.dart",
+        "tool/analyze_quiescence_study.py",
+        "tool/QUIESCENCE_STUDY.md"
+      ],
+      "note": "Temps égal 250 ms ; P5 nominal, écarts de protocole à signaler."
+    },
+    {
+      "id": "EXP-004",
+      "title": "Minimax G2 : entraînement et tournoi",
+      "status": "completed",
+      "run": 52015818540,
+      "games": 100000,
+      "artifact": {
+        "id": 17953217062,
+        "name": "generation2-complete-report"
+      },
+      "folder": "research/generations/minimax/g02",
+      "scope": "100000 parties d'entraînement ; 1600 parties de comparaison",
+      "sources": [
+        "tool/selfplay_q/generate.dart",
+        "tool/selfplay_q/merge.py",
+        "tool/lab/train.py"
+      ],
+      "note": "G1-S professeur ; 2 mondes, P5+Q, 10% aléatoire."
+    },
+    {
+      "id": "EXP-005",
+      "title": "Elo des évaluations Minimax",
+      "status": "completed",
+      "run": 52107079277,
+      "games": 24000,
+      "artifact": {
+        "id": 17978840509,
+        "name": "elo-evaluators-report"
+      },
+      "folder": "research/experiments/EXP-005",
+      "ref": "7e89e4c63bf4d8fdd338c3e5df506c024071ba48",
+      "sources": [
+        "tool/elo_tournament/play.dart",
+        "tool/elo_tournament/report.py"
+      ],
+      "note": "Échelles indépendantes P1/P1Q/P5/P5Q ; P5Q descriptif."
+    },
+    {
+      "id": "EXP-006",
+      "title": "ISMCTS sans rollout contre Minimax G2-S",
+      "status": "completed",
+      "run": 52136921820,
+      "games": 1200,
+      "artifact": {
+        "id": 17986539471,
+        "name": "ismcts-leaf-report"
+      },
+      "folder": "research/experiments/EXP-006",
+      "ref": "cd8a6f0d34212a2d965590632ae621402db3e70c",
+      "sources": [
+        "tool/ismcts_leaf_study.dart",
+        "tool/report_ismcts_leaf.py"
+      ],
+      "note": "50/250 ms et P5 nominal, Q activée ; même réseau G2-S."
+    },
+    {
+      "id": "EXP-007",
+      "title": "ISMCTS G1 : entraînement indépendant",
+      "status": "completed",
+      "run": 52142932004,
+      "games": 100000,
+      "artifact": {
+        "id": 17992104006,
+        "name": "ismcts-g1-models"
+      },
+      "folder": "research/generations/ismcts/g01",
+      "ref": "f1e68383da90d9c367ca75dace0167938ee3434d",
+      "sources": [
+        "tool/ismcts_g1/generate.dart",
+        "tool/ismcts_g1/merge.py",
+        "tool/lab/train.py"
+      ],
+      "note": "H, P2 sans Q, 600 itérations, 15% aléatoire ; pas de promotion dans l'application."
+    },
+    {
+      "id": "EXP-008",
+      "title": "Tournoi croisé G1 : huit agents",
+      "status": "queued",
+      "run": 52161816464,
+      "games_planned": 22400,
+      "folder": "research/experiments/EXP-008",
+      "ref": "08b8bb8c837d4d57f1d1afc04d703032f1aaa199",
+      "sources": [
+        "tool/ismcts_g1/cross.dart",
+        "tool/ismcts_g1/report_cross.py"
+      ],
+      "note": "État au moment de la migration ; le rapport reste à importer, 28 paires d'agents par protocole."
+    },
+    {
+      "id": "EXP-009",
+      "title": "ISMCTS G2 : entraînement indépendant",
+      "status": "planned",
+      "folder": "research/generations/ismcts/g02",
+      "note": "Professeur ISMCTS G1 à sélectionner après EXP-008 ; protocole non fixé."
+    },
+    {
+      "id": "EXP-010",
+      "title": "Capture tour 7 : G1/G2 à P5",
+      "status": "completed",
+      "run": 52127864595,
+      "artifact": {
+        "id": 17983940053,
+        "name": "mindbug-screenshot-benchmark"
+      },
+      "folder": "research/experiments/EXP-010",
+      "ref": "screenshot-g2-comparison",
+      "scope": "24 reconstructions, 4 modèles × Q/non-Q",
+      "note": "Position reconstruite ; pas de conclusion sur une position réelle exacte."
+    },
+    {
+      "id": "EXP-011",
+      "title": "Capture tour 7 : horizons P1 à P9",
+      "status": "completed",
+      "run": 52129811051,
+      "artifact": {
+        "id": 17984790440,
+        "name": "mindbug-depth-report"
+      },
+      "folder": "research/experiments/EXP-011",
+      "ref": "bf54d2409a2aa237f70ba736f88b060a8adc4500",
+      "scope": "960 analyses, 24 reconstructions",
+      "note": "Consulter les profondeurs effectivement terminées."
+    },
+    {
+      "id": "EXP-012",
+      "title": "Drones olive : P15/P25 et résurrection",
+      "status": "completed",
+      "run": 52132386509,
+      "artifact": {
+        "id": 17989067517,
+        "name": "drone-p25-report"
+      },
+      "folder": "research/experiments/EXP-012",
+      "ref": "9d6819343ea054b8c5f47049c85536815221696f",
+      "scope": "48 analyses prévues",
+      "note": "Succès du workflow ne garantit pas P25 ; seuls horizons terminés font foi ; ligne forcée conditionnelle."
+    }
+  ]
+}
