@@ -1,0 +1,67 @@
+name: IA - PUCT reuse world
+on:
+  push:
+    branches: [ismcts-puct-reuse-world]
+    paths:
+      - '.github/workflows/ismcts-puct-reuse.yml'
+      - 'tool/ismcts_puct_reuse/**'
+      - 'lib/ai/search.dart'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/ismcts_puct_reuse/compare.dart -o /tmp/puct
+      - run: |
+          /tmp/puct 4 smoke
+          /tmp/puct 5 smoke
+          /tmp/puct 7 smoke
+          /tmp/puct 9 smoke
+  compare:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/ismcts_puct_reuse/compare.dart -o /tmp/puct
+      - run: /tmp/puct ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reuse-part-${{ matrix.job }}
+          path: reuse_*.json
+          if-no-files-found: error
+          retention-days: 14
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reuse-part-*
+          path: reuse_parts
+      - run: python3 tool/ismcts_puct_reuse/report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: puct-reuse-report
+          path: puct-reuse-report.json
+          retention-days: 90

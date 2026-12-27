@@ -1,0 +1,7 @@
+# PUCT reuse-world experiment
+
+Five agents, 50 ms/decision, G2-S value model, no Q, depth cap 25, same V4 rotation, same 200 paired seeds as the preceding PUCT tournament, both seats, 4000 games. UCT and Minimax are unchanged, as is PUCT-extra2 (two separate acting-player determinizations per new information set).
+
+PUCT-reuse1 and PUCT-reuse2 sample only once per simulation at the root, like UCT. They estimate successor values in that same simulation world, from the acting player's perspective, after selecting the current action. Prior samples are committed only after the iteration completes. The first visit is uniform, and future visits use softmax of mean successor logits (temperature .35) from one or two completed visits respectively, with cpuct 1.35. No new sample at a node; cached priors remain shared across worlds. Delaying prior publication avoids choosing the current action using its own hidden draw outcome, but conditioning on previous visits and root-sampling strategy fusion remain limitations. Reuse1 reduces prior evaluations; reuse2 tests the same maximum sample count as extra2, without additional world generation. The comparison is between complete algorithms, not an isolated timing microbenchmark.
+
+Primary contrasts reuse1/reuse2 vs extra2, then versus Minimax; UCT as reference. Direct paired bootstrap 95% CIs, Elo centered 1000 per tournament, actual search cost, depth, simulations and prior evaluations. Same seed and hidden-state invariance smoke, full round robin. No auto-promotion, Android changes, or neural training.

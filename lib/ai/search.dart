@@ -639,3 +639,113 @@ class SearchJob{
   }
   return (result:SearchResult(best,value,nodes,maxDepth,guided?'Leaf PUCT guided':'Leaf PUCT uniform',quiescenceNodes:qNodes),iterations:iterations,depthSum:depthSum,priorEvaluations:priorEvaluations);
 }
+
+/// PUCT with lagged priors estimated using the existing simulation world.
+({SearchResult result,int iterations,int depthSum,int priorEvaluations}) leafPuctReuse(SearchRequest r,{int maxIterations=1000000,double cpuct=1.35,double temperature=.35,int priorVisits=2}){
+  if(r.quiescence||r.depth<1||temperature<=0||priorVisits<1||cpuct<=0)throw ArgumentError('Invalid PUCT experiment configuration');
+  final priorSums=<String,Map<String,double>>{};
+  final priorCounts=<String,Map<String,int>>{};
+  final priorSamples=<String,int>{};
+  final priors=<String,Map<String,double>>{};
+  int priorEvaluations=0;
+  final obs=r.observation!,random=Random(r.seed),watch=Stopwatch()..start();
+  final roots=obs.legal;
+  if(roots.isEmpty)throw StateError('No legal action');
+  final tree=<String,Map<String,_Arm>>{};
+  int iterations=0,nodes=0,qNodes=0,maxDepth=0,depthSum=0;
+  String? rootKey;
+  final rootMoveKeys=<Move,String>{};
+  searchLoop: while(iterations<maxIterations&&nodes<1000000&&(r.millis==null||watch.elapsedMilliseconds<r.millis!)){
+    final g=obs.sample(random);
+    rootKey??=informationKey(g,g.actor);
+    for(final m in roots){rootMoveKeys[m]=informationMove(g,m);}
+    final path=<_Arm>[];
+    final pending=<String,Map<String,double>>{};
+    for(int ply=0;ply<r.depth&&g.winner<0&&nodes<1000000;ply++){
+      final moves=g.legal();if(moves.isEmpty)break;
+      final key=informationKey(g,g.actor);
+      final node=tree.putIfAbsent(key,()=>{});
+      final choices=<String,Move>{};
+      for(final m in moves){choices.putIfAbsent(informationMove(g,m),()=>m);}
+      for(final k in choices.keys){node.putIfAbsent(k,()=>_Arm()).available++;}
+      final sign=g.actor==r.player?1.0:-1.0;
+      // Only priors from completed earlier simulations can affect selection.
+      // No new determinization, and no look-ahead on this world's outcomes
+      // before selecting an action.
+      final prior=priors[key];
+      final mass=choices.keys.fold<double>(0,(sum,k)=>sum+(prior?[k]??0));
+      final visits=choices.keys.fold<int>(0,(sum,k)=>sum+node[k]!.visits);
+      double best=double.negativeInfinity;
+      String chosen=choices.keys.first;
+      // Random tie-breaking avoids a systematic first-action advantage.
+      final order=choices.keys.toList()..shuffle(random);
+      for(final k in order){
+        final a=node[k]!;
+        final q=a.visits==0?0.0:sign*a.total/a.visits;
+        final p=mass>0?(prior?[k]??0)/mass:1/choices.length;
+        final value=q+cpuct*p*sqrt(max(1,visits))/(1+a.visits);
+        if(value>best){best=value;chosen=k;}
+      }
+      // Gather a prior sample AFTER selection, using this iteration's
+      // already sampled world, from the acting player's perspective.
+      // Publish it only after the whole iteration finishes.
+      if(choices.length>1&&(priorSamples[key]??0)<priorVisits&&!pending.containsKey(key)){
+        final actor=g.actor;
+        final PositionScore evaluateChild=r.model?.score??heuristicScore;
+        final logits=<String,double>{};
+        for(final e in choices.entries){
+          if(r.millis!=null&&watch.elapsedMilliseconds>=r.millis!)break searchLoop;
+          logits[e.key]=evaluateChild(g.afterLegal(e.value),actor);
+          priorEvaluations++;
+        }
+        pending[key]=logits;
+      }
+      final arm=node[chosen]!;
+      path.add(arm);nodes++;
+      g.applyLegal(choices[chosen]!);
+      // First visit: evaluate immediately, without a random rollout.
+      if(arm.visits==0)break;
+      if((r.millis!=null&&watch.elapsedMilliseconds>=r.millis!))break;
+    }
+    if(path.isEmpty)break;
+    if(r.millis!=null&&watch.elapsedMilliseconds>=r.millis!)break;
+    final PositionScore score=r.model?.score??heuristicScore;
+    double value;
+    try{
+      if(r.quiescence){
+        value=_quiesce(g,r.player,score,double.negativeInfinity,double.infinity,(){
+          nodes++;
+          if(nodes>1000000||(r.millis!=null&&watch.elapsedMilliseconds>=r.millis!))throw _Timeout();
+        },()=>qNodes++);
+      }else{value=score(g,r.player);}
+    }on _Timeout{break;}
+    for(final a in path){a.visits++;a.total+=value;}
+    // Mean logits per action across the first K completed visits to this
+    // information set; softmax over those running estimates.
+    for(final entry in pending.entries){
+      final key=entry.key;
+      final sums=priorSums.putIfAbsent(key,()=>{});
+      final counts=priorCounts.putIfAbsent(key,()=>{});
+      for(final e in entry.value.entries){
+        sums[e.key]=(sums[e.key]??0)+e.value;
+        counts[e.key]=(counts[e.key]??0)+1;
+      }
+      priorSamples[key]=(priorSamples[key]??0)+1;
+      final means=sums.map((k,v)=>MapEntry(k,v/counts[k]!));
+      final highest=means.values.reduce(max);
+      final weights=means.map((k,v)=>MapEntry(k,exp((v-highest)/temperature)));
+      final total=weights.values.reduce((a,b)=>a+b);
+      priors[key]=weights.map((k,v)=>MapEntry(k,v/total));
+    }
+    iterations++;
+    depthSum+=path.length;
+    maxDepth=max(maxDepth,path.length);
+  }
+  final root=iterations==0?null:tree[rootKey];
+  Move best=roots.first;int count=-1;double value=0;
+  for(final m in roots){
+    final arm=root?[rootMoveKeys[m]];
+    if(arm!=null&&arm.visits>0&&arm.visits>count){count=arm.visits;best=m;value=arm.total/max(1,arm.visits);}
+  }
+  return (result:SearchResult(best,value,nodes,maxDepth,'Leaf PUCT reuse $priorVisits',quiescenceNodes:qNodes),iterations:iterations,depthSum:depthSum,priorEvaluations:priorEvaluations);
+}
