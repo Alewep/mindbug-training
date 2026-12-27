@@ -1,0 +1,87 @@
+name: IA - Tournoi croise G1 Minimax ISMCTS
+on:
+  push:
+    branches: [ismcts-g1-cross-tournament]
+    paths:
+      - '.github/workflows/ismcts-g1-cross.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ismcts-g1-models
+          run-id: 52142932004
+          github-token: ${{ github.token }}
+          path: ismcts_weights
+      - run: |
+          cd ismcts_weights
+          echo '7518ed5507f8d0ee05a0a7c525e207f5c89e553e050f0016b4fb97cea396fa3a  eval_mlp-ismcts-g1-s.json' | sha256sum -c -
+          echo '58fcb95629e5c0239207e00c733f3e87c9a58bb5ea03aff9dd64dd74cf239c77  eval_mlp-ismcts-g1-l.json' | sha256sum -c -
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/ismcts_g1/cross.dart -o /tmp/cross
+      - run: |
+          /tmp/cross 0 smoke
+          /tmp/cross 6 smoke
+          /tmp/cross 27 smoke
+          /tmp/cross 34 smoke
+  compare:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ismcts-g1-models
+          run-id: 52142932004
+          github-token: ${{ github.token }}
+          path: ismcts_weights
+      - run: |
+          cd ismcts_weights
+          echo '7518ed5507f8d0ee05a0a7c525e207f5c89e553e050f0016b4fb97cea396fa3a  eval_mlp-ismcts-g1-s.json' | sha256sum -c -
+          echo '58fcb95629e5c0239207e00c733f3e87c9a58bb5ea03aff9dd64dd74cf239c77  eval_mlp-ismcts-g1-l.json' | sha256sum -c -
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/ismcts_g1/cross.dart -o /tmp/cross
+      - run: /tmp/cross ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cross-g1-${{ matrix.job }}
+          path: cross_*.json
+          if-no-files-found: error
+          retention-days: 14
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cross-g1-*
+          path: cross_parts
+      - run: python3 tool/ismcts_g1/report_cross.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: g1-cross-report
+          path: g1-cross-report.json
+          retention-days: 90
