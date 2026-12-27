@@ -23,13 +23,21 @@ void main(){
     await tester.pumpWidget(const MaterialApp(home:TrainingMenu()));
     await tester.pumpAndSettle();
     expect(find.text('[582, 32, 1]'),findsOneWidget);
+    expect(find.text(ModelStore.instance.models.containsKey(ModelStore.preferredId)?'MLP-G2-S':'MLP-G1-S'),findsOneWidget);
+    final q=find.byKey(const ValueKey('quiescence-toggle'));
+    await tester.ensureVisible(q);
+    expect(tester.widget<SwitchListTile>(q).value,isFalse);
+    await tester.tap(q);await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(q).value,isTrue);
+    await tester.ensureVisible(find.byKey(const ValueKey('ai-network')));
     expect(find.byType(TextFormField),findsNWidgets(2));
     await tester.tap(find.byKey(const ValueKey('ai-network')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('[582, 128, 64, 32, 1]').last);
+    await tester.tap(find.text('MLP-G1-L').last);
     await tester.pumpAndSettle();
     expect(find.text('[582, 128, 64, 32, 1]'),findsOneWidget);
     final depth=find.byKey(const ValueKey('ai-depth')),time=find.byKey(const ValueKey('ai-time'));
+    await tester.ensureVisible(depth);
     await tester.enterText(depth,'26');
     await tester.enterText(time,'61');
     await tester.pumpAndSettle();
@@ -45,12 +53,14 @@ void main(){
     expect(tester.state<FormState>(find.byType(Form)).validate(),isFalse);
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('ai-method')));
     await tester.tap(find.byKey(const ValueKey('ai-method')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Deux joueurs').last);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('ai-network')),findsNothing);
     expect(find.byType(TextFormField),findsNothing);
+    expect(q,findsNothing);
     expect(tester.takeException(),isNull);
   });
   test('Portrait board grows cards into spare height while keeping five fixed slots',(){
