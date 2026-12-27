@@ -14,7 +14,8 @@
 | 0.10.8–0.10.9 | Optimisation moteur/IA, interface compacte |
 | 0.11.0–0.11.1 | Mode analyse et revue guidée |
 | 0.11.2 | Quiescence expérimentale |
-| **0.11.3** | Nomenclature MLP, génération 2, quiescence configurable |
+| 0.11.3 | Nomenclature MLP, génération 2, quiescence configurable |
+| **0.11.4** | Presets d’entraînement, temps optionnel, reset et Elo |
 
 ## Priorités actuelles
 
