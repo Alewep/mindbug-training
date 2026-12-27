@@ -1,7 +1,7 @@
-name: IA - Drones olive G1 vs G2
+name: IA - Drones olive G2 P1 à P9
 on:
   push:
-    branches: [screenshot-g2-comparison]
+    branches: [screenshot-g2-depth9]
     paths:
       - 'tool/benchmark_screenshot.dart'
       - '.github/workflows/screenshot-benchmark.yml'
@@ -11,7 +11,12 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [mlp-g2-s, mlp-g2-l]
+        q: ['0', '1']
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -20,9 +25,9 @@ jobs:
           channel: stable
       - run: flutter pub get
       - run: dart compile exe tool/benchmark_screenshot.dart -o /tmp/screenshot
-      - run: /tmp/screenshot
+      - run: /tmp/screenshot ${{ matrix.model }} ${{ matrix.q }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mindbug-screenshot-benchmark
+          name: screenshot-depth9-${{ matrix.model }}-q${{ matrix.q }}
           path: screenshot_benchmark.json
