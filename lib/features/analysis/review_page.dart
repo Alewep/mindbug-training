@@ -77,7 +77,8 @@ class ReviewPage extends StatefulWidget {
   final List<ReviewDecision> decisions;
   final NeuralModel? model;
   final int winner,depth,millis;
-  const ReviewPage({super.key,required this.decisions,required this.model,required this.winner,this.depth=4,this.millis=1000});
+  final bool quiescence;
+  const ReviewPage({super.key,required this.decisions,required this.model,required this.winner,this.depth=4,this.millis=1000,this.quiescence=true});
   @override State<ReviewPage> createState()=>_ReviewPageState();
 }
 class _ReviewPageState extends State<ReviewPage>{
@@ -99,7 +100,7 @@ class _ReviewPageState extends State<ReviewPage>{
         if(d.analysis!=null)continue;
         final worker=AnalysisJob();job=worker;
         final a=await worker.run(AnalysisRequest(d.observation,model:widget.model,
-          depth:widget.depth,millis:widget.millis,seed:i+17031));
+          depth:widget.depth,millis:widget.millis,seed:i+17031,quiescence:widget.quiescence));
         if(!mounted||id!=ticket)return;
         setState(()=>d.analysis=a);
       }
@@ -195,7 +196,7 @@ class _ReviewPageState extends State<ReviewPage>{
                 Expanded(child:OutlinedButton(key:const ValueKey('review-alternatives'),onPressed:()=>alternatives(d,a),
                   child:Text(tr('Alternatives','Alternatives')))),
               ]),
-              Text(tr('P${a.depth} + Q · ${a.worlds} scénarios · ${a.neural?"Victoire estimée":"Indice heuristique"}','D${a.depth} + Q · ${a.worlds} worlds · ${a.neural?"Estimated win chance":"Heuristic index"}'),
+              Text(tr('P${a.depth}${widget.quiescence?"+Q":""} · ${a.worlds} scénarios · ${a.neural?"Victoire estimée":"Indice heuristique"}','D${a.depth}${widget.quiescence?"+Q":""} · ${a.worlds} worlds · ${a.neural?"Estimated win chance":"Heuristic index"}'),
                 style:Theme.of(context).textTheme.bodySmall),
               if(q==MoveQuality.brilliant)Text(tr('Une recherche plus profonde révèle un coup nettement supérieur, sous-estimé à P1.','Deeper search reveals a substantially better move underestimated at D1.'),
                 style:Theme.of(context).textTheme.bodySmall),
