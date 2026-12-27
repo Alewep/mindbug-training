@@ -179,7 +179,12 @@
       "sources": [
         "RESULTS.md"
       ],
-      "note": "Conserver les scores et les temps avant/après ; le rapport historique documente la mesure."
+      "note": "Conserver les scores et les temps avant/après ; le rapport historique documente la mesure.",
+      "artifact": {
+        "id": 17908309798,
+        "name": "mindbug-search-benchmark-v0108"
+      },
+      "folder": "research/experiments/EXP-002"
     },
     {
       "id": "EXP-003",
@@ -304,7 +309,7 @@
         "name": "mindbug-screenshot-benchmark"
       },
       "folder": "research/experiments/EXP-010",
-      "ref": "screenshot-g2-comparison",
+      "ref": "b8e34612b95276ce3e0a38f771cdf60ebdcbd93f",
       "scope": "24 reconstructions, 4 modèles × Q/non-Q",
       "note": "Position reconstruite ; pas de conclusion sur une position réelle exacte."
     },
