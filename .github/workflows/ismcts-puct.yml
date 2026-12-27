@@ -1,0 +1,66 @@
+name: IA - PUCT G2-S experiment
+on:
+  push:
+    branches: [ismcts-puct-experiment]
+    paths:
+      - '.github/workflows/ismcts-puct.yml'
+      - 'tool/ismcts_puct/**'
+      - 'lib/ai/search.dart'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/ismcts_puct/compare.dart -o /tmp/puct
+      - run: |
+          /tmp/puct 0 smoke
+          /tmp/puct 1 smoke
+          /tmp/puct 4 smoke
+  compare:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/ismcts_puct/compare.dart -o /tmp/puct
+      - run: /tmp/puct ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: puct-part-${{ matrix.job }}
+          path: puct_*.json
+          if-no-files-found: error
+          retention-days: 14
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: puct-part-*
+          path: puct_parts
+      - run: python3 tool/ismcts_puct/report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: puct-report
+          path: puct-report.json
+          retention-days: 90

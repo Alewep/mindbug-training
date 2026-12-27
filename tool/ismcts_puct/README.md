@@ -1,0 +1,7 @@
+# PUCT experiment (offline only)
+
+Four agents share the existing Minimax G2-S value model, same observed V4 pool, 50 ms/decision, horizon cap 25, no quiescence. Round robin, 200 paired seeds per matchup, swapped seats, 2400 games. No new training or Android changes. UCT uses unchanged leafIsmcts; Minimax uses two sampled worlds.
+
+PUCT-uniform isolates the selection formula; PUCT-G2-S estimates action priors by averaging successor values in two fresh worlds sampled from the acting player's own observation, then softmax (temperature 0.35); cached per information key. Values evaluated from the acting player's perspective. Exploration coefficient 1.35, zero initial Q, random tie-breaking, visit-based final choice. Prior evaluations share the search clock and are reported separately from traversed nodes. Root sampling still has the existing strategy-fusion/conditioning limitations. The uniform control also differs from UCT in tie-breaking and initial exploration. No policy head, no claim of equal compute at fixed iteration count.
+
+Primary contrast guided vs UCT at equal nominal time; guided vs uniform isolates the value-based prior. Minimax is a reference. Report paired bootstrap 95% intervals, Elo centered 1000 only if all games complete, search times, depth, iterations, prior evaluations and fallbacks. Incomplete games are never treated as losses. Smoke test precedes the experiment. No auto-promotion.

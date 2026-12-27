@@ -539,3 +539,103 @@ class SearchJob{
   }
   return (result:SearchResult(best,value,nodes,maxDepth,r.quiescence?'Leaf ISMCTS + Q':'Leaf ISMCTS',quiescenceNodes:qNodes),iterations:iterations,depthSum:depthSum);
 }
+
+/// Experimental value-guided PUCT for the offline comparison.
+({SearchResult result,int iterations,int depthSum,int priorEvaluations}) leafPuct(SearchRequest r,{bool guided=true,int maxIterations=1000000,double cpuct=1.35,double temperature=.35,int priorWorlds=2}){
+  if(r.quiescence||r.depth<1||temperature<=0||priorWorlds<1||cpuct<=0)throw ArgumentError('Invalid PUCT experiment configuration');
+  final priorRng=Random(r.seed^0x2a741);
+  final priors=<String,Map<String,double>>{};
+  int priorEvaluations=0;
+  final obs=r.observation!,random=Random(r.seed),watch=Stopwatch()..start();
+  final roots=obs.legal;
+  if(roots.isEmpty)throw StateError('No legal action');
+  final tree=<String,Map<String,_Arm>>{};
+  int iterations=0,nodes=0,qNodes=0,maxDepth=0,depthSum=0;
+  String? rootKey;
+  final rootMoveKeys=<Move,String>{};
+  searchLoop: while(iterations<maxIterations&&nodes<1000000&&(r.millis==null||watch.elapsedMilliseconds<r.millis!)){
+    final g=obs.sample(random);
+    rootKey??=informationKey(g,g.actor);
+    for(final m in roots){rootMoveKeys[m]=informationMove(g,m);}
+    final path=<_Arm>[];
+    for(int ply=0;ply<r.depth&&g.winner<0&&nodes<1000000;ply++){
+      final moves=g.legal();if(moves.isEmpty)break;
+      final key=informationKey(g,g.actor);
+      final node=tree.putIfAbsent(key,()=>{});
+      final choices=<String,Move>{};
+      for(final m in moves){choices.putIfAbsent(informationMove(g,m),()=>m);}
+      for(final k in choices.keys){node.putIfAbsent(k,()=>_Arm()).available++;}
+      final sign=g.actor==r.player?1.0:-1.0;
+      // Compute a prior once per information set, from the acting player's
+      // observation, not the root player's private cards or sampled true state.
+      var prior=priors[key];
+      if(prior==null){
+        final logits={for(final k in choices.keys)k:0.0};
+        if(guided&&choices.length>1){
+          final actor=g.actor, actorObs=GameObservation.fromGame(g,actor);
+          final PositionScore evaluateChild=r.model?.score??heuristicScore;
+          for(int w=0;w<priorWorlds;w++){
+            if(r.millis!=null&&watch.elapsedMilliseconds>=r.millis!)break searchLoop;
+            final world=actorObs.sample(priorRng);
+            final legal=<String,Move>{};
+            for(final m in world.legal()){legal.putIfAbsent(informationMove(world,m),()=>m);}
+            for(final k in choices.keys){
+              if(r.millis!=null&&watch.elapsedMilliseconds>=r.millis!)break searchLoop;
+              final move=legal[k];
+              if(move==null)throw StateError('Inconsistent PUCT information set');
+              logits[k]=logits[k]!+evaluateChild(world.afterLegal(move),actor)/priorWorlds;
+              priorEvaluations++;
+            }
+          }
+        }
+        final highest=logits.values.reduce(max);
+        final weights=logits.map((k,v)=>MapEntry(k,exp((v-highest)/temperature)));
+        final total=weights.values.reduce((a,b)=>a+b);
+        prior=weights.map((k,v)=>MapEntry(k,v/total));
+        priors[key]=prior;
+      }
+      final mass=choices.keys.fold<double>(0,(sum,k)=>sum+(prior![k]??0));
+      final visits=choices.keys.fold<int>(0,(sum,k)=>sum+node[k]!.visits);
+      double best=double.negativeInfinity;
+      String chosen=choices.keys.first;
+      // Random tie-breaking avoids a systematic first-action advantage.
+      final order=choices.keys.toList()..shuffle(random);
+      for(final k in order){
+        final a=node[k]!;
+        final q=a.visits==0?0.0:sign*a.total/a.visits;
+        final p=mass>0?(prior[k]??0)/mass:1/choices.length;
+        final value=q+cpuct*p*sqrt(max(1,visits))/(1+a.visits);
+        if(value>best){best=value;chosen=k;}
+      }
+      final arm=node[chosen]!;
+      path.add(arm);nodes++;
+      g.applyLegal(choices[chosen]!);
+      // First visit: evaluate immediately, without a random rollout.
+      if(arm.visits==0)break;
+      if((r.millis!=null&&watch.elapsedMilliseconds>=r.millis!))break;
+    }
+    if(path.isEmpty)break;
+    if(r.millis!=null&&watch.elapsedMilliseconds>=r.millis!)break;
+    final PositionScore score=r.model?.score??heuristicScore;
+    double value;
+    try{
+      if(r.quiescence){
+        value=_quiesce(g,r.player,score,double.negativeInfinity,double.infinity,(){
+          nodes++;
+          if(nodes>1000000||(r.millis!=null&&watch.elapsedMilliseconds>=r.millis!))throw _Timeout();
+        },()=>qNodes++);
+      }else{value=score(g,r.player);}
+    }on _Timeout{break;}
+    for(final a in path){a.visits++;a.total+=value;}
+    iterations++;
+    depthSum+=path.length;
+    maxDepth=max(maxDepth,path.length);
+  }
+  final root=iterations==0?null:tree[rootKey];
+  Move best=roots.first;int count=-1;double value=0;
+  for(final m in roots){
+    final arm=root?[rootMoveKeys[m]];
+    if(arm!=null&&arm.visits>0&&arm.visits>count){count=arm.visits;best=m;value=arm.total/max(1,arm.visits);}
+  }
+  return (result:SearchResult(best,value,nodes,maxDepth,guided?'Leaf PUCT guided':'Leaf PUCT uniform',quiescenceNodes:qNodes),iterations:iterations,depthSum:depthSum,priorEvaluations:priorEvaluations);
+}
