@@ -34,7 +34,7 @@ files=glob.glob("elo_parts/**/match_*.json",recursive=True)
 assert len(files)==60,len(files)
 reports={r["job"]:r for f in files for r in [json.loads(Path(f).read_text())]}
 assert set(reports)==set(range(60))
-out={"names":NAMES,"pairs_per_match":P,"worlds":2,"budget_ms":10000,
+out={"names":NAMES,"pairs_per_match":P,"worlds":2,"budget_ms":None,
      "rating_method":"Bradley-Terry logistic fit, Random=0, Gaussian ridge .01 in log-odds space",
      "confidence_method":"2000 bootstrap resamples of common deal IDs across all 15 matches per configuration",
      "configurations":[]}
@@ -47,7 +47,7 @@ for m,mode in enumerate(MODES):
     for k,(a,b) in enumerate(MATCHES):
         r=reports[m*15+k]
         assert (r["mode"],r["a"],r["b"])==(mode,NAMES[a],NAMES[b])
-        assert r["pairs"]==P and r["worlds"]==2 and r["budget_ms"]==10000
+        assert r["pairs"]==P and r["worlds"]==2 and r["budget_ms"] is None
         assert r["depth"]==(1 if mode.startswith("P1") else 5) and r["quiescence"]==mode.endswith("+Q")
         assert len(r["games"])==2*P
         seen=set(); wins=losses=draws=capped=0
