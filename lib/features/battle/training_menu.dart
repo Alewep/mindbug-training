@@ -13,7 +13,8 @@ class TrainingMenu extends StatefulWidget {
 }
 class _TrainingMenuState extends State<TrainingMenu>{
   AiMode mode=AiMode.sampled;
-  String evaluator='small';
+  String evaluator=ModelStore.preferredId;
+  bool quiescence=false;
   bool coaching=false;
   final depth=TextEditingController(text:'5');
   final seconds=TextEditingController(text:'2');
@@ -36,7 +37,7 @@ class _TrainingMenuState extends State<TrainingMenu>{
       validator:(v)=>range(v,min,max),autovalidateMode:AutovalidateMode.onUserInteraction);
   @override Widget build(BuildContext context)=>ListenableBuilder(listenable:store,builder:(context,_){
     final data=store.data,r=store.selected,models=ModelStore.instance.compatible(store.data,store.selected);
-    final chosen=models.containsKey(evaluator)?evaluator:'heuristic';
+    final chosen=evaluator=='heuristic'||models.containsKey(evaluator)?evaluator:models.containsKey('small')?'small':'heuristic';
     final supported=r?.copies.entries.where((e)=>Game.supports(data!.cards[e.key]!)).toList()??const <MapEntry<String,int>>[];
     final count=supported.fold<int>(0,(n,e)=>n+e.value);
     final exact=r?.complete==true&&supported.length==r?.copies.length;
@@ -64,12 +65,13 @@ class _TrainingMenuState extends State<TrainingMenu>{
             if(usesSearch)...[
               const SizedBox(height:16),
               DropdownButtonFormField<String>(
-                key:const ValueKey('ai-network'),value:chosen,isExpanded:true,decoration:field(tr('Réseau','Network')),
+                key:const ValueKey('ai-network'),value:chosen,isExpanded:true,decoration:field(tr('Évaluation','Evaluation')),
                 items:[
-                  DropdownMenuItem(value:'heuristic',child:Text(tr('Heuristique','Heuristic'))),
-                  for(final id in ['small','deep'])if(models.containsKey(id))
-                    DropdownMenuItem(value:id,child:Text('[${models[id]!.arch.join(", ")}]')),
+                  DropdownMenuItem(value:'heuristic',child:Text(tr('H · Heuristique','H · Heuristic'))),
+                  for(final id in ModelStore.labels.keys)if(models.containsKey(id))
+                    DropdownMenuItem(value:id,child:Text(ModelStore.label(id))),
                 ],onChanged:(v)=>setState(()=>evaluator=v!)),
+              if(chosen!='heuristic')Padding(padding:const EdgeInsets.only(top:6),child:Text('[${models[chosen]!.arch.join(", ")}]',style:Theme.of(context).textTheme.bodySmall)),
               if(models.isEmpty)Padding(padding:const EdgeInsets.only(top:6),
                 child:Text(tr('Aucun réseau compatible.','No compatible network.'),style:Theme.of(context).textTheme.bodySmall)),
               const SizedBox(height:16),
@@ -78,6 +80,7 @@ class _TrainingMenuState extends State<TrainingMenu>{
                 const SizedBox(width:12),
                 Expanded(child:number(seconds,'ai-time',tr('Temps max.','Max time'),1,60,unit:'s')),
               ]),
+              SwitchListTile(key:const ValueKey('quiescence-toggle'),contentPadding:EdgeInsets.zero,title:Text(tr('Quiescence','Quiescence')),value:quiescence,onChanged:(v)=>setState(()=>quiescence=v)),
             ],
             if(mode!=AiMode.local)...[
               const SizedBox(height:12),
@@ -99,7 +102,7 @@ class _TrainingMenuState extends State<TrainingMenu>{
                   final modelId=usesSearch?chosen:'heuristic';
                   final analysisEnabled=coaching&&selectedMode!=AiMode.local;
                   Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GamePage(game:game,mode:selectedMode,
-                    depth:selectedDepth,model:model,modelId:modelId,budgetMs:budget,coaching:analysisEnabled)));
+                    depth:selectedDepth,model:model,modelId:modelId,budgetMs:budget,coaching:analysisEnabled,quiescence:usesSearch&&quiescence)));
                 }catch(e){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}
               },child:Text(tr('Jouer','Play'))),
           ])),
