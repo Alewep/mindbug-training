@@ -10,7 +10,39 @@ class ModelStore{
   final Map<String,double> accuracy={};
   static const labels={'small':'MLP-G1-S','deep':'MLP-G1-L','mlp-g2-s':'MLP-G2-S','mlp-g2-l':'MLP-G2-L'};
   static String label(String id)=>id=='heuristic'?'H':labels[id]??id;
+  // Frozen tournament 52107079277, artifact 17978840509. Scores are
+  // sampled minimax, two worlds, random=0, observed V4 pool only.
+  // P5+Q is descriptive (47 incomplete searches), not strict fixed depth.
   static const preferredId='mlp-g2-s';
+  static const _generation={'small':1,'deep':1,'mlp-g2-s':2,'mlp-g2-l':2};
+  static int trainingDepth(String id)=>(_generation[id]??0)>=2?5:2;
+  static bool trainingQ(String id)=>(_generation[id]??0)>=2;
+  static const _ratings=<String,List<double>>{
+    'heuristic':[322.99,542.60,704.50,743.04],
+    'small':[667.54,812.59,916.60,981.43],
+    'deep':[681.49,818.84,927.48,965.72],
+    'mlp-g2-s':[641.05,902.03,1080.11,1188.79],
+    'mlp-g2-l':[668.31,927.03,1098.09,1178.90],
+  };
+  static double? elo(String id,int depth,bool q){
+    if(depth!=1&&depth!=5)return null;
+    return _ratings[id]?[(depth==1?0:2)+(q?1:0)];
+  }
+  static List<String> orderedIds(Iterable<String> available){
+    final ids=available.where(labels.containsKey).toList();
+    ids.sort((a,b){
+      final gen=_generation[b]!.compareTo(_generation[a]!);
+      if(gen!=0)return gen;
+      return (elo(b,5,trainingQ(b))??double.negativeInfinity)
+        .compareTo(elo(a,5,trainingQ(a))??double.negativeInfinity);
+    });
+    return [...ids,'heuristic'];
+  }
+  static String preferred(Iterable<String> available)=>orderedIds(available).first;
+  static bool ratedRotation(GameData? data,RotationDefinition? rotation){
+    if(data?.revision!=4||rotation?.id!='online_capture'||rotation?.revision!=4)return false;
+    return instance.models.values.any((m)=>m.compatible(data!.revision,rotation!.id,rotation.revision,rotation.copies));
+  }
   String? error;
   Future<void> initialize()async{
     models.clear();accuracy.clear();error=null;
