@@ -40,8 +40,8 @@ class ModelStore{
   }
   static String preferred(Iterable<String> available)=>orderedIds(available).first;
   static bool ratedRotation(GameData? data,RotationDefinition? rotation){
-    if(data?.revision!=4||rotation?.id!='online_capture'||rotation?.revision!=4)return false;
-    return instance.models.values.any((m)=>m.compatible(data!.revision,rotation!.id,rotation.revision,rotation.copies));
+    if(data==null||rotation==null||data.revision!=4||rotation.id!='online_capture'||rotation.revision!=4)return false;
+    return instance.models.values.any((m)=>m.compatible(data.revision,rotation.id,rotation.revision,rotation.copies));
   }
   String? error;
   Future<void> initialize()async{
