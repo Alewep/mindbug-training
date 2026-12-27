@@ -1,0 +1,75 @@
+name: IA - tournoi Elo P1 P5 avec et sans Q
+on:
+  push:
+    branches: [elo-evaluators-v1]
+    paths:
+      - '.github/workflows/elo-evaluators.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: elo-evaluators-v1
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/elo_tournament/play.dart -o /tmp/elo
+      - run: |
+          /tmp/elo 14 2
+          /tmp/elo 29 2
+          /tmp/elo 44 2
+          /tmp/elo 59 2
+  play:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        match: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/elo_tournament/play.dart -o /tmp/elo
+      - run: /tmp/elo ${{ matrix.match }} 200
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elo-match-${{ matrix.match }}
+          path: elo_out/match_*.json
+          if-no-files-found: error
+  report:
+    needs: play
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.2.6
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: elo-match-*
+          path: elo_parts
+      - run: python tool/elo_tournament/report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elo-evaluators-report
+          path: elo-report.json
+          if-no-files-found: error
