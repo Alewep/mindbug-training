@@ -1,0 +1,462 @@
+{
+  "dataset": {
+    "schema": 2,
+    "rules_version": "observed_v4_engine_1",
+    "data_revision": 4,
+    "rotation_id": "online_capture",
+    "rotation_revision": 4,
+    "pool": {
+      "apple_bot": 2,
+      "space_whale": 2,
+      "atomic_blueberry": 1,
+      "eighth_gardener": 1,
+      "klepto_veggies": 2,
+      "corn_missile": 1,
+      "grape_sentinel": 2,
+      "mutant_leeks": 2,
+      "olive_drones": 1,
+      "nut_astronaut": 1,
+      "bean_droid": 2,
+      "cyborg_onions": 1,
+      "bionic_cauliflower": 2,
+      "cinnamon_monk": 2,
+      "fig_guru": 1,
+      "kiwi": 1,
+      "melon_master": 2,
+      "peach_guardian": 1,
+      "unidentified_fruit": 1,
+      "pomegranate_grenade": 1,
+      "tuber_cthulhu": 2,
+      "psycho_romanesco": 1,
+      "plant_portal": 2,
+      "pot_trooper": 1,
+      "clockwork_orange": 1,
+      "plum_commando": 1,
+      "chloroclaw": 1,
+      "rhubarb_barbarian": 1,
+      "octopus": 1,
+      "seed_ninja": 2,
+      "artichoke_brawler": 2,
+      "vanilla_annihilator": 2
+    },
+    "tokens": [
+      "apple_bot",
+      "artichoke_brawler",
+      "atomic_blueberry",
+      "bean_droid",
+      "bionic_cauliflower",
+      "chloroclaw",
+      "cinnamon_monk",
+      "clockwork_orange",
+      "corn_missile",
+      "cyborg_onions",
+      "eighth_gardener",
+      "fig_guru",
+      "grape_sentinel",
+      "kiwi",
+      "klepto_veggies",
+      "melon_master",
+      "mutant_leeks",
+      "nut_astronaut",
+      "octopus",
+      "olive_drones",
+      "peach_guardian",
+      "plant_portal",
+      "plum_commando",
+      "pomegranate_grenade",
+      "pot_trooper",
+      "psycho_romanesco",
+      "rhubarb_barbarian",
+      "seed_ninja",
+      "space_whale",
+      "tuber_cthulhu",
+      "unidentified_fruit",
+      "vanilla_annihilator"
+    ],
+    "phases": [
+      "turn",
+      "mindbug",
+      "allocate",
+      "quick",
+      "hunter",
+      "block",
+      "fury",
+      "discard4",
+      "discard_self",
+      "sacrifice",
+      "deathOrder",
+      "garden_discard",
+      "reveal_wipe",
+      "copy_play",
+      "revive_death",
+      "paid_recover",
+      "death_token_target",
+      "marmite_token",
+      "discard_control",
+      "control_target"
+    ],
+    "stat_names": [
+      "own_hp",
+      "own_mindbugs",
+      "own_hand_count",
+      "own_deck_count",
+      "own_board_count",
+      "own_discard_count",
+      "opp_hp",
+      "opp_mindbugs",
+      "opp_hidden_hand_count",
+      "opp_hidden_deck_count",
+      "opp_board_count",
+      "opp_discard_count",
+      "active_is_self",
+      "actor_is_self",
+      "turn",
+      "pending_octonite_count",
+      "unused_hidden_count",
+      "total_hidden_count"
+    ],
+    "stat_scale": [
+      3.0,
+      2.0,
+      5.0,
+      5.0,
+      5.0,
+      10.0,
+      3.0,
+      2.0,
+      5.0,
+      5.0,
+      5.0,
+      10.0,
+      1.0,
+      1.0,
+      20.0,
+      3.0,
+      30.0,
+      45.0
+    ],
+    "policy": "frozen small neural teacher self-play; P5 + Q; 2 sampled worlds; 10% random",
+    "teacher_commit": "6f23b19bc10d287c4c813721fa6d64ddab4eea45",
+    "teacher_architecture": [
+      582,
+      32,
+      1
+    ],
+    "depth": 5,
+    "budget_ms": 2000,
+    "worlds": 2,
+    "quiescence": true,
+    "exploration": 0.1,
+    "seed": 1700000000,
+    "shards": 40,
+    "perspective": "random player, not only decision maker",
+    "max_positions_per_game": 16,
+    "games_requested": 100000,
+    "games_finished": 100000,
+    "games_capped": 0,
+    "games_attempted": 100000,
+    "positions": 1599822,
+    "split_games": {
+      "train": 66667,
+      "validation": 16667,
+      "test": 16666
+    },
+    "wins": [
+      49806,
+      50194,
+      0
+    ],
+    "seconds": 272889.178,
+    "search": {
+      "choices": 5195314,
+      "forced": 645164,
+      "explored": 576564,
+      "depth_sum": 25972847,
+      "below_target": 3028,
+      "fallback": 1,
+      "nodes": 57514139266,
+      "q_nodes": 19917603432
+    },
+    "teacher_sha256": "4f0e06ff55efc5cd8ef4252cf562854277374ad6fc0c79dbc104f42bf349bc93"
+  },
+  "models": {
+    "small": {
+      "architecture": [
+        582,
+        32,
+        1
+      ],
+      "best_epoch": 16,
+      "validation": {
+        "epoch": 16,
+        "log_loss": 0.5313776731491089,
+        "brier": 0.1810336709022522,
+        "accuracy": 0.711515456069362
+      },
+      "test": {
+        "log_loss": 0.5342974066734314,
+        "brier": 0.18217426538467407,
+        "accuracy": 0.7098415865348555
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "log_loss": 0.5610607266426086,
+          "brier": 0.19215577840805054,
+          "accuracy": 0.6925811617083991
+        },
+        {
+          "epoch": 2,
+          "log_loss": 0.5482634902000427,
+          "brier": 0.18739615380764008,
+          "accuracy": 0.6999126224878965
+        },
+        {
+          "epoch": 3,
+          "log_loss": 0.5410775542259216,
+          "brier": 0.18469522893428802,
+          "accuracy": 0.7057065390629981
+        },
+        {
+          "epoch": 4,
+          "log_loss": 0.5383897423744202,
+          "brier": 0.1837521344423294,
+          "accuracy": 0.7067678195748128
+        },
+        {
+          "epoch": 5,
+          "log_loss": 0.5375535488128662,
+          "brier": 0.1834387183189392,
+          "accuracy": 0.7068240711920468
+        },
+        {
+          "epoch": 6,
+          "log_loss": 0.5357269048690796,
+          "brier": 0.18276500701904297,
+          "accuracy": 0.7087291259623714
+        },
+        {
+          "epoch": 7,
+          "log_loss": 0.533608078956604,
+          "brier": 0.18191221356391907,
+          "accuracy": 0.710521677498228
+        },
+        {
+          "epoch": 8,
+          "log_loss": 0.5334206223487854,
+          "brier": 0.1819014847278595,
+          "accuracy": 0.7098691587383137
+        },
+        {
+          "epoch": 9,
+          "log_loss": 0.5327557921409607,
+          "brier": 0.18164223432540894,
+          "accuracy": 0.7103454224308949
+        },
+        {
+          "epoch": 10,
+          "log_loss": 0.5335495471954346,
+          "brier": 0.18197646737098694,
+          "accuracy": 0.709426646016073
+        },
+        {
+          "epoch": 11,
+          "log_loss": 0.5320644974708557,
+          "brier": 0.18141770362854004,
+          "accuracy": 0.7115979584413051
+        },
+        {
+          "epoch": 12,
+          "log_loss": 0.5329926609992981,
+          "brier": 0.18169750273227692,
+          "accuracy": 0.7111179446409084
+        },
+        {
+          "epoch": 13,
+          "log_loss": 0.5320552587509155,
+          "brier": 0.18130530416965485,
+          "accuracy": 0.7119917197619432
+        },
+        {
+          "epoch": 14,
+          "log_loss": 0.5328381061553955,
+          "brier": 0.18167966604232788,
+          "accuracy": 0.7105741790076465
+        },
+        {
+          "epoch": 15,
+          "log_loss": 0.5315383076667786,
+          "brier": 0.18120574951171875,
+          "accuracy": 0.7112379480910076
+        },
+        {
+          "epoch": 16,
+          "log_loss": 0.5313776731491089,
+          "brier": 0.1810336709022522,
+          "accuracy": 0.711515456069362
+        }
+      ],
+      "parameter_count": 18689,
+      "seconds": 28.081854985999996,
+      "batched_test_seconds": 0.25262312899999984
+    },
+    "deep": {
+      "architecture": [
+        582,
+        128,
+        64,
+        32,
+        1
+      ],
+      "best_epoch": 5,
+      "validation": {
+        "epoch": 5,
+        "log_loss": 0.5303158760070801,
+        "brier": 0.1807960867881775,
+        "accuracy": 0.7122354767699571
+      },
+      "test": {
+        "log_loss": 0.5320659279823303,
+        "brier": 0.18143363296985626,
+        "accuracy": 0.7110379382247491
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "log_loss": 0.549490749835968,
+          "brier": 0.18795809149742126,
+          "accuracy": 0.6988700925151599
+        },
+        {
+          "epoch": 2,
+          "log_loss": 0.5374068021774292,
+          "brier": 0.1834419071674347,
+          "accuracy": 0.7075140910301171
+        },
+        {
+          "epoch": 3,
+          "log_loss": 0.5343810319900513,
+          "brier": 0.1822936087846756,
+          "accuracy": 0.7103866736168665
+        },
+        {
+          "epoch": 4,
+          "log_loss": 0.5324015021324158,
+          "brier": 0.18160437047481537,
+          "accuracy": 0.7107354336437173
+        },
+        {
+          "epoch": 5,
+          "log_loss": 0.5303158760070801,
+          "brier": 0.1807960867881775,
+          "accuracy": 0.7122354767699571
+        },
+        {
+          "epoch": 6,
+          "log_loss": 0.5310434103012085,
+          "brier": 0.18111003935337067,
+          "accuracy": 0.712152974398014
+        },
+        {
+          "epoch": 7,
+          "log_loss": 0.5308030843734741,
+          "brier": 0.18102756142616272,
+          "accuracy": 0.7122392268777727
+        },
+        {
+          "epoch": 8,
+          "log_loss": 0.5309352278709412,
+          "brier": 0.18104077875614166,
+          "accuracy": 0.7122542273090351
+        }
+      ],
+      "parameter_count": 84993,
+      "seconds": 25.731551828999983,
+      "batched_test_seconds": 0.34373885399998017
+    }
+  },
+  "baseline_constant": {
+    "log_loss": 0.6931469440460205,
+    "brier": 0.24999988079071045,
+    "accuracy": 0.502223939034818
+  },
+  "comparisons": [
+    {
+      "model": "deep",
+      "mode": "legacy",
+      "pairs": 200,
+      "complete_pairs": 200,
+      "wins": 290,
+      "losses": 110,
+      "draws": 0,
+      "capped": 0,
+      "score": 0.725,
+      "paired_bootstrap_95_ci": [
+        0.6825,
+        0.7675
+      ],
+      "seconds": 394.358,
+      "depth": 5,
+      "budget_ms": 2000,
+      "worlds": 2
+    },
+    {
+      "model": "small",
+      "mode": "q",
+      "pairs": 200,
+      "complete_pairs": 200,
+      "wins": 309,
+      "losses": 91,
+      "draws": 0,
+      "capped": 0,
+      "score": 0.7725,
+      "paired_bootstrap_95_ci": [
+        0.7325,
+        0.81
+      ],
+      "seconds": 1719.685,
+      "depth": 5,
+      "budget_ms": 2000,
+      "worlds": 2
+    },
+    {
+      "model": "deep",
+      "mode": "q",
+      "pairs": 200,
+      "complete_pairs": 200,
+      "wins": 303,
+      "losses": 97,
+      "draws": 0,
+      "capped": 0,
+      "score": 0.7575,
+      "paired_bootstrap_95_ci": [
+        0.7175,
+        0.795
+      ],
+      "seconds": 2933.387,
+      "depth": 5,
+      "budget_ms": 2000,
+      "worlds": 2
+    },
+    {
+      "model": "small",
+      "mode": "legacy",
+      "pairs": 200,
+      "complete_pairs": 200,
+      "wins": 296,
+      "losses": 104,
+      "draws": 0,
+      "capped": 0,
+      "score": 0.74,
+      "paired_bootstrap_95_ci": [
+        0.6975,
+        0.7825
+      ],
+      "seconds": 232.82,
+      "depth": 5,
+      "budget_ms": 2000,
+      "worlds": 2
+    }
+  ],
+  "promotion": "manual review only; existing embedded models unchanged"
+}

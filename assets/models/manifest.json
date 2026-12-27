@@ -24,6 +24,36 @@
       ],
       "test_accuracy": 0.7263044433511228,
       "test_log_loss": 0.5246071219444275
+    },
+    {
+      "id": "mlp-g2-s",
+      "games_finished": 100000,
+      "architecture": [
+        582,
+        32,
+        1
+      ],
+      "test_accuracy": 0.7098415865348555,
+      "test_log_loss": 0.5342974066734314,
+      "generation": 2,
+      "family": "MLP",
+      "source_run": 52015818540
+    },
+    {
+      "id": "mlp-g2-l",
+      "games_finished": 100000,
+      "architecture": [
+        582,
+        128,
+        64,
+        32,
+        1
+      ],
+      "test_accuracy": 0.7110379382247491,
+      "test_log_loss": 0.5320659279823303,
+      "generation": 2,
+      "family": "MLP",
+      "source_run": 52015818540
     }
   ]
 }
