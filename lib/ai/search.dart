@@ -348,10 +348,10 @@ class PositionAnalysis {
 class AnalysisRequest {
   final GameObservation observation;
   final NeuralModel? model;
-  final int depth,seed,worlds;
+  final int depth,seed,worlds,maxNodes;
   final int? millis;
   final bool quiescence;
-  const AnalysisRequest(this.observation,{this.model,this.depth=4,this.millis=1000,this.seed=0,this.worlds=4,this.quiescence=true});
+  const AnalysisRequest(this.observation,{this.model,this.depth=4,this.millis=1000,this.seed=0,this.worlds=4,this.quiescence=true,this.maxNodes=1000000});
 }
 PositionAnalysis analyzePosition(AnalysisRequest request){
   final obs=request.observation,p=obs.viewer,roots=obs.legal;
@@ -365,7 +365,7 @@ PositionAnalysis analyzePosition(AnalysisRequest request){
   int nodes=0,completed=0;
   void tick(){
     nodes++;
-    if(nodes>1000000||(request.millis!=null&&(nodes==1||(nodes&31)==0)&&watch.elapsedMilliseconds>=request.millis!))throw _Timeout();
+    if(nodes>request.maxNodes||(request.millis!=null&&(nodes==1||(nodes&31)==0)&&watch.elapsedMilliseconds>=request.millis!))throw _Timeout();
   }
   final trees=List.generate(worlds.length,(_)=>_SampleTree(p,score,tick,request.quiescence));
   final children=[for(final g in worlds)[for(final m in roots)g.afterLegal(m)]];
@@ -471,5 +471,57 @@ class SearchJob{
   void cancel(){
     _cancelled=true;_isolate?.kill(priority:Isolate.immediate);_port.close();
     if(!_result.isCompleted)_result.complete(null);
+  }
+}
+
+// Offline benchmark helper: reconstruct a score-consistent principal line
+// independently in one sampled world. Full-window child queries avoid
+// treating a bound from an alpha-beta cutoff as an exact score.
+// Separate node budget; never changes the original analysis result.
+Map<String,dynamic> benchmarkPrincipalLine(Game world,int player,Move root,
+    int depth,PositionScore score,bool q,{int maxNodes=20000000}){
+  int nodes=0;
+  void tick(){if(++nodes>maxNodes)throw _Timeout();}
+  final tree=_SampleTree(player,score,tick,q);
+  final steps=<Map<String,dynamic>>[];
+  Game g=world;
+  double? value;
+  void apply(Move move,bool extension){
+    final label=g.label(move),actor=g.actor,phase=g.phase;
+    g=g.afterLegal(move);
+    steps.add({'actor':actor,'phase':phase,'move':label,'kind':move.kind,
+      'extension':extension,'hp':g.sides.map((s)=>s.hp).toList(),
+      'bugs':g.sides.map((s)=>s.bugs).toList(),
+      'board':[for(final s in g.sides)[for(final u in s.board){'id':u.def.id,'spent':u.spent}]],
+      'phase_after':g.phase,'winner':g.winner,'static_score':score(g,player)});
+  }
+  try{
+    if(!g.legal().contains(root))throw StateError('Illegal root');
+    apply(root,false);
+    value=tree.look(g,depth-1,double.negativeInfinity,double.infinity);
+    double target=value;
+    int left=depth-1,remaining=maxQuiescenceDecisions;
+    while(g.winner<0&&(left>0||(q&&g.phase!='turn'))){
+      final extension=left<=0;
+      if(extension&&remaining==0)throw _Timeout();
+      Move? chosen;
+      for(final m in g.legal()){
+        final child=g.afterLegal(m);
+        final v=extension
+          ?_quiesce(child,player,score,double.negativeInfinity,double.infinity,tick,(){},remaining-1)
+          :tree.look(child,left-1,double.negativeInfinity,double.infinity);
+        if((v-target).abs()<1e-10){chosen=m;target=v;break;}
+      }
+      if(chosen==null)throw StateError('No score-consistent continuation');
+      apply(chosen,extension);
+      if(extension){remaining--;}else{left--;}
+    }
+    final leaf=score(g,player);
+    if((leaf-value).abs()>1e-9)throw StateError('PV leaf mismatch');
+    return {'status':'verified','value':value,'leaf':leaf,'nodes':nodes,'steps':steps};
+  }on _Timeout{
+    return {'status':'capped','value':value,'nodes':nodes,'steps':steps};
+  }catch(e){
+    return {'status':'unverified','error':e.toString(),'value':value,'nodes':nodes,'steps':steps};
   }
 }
