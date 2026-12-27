@@ -4,7 +4,7 @@ Application Android non officielle d'entraînement à Mindbug, jouable hors lign
 
 | Version | Catalogue | IA |
 |---|---|---|
-| **0.11.2** | 32 créatures / 46 exemplaires | 2 réseaux entraînés |
+| **0.11.3** | 32 créatures / 46 exemplaires | G1 + G2 |
 
 [APK de test](https://github.com/Alewep/mindbug-training/actions/runs/51977531093/artifacts/17922958513) · [Releases](https://github.com/Alewep/mindbug-training/releases) · [Mises à jour](UPDATES.md)
 
@@ -22,13 +22,13 @@ Application Android non officielle d'entraînement à Mindbug, jouable hors lign
 
 | Paramètre | Valeur |
 |---|---|
-| Réseaux | [582, 32, 1] / [582, 128, 64, 32, 1] |
+| Évaluations | H, MLP-G1-S/L, MLP-G2-S/L (après promotion des poids) |
 | Entraînement | 100 000 parties terminées |
 | Modes | Aléatoire, Minimax, Minimax échantillonné, ISMCTS |
 | Profondeur | 1–25 décisions (ISMCTS : 2–25) |
 | Budget | 1–60 s |
-| Défaut | Petit réseau, P5, 2 s |
-| Quiescence | Active depuis 0.11.2 ; gain de force à confirmer |
+| Défaut | MLP-G2-S si disponible, P5, 2 s |
+| Quiescence | Interrupteur avant partie ; désactivée par défaut |
 
 ```mermaid
 flowchart TD
