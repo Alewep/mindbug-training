@@ -1,9 +1,8 @@
-name: IA - Drones olive G1 vs G2
+name: IA - Drones olive profondeur P1 a P9
 on:
   push:
-    branches: [screenshot-g2-comparison]
+    branches: [screenshot-depth-p9]
     paths:
-      - 'tool/benchmark_screenshot.dart'
       - '.github/workflows/screenshot-benchmark.yml'
   workflow_dispatch:
 permissions:
@@ -11,7 +10,11 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -20,9 +23,24 @@ jobs:
           channel: stable
       - run: flutter pub get
       - run: dart compile exe tool/benchmark_screenshot.dart -o /tmp/screenshot
-      - run: /tmp/screenshot
+      - run: /tmp/screenshot ${{ matrix.job }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mindbug-screenshot-benchmark
-          path: screenshot_benchmark.json
+          name: mindbug-depth-${{ matrix.job }}
+          path: screenshot_depth_*.json
+          if-no-files-found: error
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mindbug-depth-*
+          path: depth_parts
+      - run: python3 tool/report_screenshot_depth.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mindbug-depth-report
+          path: depth_summary.json
