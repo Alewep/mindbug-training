@@ -1,4 +1,6 @@
-# Résultats expérimentaux
+# Résultats expérimentaux — historique
+
+> Nouvelle entrée : [tableau de bord du laboratoire](research/RESULTS.md) · [registre JSON](research/registry.json). Ce document conserve les résultats historiques.
 
 **Périmètre :** rotation V4 observée, 32 créatures / 46 exemplaires. Mesures sur serveur, non sur téléphone.
 

@@ -1,0 +1,12 @@
+{
+  "experiment": "EXP-006",
+  "run": 52136921820,
+  "artifact": {
+    "id": 17986539471,
+    "name": "ismcts-leaf-report"
+  },
+  "source_commit": "cd8a6f0d34212a2d965590632ae621402db3e70c",
+  "files": {
+    "research/experiments/EXP-006/ismcts-leaf-report.json": "6298fd87f4c9fd60656748eb1512f3432540b5529b3a89991e1b9897ec7d2fc0"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "experiment": "EXP-004",
+  "run": 52015818540,
+  "artifact": {
+    "id": 17953217062,
+    "name": "generation2-complete-report"
+  },
+  "source_commit": "20b4fc50b64880f5b0e9eefeb4eeb56df61863ad",
+  "files": {
+    "research/generations/minimax/g02/generation2-report.json": "000678adb3487bc3d90e57d7db9be4d769f9e3859fd239cad141acdc2b2dfb1e"
+  }
+}

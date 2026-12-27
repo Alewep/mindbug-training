@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "family": "minimax",
+  "generation": 2,
+  "experiment": "EXP-004",
+  "status": "embedded",
+  "teacher": "minimax-g1-s",
+  "search": "MM-v1",
+  "depth": 5,
+  "quiescence": true,
+  "worlds": 2,
+  "budget_ms": 2000,
+  "exploration": 0.1,
+  "folder": "research/generations/minimax/g02",
+  "weights": [
+    {
+      "id": "minimax-g2-s",
+      "runtime_id": "mlp-g2-s",
+      "path": "assets/models/eval_mlp-g2-s.json",
+      "architecture": [
+        582,
+        32,
+        1
+      ]
+    },
+    {
+      "id": "minimax-g2-l",
+      "runtime_id": "mlp-g2-l",
+      "path": "assets/models/eval_mlp-g2-l.json",
+      "architecture": [
+        582,
+        128,
+        64,
+        32,
+        1
+      ]
+    }
+  ],
+  "source_run": 52015818540,
+  "artifact": {
+    "id": 17953217062,
+    "name": "generation2-complete-report"
+  },
+  "scope": {
+    "rotation": "online_capture",
+    "data_revision": 4,
+    "rotation_revision": 4,
+    "rules_version": "observed_v4_engine_1",
+    "features": 582
+  },
+  "training": {
+    "games": 100000,
+    "positions_per_game": 16,
+    "target": "terminal_game_outcome",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "batch_size": 1024,
+    "dropout": 0.1,
+    "l2": 0.0001,
+    "max_epochs": 16,
+    "patience": 3,
+    "initialization_seed": 42
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "family": "ismcts",
+  "generation": 1,
+  "experiment": "EXP-007",
+  "status": "experimental",
+  "teacher": "H",
+  "search": "IS-v2",
+  "depth": 2,
+  "quiescence": false,
+  "iterations": 600,
+  "budget_ms": null,
+  "exploration": 0.15,
+  "folder": "research/generations/ismcts/g01",
+  "weights": [
+    {
+      "id": "ismcts-g1-s",
+      "path": "research/generations/ismcts/g01/eval_mlp-ismcts-g1-s.json",
+      "architecture": [
+        582,
+        32,
+        1
+      ],
+      "sha256": "7518ed5507f8d0ee05a0a7c525e207f5c89e553e050f0016b4fb97cea396fa3a"
+    },
+    {
+      "id": "ismcts-g1-l",
+      "path": "research/generations/ismcts/g01/eval_mlp-ismcts-g1-l.json",
+      "architecture": [
+        582,
+        128,
+        64,
+        32,
+        1
+      ],
+      "sha256": "58fcb95629e5c0239207e00c733f3e87c9a58bb5ea03aff9dd64dd74cf239c77"
+    }
+  ],
+  "source_run": 52142932004,
+  "artifact": {
+    "id": 17992104006,
+    "name": "ismcts-g1-models"
+  },
+  "scope": {
+    "rotation": "online_capture",
+    "data_revision": 4,
+    "rotation_revision": 4,
+    "rules_version": "observed_v4_engine_1",
+    "features": 582
+  },
+  "training": {
+    "games": 100000,
+    "positions_per_game": 16,
+    "target": "terminal_game_outcome",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "batch_size": 1024,
+    "dropout": 0.1,
+    "l2": 0.0001,
+    "max_epochs": 16,
+    "patience": 3,
+    "initialization_seed": 42
+  }
+}

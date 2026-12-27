@@ -1,0 +1,1137 @@
+{
+  "names": [
+    "Random",
+    "H",
+    "MLP-G1-S",
+    "MLP-G1-L",
+    "MLP-G2-S",
+    "MLP-G2-L"
+  ],
+  "pairs_per_match": 200,
+  "worlds": 2,
+  "budget_ms": null,
+  "rating_method": "Bradley-Terry logistic fit, Random=0, Gaussian ridge .01 in log-odds space",
+  "confidence_method": "2000 bootstrap resamples of common deal IDs across all 15 matches per configuration",
+  "configurations": [
+    {
+      "mode": "P1",
+      "games": 6000,
+      "capped": 0,
+      "below_target": 0,
+      "strict_fixed_depth_valid": true,
+      "search": {
+        "Random": {
+          "choices": 33822,
+          "forced": 5716,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 0,
+          "nodes": 0,
+          "q_nodes": 0,
+          "microseconds": 0,
+          "node_cap": 0
+        },
+        "H": {
+          "choices": 35866,
+          "forced": 7172,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 35866,
+          "nodes": 326110,
+          "q_nodes": 0,
+          "microseconds": 1741801,
+          "node_cap": 0,
+          "mean_depth": 1.0,
+          "mean_ms": 0.048564127586014603
+        },
+        "MLP-G1-S": {
+          "choices": 38907,
+          "forced": 5182,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 38907,
+          "nodes": 347786,
+          "q_nodes": 0,
+          "microseconds": 2977022,
+          "node_cap": 0,
+          "mean_depth": 1.0,
+          "mean_ms": 0.07651635952399312
+        },
+        "MLP-G1-L": {
+          "choices": 39556,
+          "forced": 4812,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 39556,
+          "nodes": 355890,
+          "q_nodes": 0,
+          "microseconds": 4960927,
+          "node_cap": 0,
+          "mean_depth": 1.0,
+          "mean_ms": 0.12541528465972293
+        },
+        "MLP-G2-S": {
+          "choices": 43094,
+          "forced": 5390,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 43094,
+          "nodes": 383114,
+          "q_nodes": 0,
+          "microseconds": 2887588,
+          "node_cap": 0,
+          "mean_depth": 1.0,
+          "mean_ms": 0.06700672947510095
+        },
+        "MLP-G2-L": {
+          "choices": 42404,
+          "forced": 5071,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 42404,
+          "nodes": 381682,
+          "q_nodes": 0,
+          "microseconds": 6069463,
+          "node_cap": 0,
+          "mean_depth": 1.0,
+          "mean_ms": 0.14313420903688331
+        }
+      },
+      "matches": [
+        {
+          "a": "Random",
+          "b": "H",
+          "wins": 60,
+          "losses": 340,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 0.371
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G1-S",
+          "wins": 6,
+          "losses": 394,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 0.54
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G1-L",
+          "wins": 3,
+          "losses": 397,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 0.82
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G2-S",
+          "wins": 8,
+          "losses": 392,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 0.582
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G2-L",
+          "wins": 11,
+          "losses": 389,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 0.75
+        },
+        {
+          "a": "H",
+          "b": "MLP-G1-S",
+          "wins": 33,
+          "losses": 367,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 1.284
+        },
+        {
+          "a": "H",
+          "b": "MLP-G1-L",
+          "wins": 33,
+          "losses": 367,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 1.08
+        },
+        {
+          "a": "H",
+          "b": "MLP-G2-S",
+          "wins": 81,
+          "losses": 319,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 0.696
+        },
+        {
+          "a": "H",
+          "b": "MLP-G2-L",
+          "wins": 56,
+          "losses": 344,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 1.977
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G1-L",
+          "wins": 187,
+          "losses": 213,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 1.959
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G2-S",
+          "wins": 208,
+          "losses": 192,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 1.179
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G2-L",
+          "wins": 194,
+          "losses": 206,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 2.202
+        },
+        {
+          "a": "MLP-G1-L",
+          "b": "MLP-G2-S",
+          "wins": 201,
+          "losses": 199,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 2.021
+        },
+        {
+          "a": "MLP-G1-L",
+          "b": "MLP-G2-L",
+          "wins": 208,
+          "losses": 192,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 2.276
+        },
+        {
+          "a": "MLP-G2-S",
+          "b": "MLP-G2-L",
+          "wins": 179,
+          "losses": 221,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 2.105
+        }
+      ],
+      "ranking": [
+        {
+          "model": "MLP-G1-L",
+          "elo": 681.49,
+          "ci95": [
+            641.88,
+            725.98
+          ]
+        },
+        {
+          "model": "MLP-G2-L",
+          "elo": 668.31,
+          "ci95": [
+            626.67,
+            717.93
+          ]
+        },
+        {
+          "model": "MLP-G1-S",
+          "elo": 667.54,
+          "ci95": [
+            630.06,
+            712.24
+          ]
+        },
+        {
+          "model": "MLP-G2-S",
+          "elo": 641.05,
+          "ci95": [
+            602.84,
+            689.37
+          ]
+        },
+        {
+          "model": "H",
+          "elo": 322.99,
+          "ci95": [
+            288.41,
+            364.36
+          ]
+        },
+        {
+          "model": "Random",
+          "elo": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "g2_s_minus_l_elo": {
+        "estimate": -27.25301828153954,
+        "ci95": [
+          -50.76231296363727,
+          -2.709491972155972
+        ]
+      },
+      "interpretation": "strict fixed depth"
+    },
+    {
+      "mode": "P1+Q",
+      "games": 6000,
+      "capped": 0,
+      "below_target": 0,
+      "strict_fixed_depth_valid": true,
+      "search": {
+        "Random": {
+          "choices": 29276,
+          "forced": 6178,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 0,
+          "nodes": 0,
+          "q_nodes": 0,
+          "microseconds": 0,
+          "node_cap": 0
+        },
+        "H": {
+          "choices": 33494,
+          "forced": 6442,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 33494,
+          "nodes": 8422733,
+          "q_nodes": 3224869,
+          "microseconds": 29821588,
+          "node_cap": 0,
+          "mean_depth": 1.0,
+          "mean_ms": 0.8903561234848032
+        },
+        "MLP-G1-S": {
+          "choices": 40281,
+          "forced": 4507,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 40281,
+          "nodes": 8571098,
+          "q_nodes": 3147160,
+          "microseconds": 36576833,
+          "node_cap": 0,
+          "mean_depth": 1.0,
+          "mean_ms": 0.9080418311362678
+        },
+        "MLP-G1-L": {
+          "choices": 41022,
+          "forced": 4420,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 41022,
+          "nodes": 9479612,
+          "q_nodes": 3430470,
+          "microseconds": 81936257,
+          "node_cap": 0,
+          "mean_depth": 1.0,
+          "mean_ms": 1.9973735312759007
+        },
+        "MLP-G2-S": {
+          "choices": 46898,
+          "forced": 4585,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 46898,
+          "nodes": 11100719,
+          "q_nodes": 4101742,
+          "microseconds": 49504239,
+          "node_cap": 0,
+          "mean_depth": 1.0,
+          "mean_ms": 1.0555724977610985
+        },
+        "MLP-G2-L": {
+          "choices": 44357,
+          "forced": 4462,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 44357,
+          "nodes": 10935882,
+          "q_nodes": 3912805,
+          "microseconds": 96084196,
+          "node_cap": 0,
+          "mean_depth": 1.0,
+          "mean_ms": 2.166156322564646
+        }
+      },
+      "matches": [
+        {
+          "a": "Random",
+          "b": "H",
+          "wins": 25,
+          "losses": 375,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 5.215
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G1-S",
+          "wins": 1,
+          "losses": 399,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 7.724
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G1-L",
+          "wins": 0,
+          "losses": 400,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 9.157
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G2-S",
+          "wins": 2,
+          "losses": 398,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 8.295
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G2-L",
+          "wins": 0,
+          "losses": 400,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 17.604
+        },
+        {
+          "a": "H",
+          "b": "MLP-G1-S",
+          "wins": 56,
+          "losses": 344,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 10.281
+        },
+        {
+          "a": "H",
+          "b": "MLP-G1-L",
+          "wins": 48,
+          "losses": 352,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 13.377
+        },
+        {
+          "a": "H",
+          "b": "MLP-G2-S",
+          "wins": 72,
+          "losses": 328,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 20.212
+        },
+        {
+          "a": "H",
+          "b": "MLP-G2-L",
+          "wins": 54,
+          "losses": 346,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 20.547
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G1-L",
+          "wins": 184,
+          "losses": 216,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 26.702
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G2-S",
+          "wins": 142,
+          "losses": 258,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 15.327
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G2-L",
+          "wins": 140,
+          "losses": 260,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 29.64
+        },
+        {
+          "a": "MLP-G1-L",
+          "b": "MLP-G2-S",
+          "wins": 133,
+          "losses": 267,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 38.853
+        },
+        {
+          "a": "MLP-G1-L",
+          "b": "MLP-G2-L",
+          "wins": 124,
+          "losses": 276,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 50.405
+        },
+        {
+          "a": "MLP-G2-S",
+          "b": "MLP-G2-L",
+          "wins": 185,
+          "losses": 215,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 21.837
+        }
+      ],
+      "ranking": [
+        {
+          "model": "MLP-G2-L",
+          "elo": 927.03,
+          "ci95": [
+            869.39,
+            1000.76
+          ]
+        },
+        {
+          "model": "MLP-G2-S",
+          "elo": 902.03,
+          "ci95": [
+            843.14,
+            977.57
+          ]
+        },
+        {
+          "model": "MLP-G1-L",
+          "elo": 818.84,
+          "ci95": [
+            763.58,
+            893.67
+          ]
+        },
+        {
+          "model": "MLP-G1-S",
+          "elo": 812.59,
+          "ci95": [
+            757.19,
+            885.56
+          ]
+        },
+        {
+          "model": "H",
+          "elo": 542.6,
+          "ci95": [
+            485.09,
+            616.91
+          ]
+        },
+        {
+          "model": "Random",
+          "elo": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "g2_s_minus_l_elo": {
+        "estimate": -24.995015509953646,
+        "ci95": [
+          -49.801444389274494,
+          -0.7909307146188532
+        ]
+      },
+      "interpretation": "strict fixed depth"
+    },
+    {
+      "mode": "P5",
+      "games": 6000,
+      "capped": 0,
+      "below_target": 0,
+      "strict_fixed_depth_valid": true,
+      "search": {
+        "Random": {
+          "choices": 31066,
+          "forced": 6448,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 0,
+          "nodes": 0,
+          "q_nodes": 0,
+          "microseconds": 0,
+          "node_cap": 0
+        },
+        "H": {
+          "choices": 45404,
+          "forced": 6782,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 227020,
+          "nodes": 85780328,
+          "q_nodes": 0,
+          "microseconds": 548334795,
+          "node_cap": 0,
+          "mean_depth": 5.0,
+          "mean_ms": 12.076794885913136
+        },
+        "MLP-G1-S": {
+          "choices": 47403,
+          "forced": 5724,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 237015,
+          "nodes": 77867985,
+          "q_nodes": 0,
+          "microseconds": 539735775,
+          "node_cap": 0,
+          "mean_depth": 5.0,
+          "mean_ms": 11.386110056325549
+        },
+        "MLP-G1-L": {
+          "choices": 46953,
+          "forced": 5546,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 234765,
+          "nodes": 78481042,
+          "q_nodes": 0,
+          "microseconds": 957637280,
+          "node_cap": 0,
+          "mean_depth": 5.0,
+          "mean_ms": 20.395656933529274
+        },
+        "MLP-G2-S": {
+          "choices": 53224,
+          "forced": 4806,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 266120,
+          "nodes": 84198574,
+          "q_nodes": 0,
+          "microseconds": 642351014,
+          "node_cap": 0,
+          "mean_depth": 5.0,
+          "mean_ms": 12.068822598827596
+        },
+        "MLP-G2-L": {
+          "choices": 51991,
+          "forced": 4996,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 259955,
+          "nodes": 80626955,
+          "q_nodes": 0,
+          "microseconds": 853489069,
+          "node_cap": 0,
+          "mean_depth": 5.0,
+          "mean_ms": 16.416092573714682
+        }
+      },
+      "matches": [
+        {
+          "a": "Random",
+          "b": "H",
+          "wins": 8,
+          "losses": 392,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 104.839
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G1-S",
+          "wins": 1,
+          "losses": 399,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 56.149
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G1-L",
+          "wins": 1,
+          "losses": 399,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 72.926
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G2-S",
+          "wins": 1,
+          "losses": 399,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 91.304
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G2-L",
+          "wins": 1,
+          "losses": 399,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 128.284
+        },
+        {
+          "a": "H",
+          "b": "MLP-G1-S",
+          "wins": 79,
+          "losses": 321,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 288.086
+        },
+        {
+          "a": "H",
+          "b": "MLP-G1-L",
+          "wins": 81,
+          "losses": 319,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 305.808
+        },
+        {
+          "a": "H",
+          "b": "MLP-G2-S",
+          "wins": 54,
+          "losses": 346,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 226.607
+        },
+        {
+          "a": "H",
+          "b": "MLP-G2-L",
+          "wins": 44,
+          "losses": 356,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 238.089
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G1-L",
+          "wins": 200,
+          "losses": 200,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 302.597
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G2-S",
+          "wins": 108,
+          "losses": 292,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 323.55
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G2-L",
+          "wins": 89,
+          "losses": 311,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 222.19
+        },
+        {
+          "a": "MLP-G1-L",
+          "b": "MLP-G2-S",
+          "wins": 122,
+          "losses": 278,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 421.334
+        },
+        {
+          "a": "MLP-G1-L",
+          "b": "MLP-G2-L",
+          "wins": 104,
+          "losses": 296,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 528.032
+        },
+        {
+          "a": "MLP-G2-S",
+          "b": "MLP-G2-L",
+          "wins": 203,
+          "losses": 197,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 233.621
+        }
+      ],
+      "ranking": [
+        {
+          "model": "MLP-G2-L",
+          "elo": 1098.09,
+          "ci95": [
+            1014.11,
+            1219.22
+          ]
+        },
+        {
+          "model": "MLP-G2-S",
+          "elo": 1080.11,
+          "ci95": [
+            995.23,
+            1200.39
+          ]
+        },
+        {
+          "model": "MLP-G1-L",
+          "elo": 927.48,
+          "ci95": [
+            846.13,
+            1048.43
+          ]
+        },
+        {
+          "model": "MLP-G1-S",
+          "elo": 916.6,
+          "ci95": [
+            834.55,
+            1036.63
+          ]
+        },
+        {
+          "model": "H",
+          "elo": 704.5,
+          "ci95": [
+            625.3,
+            823.58
+          ]
+        },
+        {
+          "model": "Random",
+          "elo": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "g2_s_minus_l_elo": {
+        "estimate": -17.97963123804493,
+        "ci95": [
+          -39.534176794059206,
+          3.9374083004186797
+        ]
+      },
+      "interpretation": "strict fixed depth"
+    },
+    {
+      "mode": "P5+Q",
+      "games": 6000,
+      "capped": 0,
+      "below_target": 47,
+      "strict_fixed_depth_valid": false,
+      "search": {
+        "Random": {
+          "choices": 30309,
+          "forced": 6356,
+          "below_target": 0,
+          "fallback": 0,
+          "depth_sum": 0,
+          "nodes": 0,
+          "q_nodes": 0,
+          "microseconds": 0,
+          "node_cap": 0
+        },
+        "H": {
+          "choices": 46258,
+          "forced": 6788,
+          "below_target": 6,
+          "fallback": 0,
+          "depth_sum": 231283,
+          "nodes": 753898674,
+          "q_nodes": 268525554,
+          "microseconds": 3090724666,
+          "node_cap": 6,
+          "mean_depth": 4.999848674823815,
+          "mean_ms": 66.81492208915213
+        },
+        "MLP-G1-S": {
+          "choices": 50017,
+          "forced": 5415,
+          "below_target": 7,
+          "fallback": 0,
+          "depth_sum": 250075,
+          "nodes": 601408731,
+          "q_nodes": 208115839,
+          "microseconds": 2913529226,
+          "node_cap": 7,
+          "mean_depth": 4.999800067976888,
+          "mean_ms": 58.25077925505328
+        },
+        "MLP-G1-L": {
+          "choices": 49974,
+          "forced": 5583,
+          "below_target": 6,
+          "fallback": 0,
+          "depth_sum": 249862,
+          "nodes": 604899365,
+          "q_nodes": 206559011,
+          "microseconds": 6685640025,
+          "node_cap": 6,
+          "mean_depth": 4.999839916756714,
+          "mean_ms": 133.78236733101213
+        },
+        "MLP-G2-S": {
+          "choices": 56312,
+          "forced": 4648,
+          "below_target": 18,
+          "fallback": 0,
+          "depth_sum": 281540,
+          "nodes": 786747707,
+          "q_nodes": 278813492,
+          "microseconds": 3894101389,
+          "node_cap": 18,
+          "mean_depth": 4.999644835914192,
+          "mean_ms": 69.15224799332292
+        },
+        "MLP-G2-L": {
+          "choices": 54884,
+          "forced": 4920,
+          "below_target": 10,
+          "fallback": 0,
+          "depth_sum": 274409,
+          "nodes": 700827229,
+          "q_nodes": 243110224,
+          "microseconds": 6444047489,
+          "node_cap": 10,
+          "mean_depth": 4.999799577290285,
+          "mean_ms": 117.4121326616136
+        }
+      },
+      "matches": [
+        {
+          "a": "Random",
+          "b": "H",
+          "wins": 7,
+          "losses": 393,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 376.851
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G1-S",
+          "wins": 1,
+          "losses": 399,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 364.282
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G1-L",
+          "wins": 0,
+          "losses": 400,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 802.976
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G2-S",
+          "wins": 1,
+          "losses": 399,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 431.555
+        },
+        {
+          "a": "Random",
+          "b": "MLP-G2-L",
+          "wins": 0,
+          "losses": 400,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 625.111
+        },
+        {
+          "a": "H",
+          "b": "MLP-G1-S",
+          "wins": 72,
+          "losses": 328,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 1331.805
+        },
+        {
+          "a": "H",
+          "b": "MLP-G1-L",
+          "wins": 81,
+          "losses": 319,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 2555.123
+        },
+        {
+          "a": "H",
+          "b": "MLP-G2-S",
+          "wins": 39,
+          "losses": 361,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 1465.048
+        },
+        {
+          "a": "H",
+          "b": "MLP-G2-L",
+          "wins": 36,
+          "losses": 364,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 1485.707
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G1-L",
+          "wins": 206,
+          "losses": 194,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 1950.396
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G2-S",
+          "wins": 87,
+          "losses": 313,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 1494.201
+        },
+        {
+          "a": "MLP-G1-S",
+          "b": "MLP-G2-L",
+          "wins": 97,
+          "losses": 303,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 2004.127
+        },
+        {
+          "a": "MLP-G1-L",
+          "b": "MLP-G2-S",
+          "wins": 74,
+          "losses": 326,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 2574.134
+        },
+        {
+          "a": "MLP-G1-L",
+          "b": "MLP-G2-L",
+          "wins": 93,
+          "losses": 307,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 3521.013
+        },
+        {
+          "a": "MLP-G2-S",
+          "b": "MLP-G2-L",
+          "wins": 198,
+          "losses": 202,
+          "draws": 0,
+          "capped": 0,
+          "seconds": 2047.806
+        }
+      ],
+      "ranking": [
+        {
+          "model": "MLP-G2-S",
+          "elo": 1188.79,
+          "ci95": [
+            1100.81,
+            1329.39
+          ]
+        },
+        {
+          "model": "MLP-G2-L",
+          "elo": 1178.9,
+          "ci95": [
+            1091.89,
+            1324.22
+          ]
+        },
+        {
+          "model": "MLP-G1-S",
+          "elo": 981.43,
+          "ci95": [
+            894.62,
+            1124.42
+          ]
+        },
+        {
+          "model": "MLP-G1-L",
+          "elo": 965.72,
+          "ci95": [
+            876.03,
+            1106.81
+          ]
+        },
+        {
+          "model": "H",
+          "elo": 743.04,
+          "ci95": [
+            656.7,
+            879.94
+          ]
+        },
+        {
+          "model": "Random",
+          "elo": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "g2_s_minus_l_elo": {
+        "estimate": 9.884593043047516,
+        "ci95": [
+          -12.72747791885654,
+          31.95163629607723
+        ]
+      },
+      "interpretation": "descriptive under guardrails; not a strict fixed-depth result"
+    }
+  ]
+}

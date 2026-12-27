@@ -1,0 +1,12 @@
+{
+  "experiment": "EXP-003",
+  "run": 51979448259,
+  "artifact": {
+    "id": 17928260735,
+    "name": "quiescence-study-report"
+  },
+  "source_commit": "a7be035416636467a451ccb743a1f84b3686a559",
+  "files": {
+    "research/experiments/EXP-003/quiescence_study_report.json": "4d20193db5ada1acca1d33fd4d4fb8cd5de1b8c23569e5cfd6fd2ea9d696164d"
+  }
+}

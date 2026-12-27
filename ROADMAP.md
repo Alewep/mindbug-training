@@ -19,12 +19,16 @@
 
 ## Priorités actuelles
 
-- [ ] Étude contrôlée de la quiescence : 4 000 parties.
-- [ ] Examiner le gain de force à temps égal.
+- [x] Étude contrôlée de la quiescence : 4 000 parties (EXP-003).
+- [x] Mesurer la quiescence et ISMCTS sans rollout à temps égal (EXP-003, EXP-006).
 - [ ] Décider du maintien de la quiescence.
 - [ ] Vérifier les interactions de règles sur Mindbug Online.
 - [ ] Valider les mises à jour signées sur téléphone.
-- [ ] Envisager le self-play de nouvelle génération après validation.
+- [x] Minimax G2 et ISMCTS G1 entraînés indépendamment.
+- [ ] Valider le tournoi croisé G1 (EXP-008) avant de définir ISMCTS G2.
+- [ ] Sélectionner la prochaine génération Minimax à partir de protocoles comparables.
+
+Suivi scientifique indépendant de la version applicative : [laboratoire](research/README.md) et [résultats](research/RESULTS.md).
 
 ## Suite
 

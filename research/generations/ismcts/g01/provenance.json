@@ -1,0 +1,15 @@
+{
+  "experiment": "EXP-007",
+  "run": 52142932004,
+  "artifact": {
+    "id": 17992104006,
+    "name": "ismcts-g1-models"
+  },
+  "source_commit": "f1e68383da90d9c367ca75dace0167938ee3434d",
+  "files": {
+    "research/generations/ismcts/g01/dataset.json": "e8ef1251f6feddd4fd5d86f204c5266e357dc904e12e145adc939810ba7822c9",
+    "research/generations/ismcts/g01/eval_mlp-ismcts-g1-l.json": "58fcb95629e5c0239207e00c733f3e87c9a58bb5ea03aff9dd64dd74cf239c77",
+    "research/generations/ismcts/g01/eval_mlp-ismcts-g1-s.json": "7518ed5507f8d0ee05a0a7c525e207f5c89e553e050f0016b4fb97cea396fa3a",
+    "research/generations/ismcts/g01/metrics.json": "2547aa4fb509f37409f6014d7eee720b2750ad9cec52f83c8f9e7f2690d80111"
+  }
+}

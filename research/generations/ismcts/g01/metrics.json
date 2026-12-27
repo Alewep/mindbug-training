@@ -1,0 +1,408 @@
+{
+  "dataset": {
+    "schema": 2,
+    "rules_version": "observed_v4_engine_1",
+    "data_revision": 4,
+    "rotation_id": "online_capture",
+    "rotation_revision": 4,
+    "pool": {
+      "apple_bot": 2,
+      "space_whale": 2,
+      "atomic_blueberry": 1,
+      "eighth_gardener": 1,
+      "klepto_veggies": 2,
+      "corn_missile": 1,
+      "grape_sentinel": 2,
+      "mutant_leeks": 2,
+      "olive_drones": 1,
+      "nut_astronaut": 1,
+      "bean_droid": 2,
+      "cyborg_onions": 1,
+      "bionic_cauliflower": 2,
+      "cinnamon_monk": 2,
+      "fig_guru": 1,
+      "kiwi": 1,
+      "melon_master": 2,
+      "peach_guardian": 1,
+      "unidentified_fruit": 1,
+      "pomegranate_grenade": 1,
+      "tuber_cthulhu": 2,
+      "psycho_romanesco": 1,
+      "plant_portal": 2,
+      "pot_trooper": 1,
+      "clockwork_orange": 1,
+      "plum_commando": 1,
+      "chloroclaw": 1,
+      "rhubarb_barbarian": 1,
+      "octopus": 1,
+      "seed_ninja": 2,
+      "artichoke_brawler": 2,
+      "vanilla_annihilator": 2
+    },
+    "tokens": [
+      "apple_bot",
+      "artichoke_brawler",
+      "atomic_blueberry",
+      "bean_droid",
+      "bionic_cauliflower",
+      "chloroclaw",
+      "cinnamon_monk",
+      "clockwork_orange",
+      "corn_missile",
+      "cyborg_onions",
+      "eighth_gardener",
+      "fig_guru",
+      "grape_sentinel",
+      "kiwi",
+      "klepto_veggies",
+      "melon_master",
+      "mutant_leeks",
+      "nut_astronaut",
+      "octopus",
+      "olive_drones",
+      "peach_guardian",
+      "plant_portal",
+      "plum_commando",
+      "pomegranate_grenade",
+      "pot_trooper",
+      "psycho_romanesco",
+      "rhubarb_barbarian",
+      "seed_ninja",
+      "space_whale",
+      "tuber_cthulhu",
+      "unidentified_fruit",
+      "vanilla_annihilator"
+    ],
+    "phases": [
+      "turn",
+      "mindbug",
+      "allocate",
+      "quick",
+      "hunter",
+      "block",
+      "fury",
+      "discard4",
+      "discard_self",
+      "sacrifice",
+      "deathOrder",
+      "garden_discard",
+      "reveal_wipe",
+      "copy_play",
+      "revive_death",
+      "paid_recover",
+      "death_token_target",
+      "marmite_token",
+      "discard_control",
+      "control_target"
+    ],
+    "stat_names": [
+      "own_hp",
+      "own_mindbugs",
+      "own_hand_count",
+      "own_deck_count",
+      "own_board_count",
+      "own_discard_count",
+      "opp_hp",
+      "opp_mindbugs",
+      "opp_hidden_hand_count",
+      "opp_hidden_deck_count",
+      "opp_board_count",
+      "opp_discard_count",
+      "active_is_self",
+      "actor_is_self",
+      "turn",
+      "pending_octonite_count",
+      "unused_hidden_count",
+      "total_hidden_count"
+    ],
+    "stat_scale": [
+      3.0,
+      2.0,
+      5.0,
+      5.0,
+      5.0,
+      10.0,
+      3.0,
+      2.0,
+      5.0,
+      5.0,
+      5.0,
+      10.0,
+      1.0,
+      1.0,
+      20.0,
+      3.0,
+      30.0,
+      45.0
+    ],
+    "policy": "leaf ISMCTS heuristic H; P2 no Q; 600 iterations; 15% random",
+    "teacher": "H",
+    "family": "ISMCTS",
+    "generation": 1,
+    "depth": 2,
+    "budget_ms": null,
+    "iterations_per_choice": 600,
+    "quiescence": false,
+    "exploration": 0.15,
+    "seed": 20261227,
+    "shards": 40,
+    "perspective": "random player, not only decision maker",
+    "max_positions_per_game": 16,
+    "games_requested": 100000,
+    "games_finished": 100000,
+    "games_capped": 0,
+    "games_attempted": 100000,
+    "positions": 1595080,
+    "split_games": {
+      "train": 66667,
+      "validation": 16667,
+      "test": 16666
+    },
+    "wins": [
+      49807,
+      50193,
+      0
+    ],
+    "seconds": 59912.991,
+    "search": {
+      "choices": 3630999,
+      "forced": 684109,
+      "explored": 642173,
+      "depth_sum": 7255545,
+      "below_target": 6453,
+      "fallback": 0,
+      "nodes": 4329914288,
+      "q_nodes": 0,
+      "iterations": 2178599400,
+      "path_depth_sum": 4329914288
+    }
+  },
+  "positions_by_split": {
+    "train": 1063401,
+    "validation": 265853,
+    "test": 265826
+  },
+  "models": {
+    "small": {
+      "architecture": [
+        582,
+        32,
+        1
+      ],
+      "best_epoch": 14,
+      "validation": {
+        "epoch": 14,
+        "log_loss": 0.5190005898475647,
+        "brier": 0.17484906315803528,
+        "accuracy": 0.7314869495548292
+      },
+      "test": {
+        "log_loss": 0.5160943865776062,
+        "brier": 0.17347227036952972,
+        "accuracy": 0.7344992589137255
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "log_loss": 0.5458159446716309,
+          "brier": 0.1851554960012436,
+          "accuracy": 0.7134506663456873
+        },
+        {
+          "epoch": 2,
+          "log_loss": 0.5351513624191284,
+          "brier": 0.18113116919994354,
+          "accuracy": 0.7196533422605725
+        },
+        {
+          "epoch": 3,
+          "log_loss": 0.527155339717865,
+          "brier": 0.17790479958057404,
+          "accuracy": 0.7266384054345822
+        },
+        {
+          "epoch": 4,
+          "log_loss": 0.5247486233711243,
+          "brier": 0.1768849492073059,
+          "accuracy": 0.7284815292661734
+        },
+        {
+          "epoch": 5,
+          "log_loss": 0.5226202607154846,
+          "brier": 0.1761706918478012,
+          "accuracy": 0.7296852019725186
+        },
+        {
+          "epoch": 6,
+          "log_loss": 0.5216260552406311,
+          "brier": 0.1757924109697342,
+          "accuracy": 0.7300425423072149
+        },
+        {
+          "epoch": 7,
+          "log_loss": 0.5211742520332336,
+          "brier": 0.17570938169956207,
+          "accuracy": 0.7301704325322641
+        },
+        {
+          "epoch": 8,
+          "log_loss": 0.520415723323822,
+          "brier": 0.17540103197097778,
+          "accuracy": 0.7305691491162409
+        },
+        {
+          "epoch": 9,
+          "log_loss": 0.5194610953330994,
+          "brier": 0.17487706243991852,
+          "accuracy": 0.7320662170447578
+        },
+        {
+          "epoch": 10,
+          "log_loss": 0.519444465637207,
+          "brier": 0.1748708337545395,
+          "accuracy": 0.7321038318168311
+        },
+        {
+          "epoch": 11,
+          "log_loss": 0.51949542760849,
+          "brier": 0.17504967749118805,
+          "accuracy": 0.7311785084238283
+        },
+        {
+          "epoch": 12,
+          "log_loss": 0.5191173553466797,
+          "brier": 0.17481444776058197,
+          "accuracy": 0.7313289675121214
+        },
+        {
+          "epoch": 13,
+          "log_loss": 0.520390510559082,
+          "brier": 0.17537640035152435,
+          "accuracy": 0.7304939195720943
+        },
+        {
+          "epoch": 14,
+          "log_loss": 0.5190005898475647,
+          "brier": 0.17484906315803528,
+          "accuracy": 0.7314869495548292
+        },
+        {
+          "epoch": 15,
+          "log_loss": 0.5211012959480286,
+          "brier": 0.17569151520729065,
+          "accuracy": 0.7293241001606151
+        },
+        {
+          "epoch": 16,
+          "log_loss": 0.5199068188667297,
+          "brier": 0.17528508603572845,
+          "accuracy": 0.7299560283314463
+        }
+      ],
+      "parameter_count": 18689,
+      "seconds": 46.15295406400001,
+      "batched_test_seconds": 0.4144255570000155
+    },
+    "deep": {
+      "architecture": [
+        582,
+        128,
+        64,
+        32,
+        1
+      ],
+      "best_epoch": 7,
+      "validation": {
+        "epoch": 7,
+        "log_loss": 0.5149696469306946,
+        "brier": 0.17335492372512817,
+        "accuracy": 0.7343231033691552
+      },
+      "test": {
+        "log_loss": 0.5103654265403748,
+        "brier": 0.17141002416610718,
+        "accuracy": 0.7381783572712978
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "log_loss": 0.5335650444030762,
+          "brier": 0.18050363659858704,
+          "accuracy": 0.7216130718855909
+        },
+        {
+          "epoch": 2,
+          "log_loss": 0.5238967537879944,
+          "brier": 0.17673541605472565,
+          "accuracy": 0.7282859324513923
+        },
+        {
+          "epoch": 3,
+          "log_loss": 0.5213937759399414,
+          "brier": 0.1759626269340515,
+          "accuracy": 0.7288840073273576
+        },
+        {
+          "epoch": 4,
+          "log_loss": 0.5172010064125061,
+          "brier": 0.17425279319286346,
+          "accuracy": 0.7326191541942352
+        },
+        {
+          "epoch": 5,
+          "log_loss": 0.5190550684928894,
+          "brier": 0.1747334599494934,
+          "accuracy": 0.7323821811301734
+        },
+        {
+          "epoch": 6,
+          "log_loss": 0.5171866416931152,
+          "brier": 0.174299955368042,
+          "accuracy": 0.7327131911244184
+        },
+        {
+          "epoch": 7,
+          "log_loss": 0.5149696469306946,
+          "brier": 0.17335492372512817,
+          "accuracy": 0.7343231033691552
+        },
+        {
+          "epoch": 8,
+          "log_loss": 0.5170683264732361,
+          "brier": 0.17423026263713837,
+          "accuracy": 0.7315057569408658
+        },
+        {
+          "epoch": 9,
+          "log_loss": 0.5159388780593872,
+          "brier": 0.17377904057502747,
+          "accuracy": 0.7335106242923721
+        },
+        {
+          "epoch": 10,
+          "log_loss": 0.5180292129516602,
+          "brier": 0.17458617687225342,
+          "accuracy": 0.732788420668565
+        }
+      ],
+      "parameter_count": 84993,
+      "seconds": 58.60167838799998,
+      "batched_test_seconds": 0.6392509060000009
+    }
+  },
+  "baseline_constant": {
+    "log_loss": 0.6931485533714294,
+    "brier": 0.2500007152557373,
+    "accuracy": 0.49966895638500375
+  },
+  "training": {
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "batch_size": 1024,
+    "dropout": 0.1,
+    "l2": 0.0001,
+    "patience": 3,
+    "max_epochs": 16
+  },
+  "note": "Test prediction is not playing strength. See tournament.json for paired games."
+}

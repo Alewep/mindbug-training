@@ -1,0 +1,12 @@
+{
+  "experiment": "EXP-011",
+  "run": 52129811051,
+  "artifact": {
+    "id": 17984790440,
+    "name": "mindbug-depth-report"
+  },
+  "source_commit": "bf54d2409a2aa237f70ba736f88b060a8adc4500",
+  "files": {
+    "research/experiments/EXP-011/depth_summary.json": "773d2440c79a00177398bbd3b3a22b619ceb097d1e7668ed864bf04e7136fb65"
+  }
+}

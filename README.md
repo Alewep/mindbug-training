@@ -53,7 +53,9 @@ Schéma de la recherche échantillonnée ; le Minimax complet dispose de toute l
 | [Design](DESIGN.md) | Cartes, pictogrammes et plateau |
 | [Roadmap](ROADMAP.md) | Versions et prochaines étapes |
 | [Mises à jour](UPDATES.md) | Signature, installation et publication |
-| [Laboratoire IA](tool/lab/README.md) | Entraînement et métriques |
+| [Laboratoire IA](research/README.md) | Générations indépendantes, reproduction et protocoles |
+| [Tableau de bord IA](research/RESULTS.md) | Résultats, provenance et historique des expériences |
+| [Registre IA](research/registry.json) | Modèles, algorithmes et sources JSON |
 | [Résultats expérimentaux](RESULTS.md) | Benchmarks et tournois |
 | [Étude quiescence](tool/QUIESCENCE_STUDY.md) | Protocole contrôlé de 4 000 parties |
 

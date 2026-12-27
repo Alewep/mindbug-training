@@ -1,0 +1,128 @@
+{
+  "time": {
+    "protocol": "time",
+    "primary": true,
+    "games": 2000,
+    "complete_pairs": 1000,
+    "counts": {
+      "legacy_win": 1061,
+      "q_win": 939
+    },
+    "q_score": 0.4695,
+    "paired_bootstrap_95_ci": [
+      0.449,
+      0.4905
+    ],
+    "all_games_score_bounds": [
+      0.4695,
+      0.4695
+    ],
+    "practical_threshold_points": 3.0,
+    "valid_protocol": true,
+    "conclusion": "harm",
+    "performance": {
+      "q": {
+        "choices": 60042,
+        "forced": 6316,
+        "depth_sum": 494192,
+        "depth_zero": 1,
+        "below_target": 58187,
+        "nodes": 2875640049,
+        "q_nodes": 909859633,
+        "microseconds": 14698265543,
+        "over_budget": 58187,
+        "mean_completed_depth": 8.230771793078178,
+        "mean_ms": 244.79973257053396,
+        "mean_nodes": 47893.808484061155,
+        "below_target_rate": 0.9691049598614303,
+        "fallback_rate": 1.6655008160953998e-05,
+        "over_budget_rate": 0.9691049598614303
+      },
+      "legacy": {
+        "choices": 61135,
+        "forced": 6148,
+        "depth_sum": 579740,
+        "depth_zero": 0,
+        "below_target": 59237,
+        "nodes": 1953185766,
+        "q_nodes": 0,
+        "microseconds": 14969729372,
+        "over_budget": 59237,
+        "mean_completed_depth": 9.482947575038848,
+        "mean_ms": 244.86348854175188,
+        "mean_nodes": 31948.73257544778,
+        "below_target_rate": 0.9689539543632943,
+        "fallback_rate": 0.0,
+        "over_budget_rate": 0.9689539543632943
+      }
+    },
+    "pair_score_distribution": {
+      "0.0": 256,
+      "0.5": 549,
+      "1.0": 195
+    }
+  },
+  "depth": {
+    "protocol": "depth",
+    "primary": false,
+    "games": 2000,
+    "complete_pairs": 1000,
+    "counts": {
+      "legacy_win": 777,
+      "q_win": 1223
+    },
+    "q_score": 0.6115,
+    "paired_bootstrap_95_ci": [
+      0.591,
+      0.632
+    ],
+    "all_games_score_bounds": [
+      0.6115,
+      0.6115
+    ],
+    "practical_threshold_points": 3.0,
+    "valid_protocol": false,
+    "conclusion": "inconclusive_protocol_deviations",
+    "performance": {
+      "q": {
+        "choices": 58764,
+        "forced": 6680,
+        "depth_sum": 293760,
+        "depth_zero": 0,
+        "below_target": 48,
+        "nodes": 658456156,
+        "q_nodes": 227637688,
+        "microseconds": 3314920142,
+        "over_budget": 48,
+        "mean_completed_depth": 4.998978966714315,
+        "mean_ms": 56.41073007283371,
+        "mean_nodes": 11205.094207337826,
+        "below_target_rate": 0.0008168266285480906,
+        "fallback_rate": 0.0,
+        "over_budget_rate": 0.0008168266285480906
+      },
+      "legacy": {
+        "choices": 56899,
+        "forced": 6946,
+        "depth_sum": 284495,
+        "depth_zero": 0,
+        "below_target": 0,
+        "nodes": 95461474,
+        "q_nodes": 0,
+        "microseconds": 694378595,
+        "over_budget": 0,
+        "mean_completed_depth": 5.0,
+        "mean_ms": 12.203704722402854,
+        "mean_nodes": 1677.735531380165,
+        "below_target_rate": 0.0,
+        "fallback_rate": 0.0,
+        "over_budget_rate": 0.0
+      }
+    },
+    "pair_score_distribution": {
+      "0.5": 517,
+      "1.0": 353,
+      "0.0": 130
+    }
+  }
+}

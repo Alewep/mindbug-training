@@ -71,6 +71,23 @@ void main(){
       expect(analysis.depth,2);
     }
   });
+  test('Leaf ISMCTS stays within nominal horizon and is seed-reproducible',(){
+    final model=NeuralModel(fixture);
+    final obs=GameObservation.fromGame(game,game.actor);
+    final req=SearchRequest.hidden(obs,player:game.actor,depth:2,millis:null,seed:1234,model:model,quiescence:false);
+    final a=leafIsmcts(req,maxIterations:32);
+    final b=leafIsmcts(req,maxIterations:32);
+    expect(a.iterations,32);
+    expect(a.result.depth,inInclusiveRange(1,2));
+    expect(a.depthSum,inInclusiveRange(32,64));
+    expect(a.result.nodes,a.depthSum);
+    expect(a.result.quiescenceNodes,0);
+    expect(game.legal(),contains(a.result.move));
+    expect(a.result.move,b.result.move);
+    expect(a.result.score,b.result.score);
+    expect(a.result.nodes,b.result.nodes);
+    expect(a.depthSum,b.depthSum);
+  });
   test('Bundled model manifest loads all published trained networks',()async{
     final manifest=jsonDecode(await rootBundle.loadString('assets/models/manifest.json')) as Map<String,dynamic>;
     final entries=manifest['models'] as List;

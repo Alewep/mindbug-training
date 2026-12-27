@@ -1,0 +1,16 @@
+{
+  "experiment": "EXP-001",
+  "run": 51897300812,
+  "artifact": {
+    "id": 17893472647,
+    "name": "mindbug-eval-v4-comparison"
+  },
+  "source_commit": "4a0d67337c88149c59792f3c6b4af4272f8ff4c9",
+  "files": {
+    "research/generations/minimax/g01/dataset.json": "f55c032cb1f2c3a7d7087297795996687364a65c66216db320b9af2b9ae5169a",
+    "assets/models/eval_deep.json": "0006ba210f255e9de3bbc9adc127e4a4e89750d78481eea633efa209e128c5ca",
+    "assets/models/eval_small.json": "4f0e06ff55efc5cd8ef4252cf562854277374ad6fc0c79dbc104f42bf349bc93",
+    "research/generations/minimax/g01/metrics.json": "03760d988553909754b9a2e9d0b48810a6b251e22e64e55c4deea02523f434c2",
+    "research/generations/minimax/g01/tournament.json": "78d13be3bf8bafd55c3ca071aa0f3a4efcaf8dbc3efeef64930d5d40cf039929"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "family": "minimax",
+  "generation": 1,
+  "experiment": "EXP-001",
+  "status": "embedded",
+  "teacher": "H",
+  "search": "MM-training-v1",
+  "depth": 2,
+  "quiescence": false,
+  "worlds": 2,
+  "exploration": 0.15,
+  "folder": "research/generations/minimax/g01",
+  "weights": [
+    {
+      "id": "minimax-g1-s",
+      "runtime_id": "small",
+      "path": "assets/models/eval_small.json",
+      "architecture": [
+        582,
+        32,
+        1
+      ]
+    },
+    {
+      "id": "minimax-g1-l",
+      "runtime_id": "deep",
+      "path": "assets/models/eval_deep.json",
+      "architecture": [
+        582,
+        128,
+        64,
+        32,
+        1
+      ]
+    }
+  ],
+  "source_run": 51897300812,
+  "artifact": {
+    "id": 17893472647,
+    "name": "mindbug-eval-v4-comparison"
+  },
+  "scope": {
+    "rotation": "online_capture",
+    "data_revision": 4,
+    "rotation_revision": 4,
+    "rules_version": "observed_v4_engine_1",
+    "features": 582
+  },
+  "training": {
+    "games": 100000,
+    "positions_per_game": 16,
+    "target": "terminal_game_outcome",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "batch_size": 1024,
+    "dropout": 0.1,
+    "l2": 0.0001,
+    "max_epochs": 16,
+    "patience": 3,
+    "initialization_seed": 42
+  }
+}

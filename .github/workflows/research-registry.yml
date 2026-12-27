@@ -1,0 +1,77 @@
+name: IA - Validation et archivage du laboratoire
+on:
+  push:
+    branches: [refactor/research-registry]
+    paths:
+      - '.github/workflows/research-registry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/refactor/research-registry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      archived_sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate source migration
+        run: python3 research/validate.py --verify-migration
+      - name: Archive pinned reports and experimental weights
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 research/archive.py
+      - run: python3 research/validate.py --require-archive --verify-migration
+      - run: python3 research/render_results.py
+      - name: Commit archive only to the refactor branch
+        id: commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/
+          if ! git diff --cached --quiet; then
+            git commit -m "research: archive pinned reports, weights and generated dashboard"
+            git push origin HEAD:refs/heads/refactor/research-registry
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  verify:
+    needs: archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.archive.outputs.archived_sha }}
+          fetch-depth: 0
+      - run: python3 research/validate.py --require-archive --verify-migration
+      - run: |
+          python3 research/render_results.py
+          git diff --exit-code -- research/RESULTS.md
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Compile historical entry points and current research programs
+        run: |
+          dart compile exe tool/lab/generate.dart -o /tmp/generate
+          dart compile exe tool/selfplay_q/generate.dart -o /tmp/generate-g2
+          dart compile exe research/training/ismcts_g1/generate.dart -o /tmp/generate-ismcts
+          dart compile exe research/benchmarks/g1_cross/play.dart -o /tmp/cross
+          dart compile exe research/benchmarks/ismcts_leaf/play.dart -o /tmp/leaf
+          dart compile exe research/benchmarks/elo/play.dart -o /tmp/elo
+          dart compile exe tool/quiescence_study.dart -o /tmp/q
+      - name: Smoke-test archived ISMCTS models
+        run: /tmp/cross 6 smoke
+      - name: Report validated commit
+        run: echo "VALIDATED $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
