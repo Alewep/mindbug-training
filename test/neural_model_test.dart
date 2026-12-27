@@ -56,6 +56,21 @@ void main(){
     expect(game.legal(),contains(result.move));
     expect(search(SearchRequest.full(game,player:game.actor,depth:2,millis:1000,model:model)).move,isIn(game.legal()));
   });
+  test('Null time budget works for every search and analysis mode',(){
+    final model=NeuralModel(fixture);
+    final obs=GameObservation.fromGame(game,game.actor);
+    for(final q in [false,true]){
+      for(final req in [
+        SearchRequest.full(game,player:game.actor,depth:2,millis:null,model:model,quiescence:q),
+        SearchRequest.hidden(obs,player:game.actor,depth:2,millis:null,model:model,sampled:true,quiescence:q),
+        SearchRequest.hidden(obs,player:game.actor,depth:2,millis:null,model:model,quiescence:q),
+      ]){
+        expect(game.legal(),contains(search(req).move));
+      }
+      final analysis=analyzePosition(AnalysisRequest(obs,model:model,depth:2,millis:null,worlds:2,quiescence:q));
+      expect(analysis.depth,2);
+    }
+  });
   test('Bundled model manifest loads all published trained networks',()async{
     final manifest=jsonDecode(await rootBundle.loadString('assets/models/manifest.json')) as Map<String,dynamic>;
     final entries=manifest['models'] as List;
