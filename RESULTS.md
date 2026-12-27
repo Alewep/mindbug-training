@@ -127,3 +127,20 @@ Résultats à récupérer après achèvement et validation de l'agrégation.
 | MLP-G2-L | 72,5 % (290/400) | 75,75 % (303/400) |
 
 [Rapport génération 2](https://github.com/Alewep/mindbug-training/actions/runs/52015818540/artifacts/17953217062).
+
+## 5. Tournoi des évaluations — 24 000 parties
+
+Minimax échantillonné, deux mondes, 400 parties par confrontation, sans limite de temps par décision. Elo Bradley–Terry régularisé, hasard = 0, échelles séparées par configuration.
+
+| Modèle | P1 | P1+Q | P5 | P5+Q* |
+|---|---:|---:|---:|---:|
+| MLP-G2-S | 641 | 902 | 1080 | 1189 |
+| MLP-G2-L | 668 | 927 | 1098 | 1179 |
+| MLP-G1-L | 681 | 819 | 927 | 966 |
+| MLP-G1-S | 668 | 813 | 917 | 981 |
+| H | 323 | 543 | 705 | 743 |
+| Aléatoire | 0 | 0 | 0 | 0 |
+
+*P5+Q descriptif : 47 recherches sous P5, plafond de sécurité du moteur. Autres configurations intégralement à profondeur fixe. Toutes les parties terminées. Écart G2-S / G2-L non concluant à P5+Q ; G2-S présélectionné sur son Elo nominal et sa rapidité. Aucune preuve de supériorité de Q à temps égal.
+
+[Rapport complet](https://github.com/Alewep/mindbug-training/actions/runs/52107079277/artifacts/17978840509).
