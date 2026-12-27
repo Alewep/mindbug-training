@@ -9,7 +9,8 @@ enum AiMode { local, minimax, hidden, sampled, random }
 class SearchRequest {
   final Game? full;
   final GameObservation? observation;
-  final int player, depth, millis, seed;
+  final int player, depth, seed;
+  final int? millis;
   final NeuralModel? model;
   final bool sampled,quiescence;
   SearchRequest.full(this.full,{required this.player,required this.depth,required this.millis,this.seed=0,this.model,this.quiescence=true}):observation=null,sampled=false;
@@ -70,7 +71,8 @@ class _Entry{
   const _Entry(this.depth,this.score,this.flag,this.best);
 }
 class _Minimax {
-  final int player,budget;
+  final int player;
+  final int? budget;
   final NeuralModel? model;
   final bool quiescence;
   double score(Game g)=>g.winner>=0||model==null?evaluate(g,player):1000*model!.score(g,player);
@@ -80,7 +82,7 @@ class _Minimax {
   _Minimax(this.player,this.budget,this.model,this.quiescence);
   void tick(){
     nodes++;
-    if(nodes>1000000||((nodes==1||(nodes&31)==0)&&watch.elapsedMilliseconds>=budget))throw _Timeout();
+    if(nodes>1000000||(budget!=null&&(nodes==1||(nodes&31)==0)&&watch.elapsedMilliseconds>=budget!))throw _Timeout();
   }
   List<Move> ordered(Game g,Move? preferred){
     final moves=g.legal().toList();
@@ -151,7 +153,7 @@ SearchResult hiddenSearch(SearchRequest r){
   int iterations=0,nodes=0,qNodes=0;
   String? rootKey;
   final rootMoveKeys=<Move,String>{};
-  while(iterations<600&&nodes<1000000&&watch.elapsedMilliseconds<r.millis){
+  while(iterations<600&&nodes<1000000&&(r.millis==null||watch.elapsedMilliseconds<r.millis!)){
     final g=obs.sample(random);
     rootKey??=informationKey(g,g.actor);
     for(final m in roots){rootMoveKeys[m]=informationMove(g,m);}
@@ -183,11 +185,11 @@ SearchResult hiddenSearch(SearchRequest r){
         for(int j=ply+1;j<max(8,r.depth*3)&&g.winner<0;j++){
           final legal=g.legal();if(legal.isEmpty)break;
           g.applyLegal(legal[random.nextInt(legal.length)]);nodes++;
-          if(watch.elapsedMilliseconds>=r.millis)break;
+          if((r.millis!=null&&watch.elapsedMilliseconds>=r.millis!))break;
         }
         break;
       }
-      if(watch.elapsedMilliseconds>=r.millis)break;
+      if((r.millis!=null&&watch.elapsedMilliseconds>=r.millis!))break;
     }
     final PositionScore score=r.model?.score??heuristicScore;
     double value;
@@ -195,7 +197,7 @@ SearchResult hiddenSearch(SearchRequest r){
       if(r.quiescence){
         value=_quiesce(g,r.player,score,double.negativeInfinity,double.infinity,(){
           nodes++;
-          if(nodes>1000000||watch.elapsedMilliseconds>=r.millis)throw _Timeout();
+          if(nodes>1000000||(r.millis!=null&&watch.elapsedMilliseconds>=r.millis!))throw _Timeout();
         },()=>qNodes++);
       }else{value=score(g,r.player);}
     }on _Timeout{break;}
@@ -346,7 +348,8 @@ class PositionAnalysis {
 class AnalysisRequest {
   final GameObservation observation;
   final NeuralModel? model;
-  final int depth,millis,seed,worlds;
+  final int depth,seed,worlds;
+  final int? millis;
   final bool quiescence;
   const AnalysisRequest(this.observation,{this.model,this.depth=4,this.millis=1000,this.seed=0,this.worlds=4,this.quiescence=true});
 }
@@ -362,7 +365,7 @@ PositionAnalysis analyzePosition(AnalysisRequest request){
   int nodes=0,completed=0;
   void tick(){
     nodes++;
-    if(nodes>1000000||((nodes==1||(nodes&31)==0)&&watch.elapsedMilliseconds>=request.millis))throw _Timeout();
+    if(nodes>1000000||(request.millis!=null&&(nodes==1||(nodes&31)==0)&&watch.elapsedMilliseconds>=request.millis!))throw _Timeout();
   }
   final trees=List.generate(worlds.length,(_)=>_SampleTree(p,score,tick,request.quiescence));
   final children=[for(final g in worlds)[for(final m in roots)g.afterLegal(m)]];
@@ -378,7 +381,7 @@ PositionAnalysis analyzePosition(AnalysisRequest request){
   for(int d=request.quiescence?1:2;d<=request.depth;d++){
     final next=List<double>.filled(roots.length,0);
     try{
-      if(watch.elapsedMilliseconds>=request.millis)break;
+      if(request.millis!=null&&watch.elapsedMilliseconds>=request.millis!)break;
       for(int w=0;w<worlds.length;w++){
         for(int i=0;i<roots.length;i++){
           next[i]+=trees[w].look(children[w][i],d-1,double.negativeInfinity,double.infinity);
