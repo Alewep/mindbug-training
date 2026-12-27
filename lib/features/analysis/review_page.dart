@@ -76,7 +76,8 @@ class QualityMark extends StatelessWidget{
 class ReviewPage extends StatefulWidget {
   final List<ReviewDecision> decisions;
   final NeuralModel? model;
-  final int winner,depth,millis;
+  final int winner,depth;
+  final int? millis;
   final bool quiescence;
   const ReviewPage({super.key,required this.decisions,required this.model,required this.winner,this.depth=4,this.millis=1000,this.quiescence=true});
   @override State<ReviewPage> createState()=>_ReviewPageState();
