@@ -353,7 +353,7 @@ class AnalysisRequest {
   final bool quiescence;
   const AnalysisRequest(this.observation,{this.model,this.depth=4,this.millis=1000,this.seed=0,this.worlds=4,this.quiescence=true,this.maxNodes=1000000});
 }
-PositionAnalysis analyzePosition(AnalysisRequest request){
+PositionAnalysis analyzePosition(AnalysisRequest request,{void Function(int depth,List<Move> moves,List<double> scores,int nodes,int elapsedMs)? onHorizon}){
   final obs=request.observation,p=obs.viewer,roots=obs.legal;
   if(roots.isEmpty)throw StateError('No legal action');
   final watch=Stopwatch()..start(),rng=Random(request.seed);
@@ -390,6 +390,7 @@ PositionAnalysis analyzePosition(AnalysisRequest request){
       scores=next.map((s)=>s/worlds.length).toList();
       shallow??=List<double>.of(scores);
       completed=d;
+      onHorizon?.call(d,roots,List<double>.of(scores),nodes,watch.elapsedMilliseconds);
     }on _Timeout{break;}
   }
   if(scores==null)throw StateError('No complete stabilized analysis within budget');
