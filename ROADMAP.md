@@ -13,7 +13,8 @@
 | 0.10.7 | Deux réseaux entraînés sur 100 000 parties |
 | 0.10.8–0.10.9 | Optimisation moteur/IA, interface compacte |
 | 0.11.0–0.11.1 | Mode analyse et revue guidée |
-| **0.11.2** | Quiescence expérimentale |
+| 0.11.2 | Quiescence expérimentale |
+| **0.11.3** | Nomenclature MLP, génération 2, quiescence configurable |
 
 ## Priorités actuelles
 
