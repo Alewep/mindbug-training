@@ -1,0 +1,63 @@
+name: IA - ISMCTS feuilles contre Minimax
+on:
+  push:
+    branches: [ismcts-leaf-study]
+    paths:
+      - '.github/workflows/ismcts-leaf-study.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/ismcts_leaf_study.dart -o /tmp/study
+      - run: |
+          /tmp/study 0 smoke
+          /tmp/study 10 smoke
+          /tmp/study 20 smoke
+  compare:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        job: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/ismcts_leaf_study.dart -o /tmp/study
+      - run: /tmp/study ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leaf-study-${{ matrix.job }}
+          path: leaf_study_*.json
+          if-no-files-found: error
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: leaf-study-*
+          path: leaf_parts
+      - run: python3 tool/report_ismcts_leaf.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ismcts-leaf-report
+          path: ismcts-leaf-report.json
