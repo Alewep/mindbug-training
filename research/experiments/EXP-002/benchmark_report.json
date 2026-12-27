@@ -1,0 +1,92 @@
+{
+  "positions": 33,
+  "budget_ms": 2000,
+  "models": {
+    "small": {
+      "eval_us_before": 6.48322,
+      "eval_us_after": 1.9868,
+      "eval_speedup": 3.2631467686732436,
+      "depths": {
+        "4": {
+          "before": {
+            "completed": 33,
+            "total": 33,
+            "median_ms": 11.436,
+            "mean_depth": 4
+          },
+          "after": {
+            "completed": 33,
+            "total": 33,
+            "median_ms": 3.485,
+            "mean_depth": 4
+          },
+          "both_completed": 33,
+          "paired_speedup": 2.786549707602339,
+          "paired_nodes_before": 47752,
+          "paired_nodes_after": 23972
+        },
+        "5": {
+          "before": {
+            "completed": 33,
+            "total": 33,
+            "median_ms": 38.812,
+            "mean_depth": 5
+          },
+          "after": {
+            "completed": 33,
+            "total": 33,
+            "median_ms": 10.033,
+            "mean_depth": 5
+          },
+          "both_completed": 33,
+          "paired_speedup": 3.248251748251749,
+          "paired_nodes_before": 192346,
+          "paired_nodes_after": 67694
+        }
+      }
+    },
+    "deep": {
+      "eval_us_before": 12.80562,
+      "eval_us_after": 8.37326,
+      "eval_speedup": 1.52934699268863,
+      "depths": {
+        "4": {
+          "before": {
+            "completed": 33,
+            "total": 33,
+            "median_ms": 16.396,
+            "mean_depth": 4
+          },
+          "after": {
+            "completed": 33,
+            "total": 33,
+            "median_ms": 6.441,
+            "mean_depth": 4
+          },
+          "both_completed": 33,
+          "paired_speedup": 2.1387120470127328,
+          "paired_nodes_before": 47277,
+          "paired_nodes_after": 25093
+        },
+        "5": {
+          "before": {
+            "completed": 33,
+            "total": 33,
+            "median_ms": 55.886,
+            "mean_depth": 5
+          },
+          "after": {
+            "completed": 33,
+            "total": 33,
+            "median_ms": 17.642,
+            "mean_depth": 5
+          },
+          "both_completed": 33,
+          "paired_speedup": 2.6321590052750565,
+          "paired_nodes_before": 190807,
+          "paired_nodes_after": 73380
+        }
+      }
+    }
+  }
+}

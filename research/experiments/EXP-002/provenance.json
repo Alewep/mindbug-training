@@ -1,0 +1,14 @@
+{
+  "experiment": "EXP-002",
+  "run": 51939287970,
+  "artifact": {
+    "id": 17908309798,
+    "name": "mindbug-search-benchmark-v0108"
+  },
+  "source_commit": "16a530387e53370e52542797c2ea3695797fdf65",
+  "files": {
+    "research/experiments/EXP-002/benchmark_after.json": "94143ac2a594d23e7f1301255920599ba0a2a5750082233f9668c3cad00ab2bc",
+    "research/experiments/EXP-002/benchmark_before.json": "802f0588930039f4ecabe57e8fcadba50ba9b417950ee4bbcdf5f6275c96217c",
+    "research/experiments/EXP-002/benchmark_report.json": "89cfed9019d3d46b8adeb56d11f52f3e5a85c21978d2d53b8174e610a31396be"
+  }
+}

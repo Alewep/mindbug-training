@@ -1,0 +1,12 @@
+{
+  "experiment": "EXP-010",
+  "run": 52127864595,
+  "artifact": {
+    "id": 17983940053,
+    "name": "mindbug-screenshot-benchmark"
+  },
+  "source_commit": "b8e34612b95276ce3e0a38f771cdf60ebdcbd93f",
+  "files": {
+    "research/experiments/EXP-010/screenshot_benchmark.json": "8a40190da3a61be451fa0b70cf86430c7aadc418754c3b084708364f7156094e"
+  }
+}

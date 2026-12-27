@@ -1,0 +1,12 @@
+{
+  "experiment": "EXP-012",
+  "run": 52132386509,
+  "artifact": {
+    "id": 17989067517,
+    "name": "drone-p25-report"
+  },
+  "source_commit": "9d6819343ea054b8c5f47049c85536815221696f",
+  "files": {
+    "research/experiments/EXP-012/p25-report.json": "44e0be6296693e03cf657cd7e839e7e6edc0e2b9c629ddeac8e1b4eb76716d42"
+  }
+}

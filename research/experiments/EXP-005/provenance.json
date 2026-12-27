@@ -1,0 +1,12 @@
+{
+  "experiment": "EXP-005",
+  "run": 52107079277,
+  "artifact": {
+    "id": 17978840509,
+    "name": "elo-evaluators-report"
+  },
+  "source_commit": "7e89e4c63bf4d8fdd338c3e5df506c024071ba48",
+  "files": {
+    "research/experiments/EXP-005/elo-report.json": "45fe7d903d096b9022bc152ec92bbee0574c5ab58aad67bb8996a5ffbbbf5148"
+  }
+}
