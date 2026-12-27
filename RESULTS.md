@@ -109,3 +109,21 @@ Elo interne ajusté conjointement, référence aléatoire = 0 ; pas un Elo offic
 Résultats à récupérer après achèvement et validation de l'agrégation.
 
 [Protocole](tool/QUIESCENCE_STUDY.md) · [Exécution](https://github.com/Alewep/mindbug-training/actions/runs/51979448259).
+
+## 4. Génération 2 — MLP-G2
+
+| Modèle | Architecture | Entraînement |
+|---|---|---|
+| MLP-G1-S | 582 → 32 → 1 | Heuristique P2 |
+| MLP-G1-L | 582 → 128 → 64 → 32 → 1 | Heuristique P2 |
+| MLP-G2-S | 582 → 32 → 1 | Réseau G1-S, P5 + Q |
+| MLP-G2-L | 582 → 128 → 64 → 32 → 1 | Réseau G1-S, P5 + Q |
+
+100 000 parties terminées, 1 599 822 positions. Comparaisons face à G1 de même architecture, 400 parties chacune, P5, 2 s.
+
+| Modèle | Sans Q | Avec Q |
+|---|---:|---:|
+| MLP-G2-S | 74 % (296/400) | 77,25 % (309/400) |
+| MLP-G2-L | 72,5 % (290/400) | 75,75 % (303/400) |
+
+[Rapport génération 2](https://github.com/Alewep/mindbug-training/actions/runs/52015818540/artifacts/17953217062).
