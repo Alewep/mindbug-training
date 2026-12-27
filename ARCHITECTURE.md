@@ -1,4 +1,4 @@
-# Architecture — V0.11.2
+# Architecture — V0.11.4
 
 Flutter Android · Dart pur · sans serveur requis pour jouer.
 
@@ -23,11 +23,14 @@ flowchart TD
 | `data/rotations/` | Rotations indépendantes |
 | `lib/data/` | Validation, cache, langue |
 | `lib/engine/` | Règles et décisions |
-| `lib/ai/` | Recherche et évaluation |
+| `lib/ai/search/` | Recherche Minimax, ISMCTS, Q et analyse |
+| `lib/ai/evaluation/` | Heuristique, encodage et MLP |
+| `lib/ai/registry/` | Sélection des modèles embarqués |
 | `lib/features/battle/` | Configuration et combat |
 | `lib/features/analysis/` | Revue et classification |
 | `assets/models/` | Poids et métriques |
-| `tool/lab/` | Génération et entraînement |
+| `research/` | Entraînement, générations, expériences et provenance |
+| `tool/lab/` | Entrées historiques compatibles |
 
 ## Données
 
@@ -75,6 +78,7 @@ flowchart TD
 - Une profondeur = une décision.
 - `GameObservation` masque les identités cachées réelles.
 - ISMCTS expérimental : pas de redéterminisation aux nœuds adverses.
+- IS-v1 (rollout) reste la version du dispatch ; IS-v2 (feuilles évaluées directement) est disponible dans le laboratoire sans modifier le mode de jeu actuel.
 - Évaluation heuristique ou réseau compatible ; calcul dans un isolate annulable.
 - Tables de transposition exactes et buffers neuronaux réutilisés.
 
