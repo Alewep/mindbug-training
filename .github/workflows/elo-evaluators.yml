@@ -1,4 +1,4 @@
-name: IA - tournoi Elo P1 P5 avec et sans Q
+name: IA - tournoi Elo P1 P5 avec et sans Q (sans limite de temps)
 on:
   push:
     branches: [elo-evaluators-v1]
@@ -30,7 +30,7 @@ jobs:
   play:
     needs: smoke
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       max-parallel: 20
