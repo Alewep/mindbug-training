@@ -168,7 +168,13 @@
         "tool/lab/train.py",
         "tool/lab/tournament.dart"
       ],
-      "note": "Données observées V4 ; G1 historique."
+      "note": "Données observées V4 ; G1 historique.",
+      "sources_current": [
+        "research/training/minimax_g1/generate.dart",
+        "research/training/common/train.py",
+        "research/benchmarks/minimax_g1/tournament.dart"
+      ],
+      "archive_policy": "json_reports_and_unembedded_weights"
     },
     {
       "id": "EXP-002",
@@ -184,7 +190,8 @@
         "id": 17908309798,
         "name": "mindbug-search-benchmark-v0108"
       },
-      "folder": "research/experiments/EXP-002"
+      "folder": "research/experiments/EXP-002",
+      "archive_policy": "json_reports_and_unembedded_weights"
     },
     {
       "id": "EXP-003",
@@ -202,7 +209,12 @@
         "tool/analyze_quiescence_study.py",
         "tool/QUIESCENCE_STUDY.md"
       ],
-      "note": "Temps égal 250 ms ; P5 nominal, écarts de protocole à signaler."
+      "note": "Temps égal 250 ms ; P5 nominal, écarts de protocole à signaler.",
+      "sources_current": [
+        "research/benchmarks/quiescence/play.dart",
+        "research/benchmarks/quiescence/report.py"
+      ],
+      "archive_policy": "json_reports_and_unembedded_weights"
     },
     {
       "id": "EXP-004",
@@ -221,7 +233,13 @@
         "tool/selfplay_q/merge.py",
         "tool/lab/train.py"
       ],
-      "note": "G1-S professeur ; 2 mondes, P5+Q, 10% aléatoire."
+      "note": "G1-S professeur ; 2 mondes, P5+Q, 10% aléatoire.",
+      "sources_current": [
+        "research/training/minimax_g2/generate.dart",
+        "research/training/minimax_g2/merge.py",
+        "research/training/common/train.py"
+      ],
+      "archive_policy": "json_reports_and_unembedded_weights"
     },
     {
       "id": "EXP-005",
@@ -239,7 +257,12 @@
         "tool/elo_tournament/play.dart",
         "tool/elo_tournament/report.py"
       ],
-      "note": "Échelles indépendantes P1/P1Q/P5/P5Q ; P5Q descriptif."
+      "note": "Échelles indépendantes P1/P1Q/P5/P5Q ; P5Q descriptif.",
+      "sources_current": [
+        "research/benchmarks/elo/play.dart",
+        "research/benchmarks/elo/report.py"
+      ],
+      "archive_policy": "json_reports_and_unembedded_weights"
     },
     {
       "id": "EXP-006",
@@ -257,7 +280,12 @@
         "tool/ismcts_leaf_study.dart",
         "tool/report_ismcts_leaf.py"
       ],
-      "note": "50/250 ms et P5 nominal, Q activée ; même réseau G2-S."
+      "note": "50/250 ms et P5 nominal, Q activée ; même réseau G2-S.",
+      "sources_current": [
+        "research/benchmarks/ismcts_leaf/play.dart",
+        "research/benchmarks/ismcts_leaf/report.py"
+      ],
+      "archive_policy": "json_reports_and_unembedded_weights"
     },
     {
       "id": "EXP-007",
@@ -276,7 +304,13 @@
         "tool/ismcts_g1/merge.py",
         "tool/lab/train.py"
       ],
-      "note": "H, P2 sans Q, 600 itérations, 15% aléatoire ; pas de promotion dans l'application."
+      "note": "H, P2 sans Q, 600 itérations, 15% aléatoire ; pas de promotion dans l'application.",
+      "sources_current": [
+        "research/training/ismcts_g1/generate.dart",
+        "research/training/ismcts_g1/merge.py",
+        "research/training/common/train.py"
+      ],
+      "archive_policy": "json_reports_and_unembedded_weights"
     },
     {
       "id": "EXP-008",
@@ -290,7 +324,11 @@
         "tool/ismcts_g1/cross.dart",
         "tool/ismcts_g1/report_cross.py"
       ],
-      "note": "État au moment de la migration ; le rapport reste à importer, 28 paires d'agents par protocole."
+      "note": "État au moment de la migration ; le rapport reste à importer, 28 paires d'agents par protocole.",
+      "sources_current": [
+        "research/benchmarks/g1_cross/play.dart",
+        "research/benchmarks/g1_cross/report.py"
+      ]
     },
     {
       "id": "EXP-009",
@@ -311,7 +349,8 @@
       "folder": "research/experiments/EXP-010",
       "ref": "b8e34612b95276ce3e0a38f771cdf60ebdcbd93f",
       "scope": "24 reconstructions, 4 modèles × Q/non-Q",
-      "note": "Position reconstruite ; pas de conclusion sur une position réelle exacte."
+      "note": "Position reconstruite ; pas de conclusion sur une position réelle exacte.",
+      "archive_policy": "json_reports_and_unembedded_weights"
     },
     {
       "id": "EXP-011",
@@ -325,7 +364,8 @@
       "folder": "research/experiments/EXP-011",
       "ref": "bf54d2409a2aa237f70ba736f88b060a8adc4500",
       "scope": "960 analyses, 24 reconstructions",
-      "note": "Consulter les profondeurs effectivement terminées."
+      "note": "Consulter les profondeurs effectivement terminées.",
+      "archive_policy": "json_reports_and_unembedded_weights"
     },
     {
       "id": "EXP-012",
@@ -339,7 +379,8 @@
       "folder": "research/experiments/EXP-012",
       "ref": "9d6819343ea054b8c5f47049c85536815221696f",
       "scope": "48 analyses prévues",
-      "note": "Succès du workflow ne garantit pas P25 ; seuls horizons terminés font foi ; ligne forcée conditionnelle."
+      "note": "Succès du workflow ne garantit pas P25 ; seuls horizons terminés font foi ; ligne forcée conditionnelle.",
+      "archive_policy": "json_reports_and_unembedded_weights"
     }
   ]
 }
