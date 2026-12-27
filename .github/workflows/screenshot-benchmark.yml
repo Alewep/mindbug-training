@@ -1,7 +1,7 @@
-name: IA - Drones olive profondeur P1 a P9
+name: IA - Drones olive P15 P25 et resurrection
 on:
   push:
-    branches: [screenshot-depth-p9]
+    branches: [screenshot-depth-p25]
     paths:
       - '.github/workflows/screenshot-benchmark.yml'
   workflow_dispatch:
@@ -10,11 +10,12 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     strategy:
       fail-fast: false
+      max-parallel: 12
       matrix:
-        job: [0, 1, 2, 3, 4, 5, 6, 7]
+        variant: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -23,24 +24,46 @@ jobs:
           channel: stable
       - run: flutter pub get
       - run: dart compile exe tool/benchmark_screenshot.dart -o /tmp/screenshot
-      - run: /tmp/screenshot ${{ matrix.job }}
+      - run: /tmp/screenshot ${{ matrix.variant }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mindbug-depth-${{ matrix.job }}
-          path: screenshot_depth_*.json
-          if-no-files-found: error
+          name: drone-p25-${{ matrix.variant }}
+          path: p25_*.json
+          if-no-files-found: warn
   report:
     needs: compare
+    if: always()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: mindbug-depth-*
-          path: depth_parts
-      - run: python3 tool/report_screenshot_depth.py
+          pattern: drone-p25-*
+          path: parts
+      - run: |
+          python - <<'PY'
+          import json,glob,statistics,collections
+          parts=[json.load(open(f)) for f in glob.glob('parts/**/p25_*.json',recursive=True)]
+          rows=[dict(variant=p['variant'],**r) for p in parts for r in p['rows']]
+          out=[]
+          for pos in ['initial','revive']:
+            batches=[r for r in rows if r['position']==pos]
+            last={r['variant']:max(x['total_depth'] for x in batches if x['variant']==r['variant']) for r in batches}
+            print('LAST',pos,dict(collections.Counter(last.values())),flush=True)
+            for d in [9,15,25]:
+              batch=[r for r in batches if r['total_depth']==d]
+              def score(r,card):
+                a=[a['score'] for a in r['actions'] if a['card']==card and a['kind']==('attack' if pos=='initial' else 'revive')]
+                return (max(a)+1)*50 if a else None
+              drone=[score(r,'olive_drones') for r in batch]
+              paired=[(score(r,'olive_drones'),score(r,'klepto_veggies')) for r in batch]
+              paired=[(a,b) for a,b in paired if a is not None and b is not None]
+              s=dict(position=pos,depth=d,n=len(batch),drone_mean=statistics.mean(drone) if drone else None,drone_best=sum(r['actions'][0]['card']=='olive_drones' and r['actions'][0]['kind']==('attack' if pos=='initial' else 'revive') for r in batch),paired_kleptos_n=len(paired),paired_drone_mean=statistics.mean(a for a,b in paired) if paired else None,paired_kleptos_mean=statistics.mean(b for a,b in paired) if paired else None,paired_drone_wins=sum(a>b+1e-8 for a,b in paired))
+              out.append(s)
+              print('SUMMARY',json.dumps(s),flush=True)
+          json.dump(dict(summary=out,rows=rows,parts=parts),open('p25-report.json','w'))
+          PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mindbug-depth-report
-          path: depth_summary.json
+          name: drone-p25-report
+          path: p25-report.json
