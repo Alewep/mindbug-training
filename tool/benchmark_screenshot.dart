@@ -10,7 +10,7 @@ void main(){
   final data=GameData.fromParts(File('data/cards/catalog.json').readAsStringSync(),
     [File('data/rotations/online_capture.json').readAsStringSync()],revision:4);
   final rotation=data.rotations['online_capture']!;
-  final model=NeuralModel(jsonDecode(File('assets/models/eval_small.json').readAsStringSync()) as Map<String,dynamic>);
+  final models={for(final id in ['small','deep','mlp-g2-s','mlp-g2-l']) id:NeuralModel(jsonDecode(File('assets/models/eval_$id.json').readAsStringSync()) as Map<String,dynamic>)};
   final rows=<Map<String,dynamic>>[];
   // Screenshot: turn 7, player 1 HP/2 bugs, AI 3 HP/0 bugs.
   // Six-card hand, of which five visible; own two discard identities unknown.
@@ -37,14 +37,14 @@ void main(){
     for(int i=0;i<4;i++){opp.deck.add(next());}
     g.unused.addAll(bag);g.active=0;g.turn=7;g.queue..clear()..add(const Task('turn',0));
     final obs=GameObservation.fromGame(g,0);
-    for(final q in [false,true]){
-      final a=analyzePosition(AnalysisRequest(obs,model:model,depth:5,millis:2000,seed:18000+variant,worlds:4,quiescence:q));
-      rows.add({'variant':variant,'quiescence':q,'sixth':own.hand.last.def.id,'discard':own.discard.map((c)=>c.def.id).toList(),
+    for(final entry in models.entries)for(final q in [false,true]){
+      final a=analyzePosition(AnalysisRequest(obs,model:entry.value,depth:5,millis:null,seed:18000+variant,worlds:4,quiescence:q));
+      rows.add({'variant':variant,'model':entry.key,'quiescence':q,'sixth':own.hand.last.def.id,'discard':own.discard.map((c)=>c.def.id).toList(),
         'depth':a.depth,'ms':a.elapsedMs,'nodes':a.nodes,'q_nodes':a.quiescenceNodes,
         'best':g.label(a.best.move),'actions':[for(final e in a.actions){'kind':e.move.kind,'card':g.card(e.move.a)?.def.id,'label':g.label(e.move),'percent':e.percent}]});
     }
   }
-  final report={'variants':24,'worlds':4,'requested_depth':5,'budget_ms':2000,'rows':rows};
+  final report={'variants':24,'worlds':4,'requested_depth':5,'budget_ms':null,'rows':rows};
   File('screenshot_benchmark.json').writeAsStringSync(jsonEncode(report));
   stdout.writeln('SCREENSHOT_RESULT ${jsonEncode(report)}');
 }
