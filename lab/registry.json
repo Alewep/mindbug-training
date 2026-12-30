@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "protocol": "protocol.json",
+  "generations": [
+    "generations/minimax/g1.json",
+    "generations/minimax/g2.json",
+    "generations/ismcts/g1.json",
+    "generations/ismcts/g2.json"
+  ],
+  "studies": [
+    {
+      "id": "PUCT-extra2",
+      "kind": "search-only",
+      "description": "Prior estimated using two additional worlds; not a new trained generation"
+    },
+    {
+      "id": "PUCT-reuse-world",
+      "kind": "search-only",
+      "description": "Reuse sampled worlds; not a new trained generation"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "IS-G1",
+  "parent": null,
+  "encoding": "aggregate-v4-582",
+  "network": "MLP",
+  "variants": [
+    "S",
+    "L"
+  ],
+  "search": "uct",
+  "teacher": {
+    "model": "heuristic",
+    "search": "uct"
+  },
+  "protocol": "historical-is-g1",
+  "backend": "legacy",
+  "status": "historical-completed",
+  "artifact": {
+    "run_id": 52142932004,
+    "name": "ismcts-g1-models",
+    "file": "eval_mlp-ismcts-g1-s.json",
+    "sha256": "7518ed5507f8d0ee05a0a7c525e207f5c89e553e050f0016b4fb97cea396fa3a"
+  }
+}

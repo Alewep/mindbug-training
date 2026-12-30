@@ -29,7 +29,7 @@ jobs:
           flutter-version: '3.32.8'
           channel: stable
       - run: flutter pub get
-      - run: dart compile exe tool/ismcts_g1/cross.dart -o /tmp/cross
+      - run: dart compile exe lab/evaluation/legacy/ismcts_g1_cross.dart -o /tmp/cross
       - run: |
           /tmp/cross 0 smoke
           /tmp/cross 6 smoke
@@ -61,7 +61,7 @@ jobs:
           flutter-version: '3.32.8'
           channel: stable
       - run: flutter pub get
-      - run: dart compile exe tool/ismcts_g1/cross.dart -o /tmp/cross
+      - run: dart compile exe lab/evaluation/legacy/ismcts_g1_cross.dart -o /tmp/cross
       - run: /tmp/cross ${{ matrix.job }}
       - uses: actions/upload-artifact@v4
         if: always()
@@ -79,7 +79,7 @@ jobs:
         with:
           pattern: cross-g1-*
           path: cross_parts
-      - run: python3 tool/ismcts_g1/report_cross.py
+      - run: python3 lab/evaluation/legacy/report_ismcts_g1.py
       - uses: actions/upload-artifact@v4
         with:
           name: g1-cross-report

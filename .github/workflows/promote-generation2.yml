@@ -26,7 +26,7 @@ jobs:
           path: generation2-report
           run-id: 52015818540
           github-token: ${{ github.token }}
-      - run: python3 tool/selfplay_q/promote_generation2.py
+      - run: python3 lab/training/legacy/promote_minimax_g2.py
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.32.8'

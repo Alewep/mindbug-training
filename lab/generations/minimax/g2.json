@@ -1,0 +1,19 @@
+{
+  "id": "MM-G2",
+  "parent": "minimax/g1",
+  "encoding": "aggregate-v4-582",
+  "network": "MLP",
+  "variants": [
+    "S",
+    "L"
+  ],
+  "search": "sampled-minimax",
+  "teacher": {
+    "model": "minimax/g1/S",
+    "search": "sampled-minimax"
+  },
+  "protocol": "historical-mm-g2",
+  "backend": "legacy",
+  "status": "historical",
+  "source_run": 52015818540
+}

@@ -1,0 +1,41 @@
+{
+  "id": "IS-G2",
+  "parent": "ismcts/g1",
+  "encoding": "entity-relational-v1",
+  "network": "ERPV-Net",
+  "search": "puct",
+  "teacher": {
+    "model": "ismcts/g1/S",
+    "search": "uct"
+  },
+  "targets": [
+    "value",
+    "policy"
+  ],
+  "protocol": "lab-v1",
+  "backend": "erpv",
+  "status": "prepared-unvalidated",
+  "required_matches": [
+    [
+      "IS-G2/PUCT",
+      "IS-G1/UCT"
+    ],
+    [
+      "IS-G2/PUCT-uniform",
+      "IS-G1/UCT"
+    ],
+    [
+      "IS-G2/PUCT",
+      "IS-G2/PUCT-uniform"
+    ],
+    [
+      "IS-G2/UCT",
+      "IS-G1/UCT"
+    ],
+    [
+      "IS-G2/PUCT",
+      "IS-G2/UCT"
+    ]
+  ],
+  "workflow": ".github/workflows/ismcts-erpv-g2.yml"
+}

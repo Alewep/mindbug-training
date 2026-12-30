@@ -13,3 +13,12 @@ key.properties
 .env
 
 lab_out/
+
+# Local lab outputs
+erpv_data/
+erpv_result/
+lab_matches/
+lab-report.json
+lab-report.md
+lab-report.csv
+__pycache__/

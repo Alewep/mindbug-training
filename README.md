@@ -1,66 +1,32 @@
 # Mindbug Training
 
-Application Android non officielle d'entraînement à Mindbug, jouable hors ligne.
+Application Android non officielle d'entraînement à Mindbug, hors ligne.
 
-| Version | Catalogue | IA |
+| Version | Catalogue | IA embarquée |
 |---|---|---|
-| **0.11.4** | 32 créatures / 46 exemplaires | G1 + G2 |
+| 0.11.4 | 32 créatures / 46 exemplaires | MLP-G1/G2 |
 
-[APK de test](https://github.com/Alewep/mindbug-training/actions/runs/51977531093/artifacts/17922958513) · [Releases](https://github.com/Alewep/mindbug-training/releases) · [Mises à jour](UPDATES.md)
+[Releases](https://github.com/Alewep/mindbug-training/releases) · [APK de test](https://github.com/Alewep/mindbug-training/actions/runs/51977531093/artifacts/17922958513)
 
-## Fonctionnalités
+## Application
 
-| Disponible | Description |
-|---|---|
-| Catalogue et rotations | Recherche, import/export JSON, FR/EN |
-| Combat | Local ou contre l'IA, plateau compact, animations et sons |
-| IA configurable | Réseau, profondeur, temps maximal |
-| Mode analyse | Conseils activables avant la partie |
-| Revue | Coup par coup, cinq catégories, alternatives |
-
-## IA embarquée
-
-| Paramètre | Valeur |
-|---|---|
-| Évaluations | H, MLP-G1-S/L, MLP-G2-S/L |
-| Entraînement | 100 000 parties terminées |
-| Elo | P1 et P5, selon Q, référence hasard = 0 ; P5+Q indicatif | 
-| Reset | Restaure les réglages globaux par défaut | 
-| Modes | Aléatoire, Minimax, Minimax échantillonné, ISMCTS |
-| Profondeur | 1–25 décisions (ISMCTS : 2–25) |
-| Budget | Désactivé par défaut ; option 1–60 s |
-| Défaut | Dernière génération compatible, meilleur Elo P5 avec son réglage Q ; G2-S, P5+Q, sans temps |
-| Quiescence | G1/H : P2 sans Q ; G2 : P5+Q ; modifiable |
-
-```mermaid
-flowchart TD
-    A["Position observable"] --> B["Échantillonnage des cartes cachées"]
-    B --> C["Recherche des actions légales"]
-    C --> D{"Action en cours à P0 ?"}
-    D -->|Oui| E["Quiescence"]
-    D -->|Non| F["Évaluation"]
-    E --> F
-    F --> G["Meilleur coup / conseils"]
-```
-
-Schéma de la recherche échantillonnée ; le Minimax complet dispose de toute la position.
-
-## Documentation
+Catalogue FR/EN, rotations, combat local/IA, paramètres de recherche, analyse et revue des coups.
 
 | Document | Contenu |
 |---|---|
-| [Architecture](ARCHITECTURE.md) | Moteur, données, recherche et revue |
-| [Design](DESIGN.md) | Cartes, pictogrammes et plateau |
-| [Roadmap](ROADMAP.md) | Versions et prochaines étapes |
-| [Mises à jour](UPDATES.md) | Signature, installation et publication |
-| [Laboratoire IA](tool/lab/README.md) | Entraînement et métriques |
-| [Résultats expérimentaux](RESULTS.md) | Benchmarks et tournois |
-| [Étude quiescence](tool/QUIESCENCE_STUDY.md) | Protocole contrôlé de 4 000 parties |
+| [Architecture](ARCHITECTURE.md) | Moteur, données, recherche, revue |
+| [Design](DESIGN.md) | Interface |
+| [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) | Versions |
+| [Mises à jour](UPDATES.md) | Installation, signature, publication |
 
-## Limites
+## Laboratoire IA
 
-- Rotation observée révision 4 : composition officielle non confirmée.
-- 32 mécaniques implémentées ; interactions à confronter à Mindbug Online.
-- Traductions anglaises provisoires.
-- Estimations de victoire non calibrées ; revue conservée en mémoire uniquement.
-- Signature permanente nécessaire pour les mises à jour successives. Les APK de test ne la garantissent pas.
+| Document | Contenu |
+|---|---|
+| [Lab](lab/README.md) | Générations, protocole, pipeline |
+| [ERPV-Net](lab/networks/ERPV-Net.md) | Architecture expérimentale |
+| [Résultats](lab/results/README.md) | Métriques, comparaisons, liens des runs |
+
+`lib/` : application et runtime · `lab/` : recherche · `scripts/android/` : publication.
+
+Rotation V4 observée, composition officielle non confirmée. Traductions provisoires ; interactions à vérifier. Les estimations IA ne sont pas des preuves tactiques. Aucun modèle expérimental promu automatiquement.

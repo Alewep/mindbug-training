@@ -18,10 +18,10 @@ jobs:
           flutter-version: '3.32.8'
           channel: stable
       - run: flutter pub get
-      - run: dart compile exe tool/ismcts_g1/generate.dart -o /tmp/generate
+      - run: dart compile exe lab/dataset/legacy/ismcts_g1.dart -o /tmp/generate
       - run: /tmp/generate 0 smoke
       - run: python3 -m pip install numpy
-      - run: OPENBLAS_NUM_THREADS=2 python3 tool/lab/train.py
+      - run: OPENBLAS_NUM_THREADS=2 python3 lab/training/legacy/train_mlp.py
   generate:
     needs: smoke
     runs-on: ubuntu-latest
@@ -38,7 +38,7 @@ jobs:
           flutter-version: '3.32.8'
           channel: stable
       - run: flutter pub get
-      - run: dart compile exe tool/ismcts_g1/generate.dart -o /tmp/generate
+      - run: dart compile exe lab/dataset/legacy/ismcts_g1.dart -o /tmp/generate
       - run: /tmp/generate ${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         with:
@@ -56,9 +56,9 @@ jobs:
         with:
           pattern: ismcts-g1-shard-*
           path: shards
-      - run: python3 tool/ismcts_g1/merge.py
+      - run: python3 lab/dataset/legacy/merge_ismcts_g1.py
       - run: python3 -m pip install numpy
-      - run: OPENBLAS_NUM_THREADS=2 python3 tool/lab/train.py
+      - run: OPENBLAS_NUM_THREADS=2 python3 lab/training/legacy/train_mlp.py
       - run: |
           mkdir -p result
           cp lab_out/eval_small.json result/eval_mlp-ismcts-g1-s.json

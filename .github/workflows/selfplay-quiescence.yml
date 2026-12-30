@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tool/selfplay_q/**'
+      - 'lab/dataset/legacy/minimax_g2.dart'
       - '.github/workflows/selfplay-quiescence.yml'
   workflow_dispatch:
 permissions:
@@ -26,10 +26,10 @@ jobs:
           python-version: '3.11'
       - run: flutter pub get
       - run: python -m pip install numpy==2.2.6
-      - run: dart compile exe tool/selfplay_q/generate.dart -o /tmp/generate
-      - run: dart compile exe tool/selfplay_q/compare.dart -o /tmp/compare
+      - run: dart compile exe lab/dataset/legacy/minimax_g2.dart -o /tmp/generate
+      - run: dart compile exe lab/evaluation/legacy/minimax_g2.dart -o /tmp/compare
       - run: /tmp/generate 0 smoke
-      - run: python tool/lab/train.py
+      - run: python lab/training/legacy/train_mlp.py
       - run: /tmp/compare small q 1
   generate:
     needs: smoke
@@ -47,7 +47,7 @@ jobs:
           flutter-version: '3.32.8'
           channel: stable
       - run: flutter pub get
-      - run: dart compile exe tool/selfplay_q/generate.dart -o /tmp/generate
+      - run: dart compile exe lab/dataset/legacy/minimax_g2.dart -o /tmp/generate
       - run: /tmp/generate ${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         with:
@@ -72,8 +72,8 @@ jobs:
           pattern: selfplay-q-shard-*
           path: shards
       - run: python -m pip install numpy==2.2.6
-      - run: python tool/selfplay_q/merge.py
-      - run: python tool/lab/train.py
+      - run: python lab/dataset/legacy/merge_minimax_g2.py
+      - run: python lab/training/legacy/train_mlp.py
       - uses: actions/upload-artifact@v4
         with:
           name: generation2-candidate-models
@@ -103,7 +103,7 @@ jobs:
           name: generation2-candidate-models
           path: lab_out
       - run: flutter pub get
-      - run: dart compile exe tool/selfplay_q/compare.dart -o /tmp/compare
+      - run: dart compile exe lab/evaluation/legacy/minimax_g2.dart -o /tmp/compare
       - run: /tmp/compare ${{ matrix.model }} ${{ matrix.mode }} 200
       - uses: actions/upload-artifact@v4
         with:

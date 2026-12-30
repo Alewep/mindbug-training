@@ -1,0 +1,28 @@
+name: Lab - migration checks (no training)
+on:
+  push:
+    branches: [ismcts-point-policy-g2]
+    paths:
+      - 'lab/**'
+      - 'lib/ai/erpv_*.dart'
+      - '.github/workflows/lab-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 lab/validate_layout.py
+      - run: python3 -m compileall -q lab scripts
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: |
+          dart compile exe lab/dataset/generate.dart -o /tmp/generate
+          dart compile exe lab/training/parity.dart -o /tmp/parity
+          dart compile exe lab/evaluation/tournament.dart -o /tmp/tournament

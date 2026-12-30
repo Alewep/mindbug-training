@@ -23,7 +23,7 @@ jobs:
         with:
           flutter-version: '3.32.8'
           channel: stable
-      - run: bash tool/bootstrap_android.sh
+      - run: bash scripts/android/bootstrap_android.sh
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
@@ -50,7 +50,7 @@ jobs:
             SIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
             "$SIGNER" sign --ks "$KEY" --ks-type PKCS12 --ks-key-alias mindbug --ks-pass env:RELEASE_PASSWORD --key-pass env:RELEASE_PASSWORD --out dist/Mindbug-Training.apk build/app/outputs/flutter-apk/app-release.apk
             "$SIGNER" verify --verbose --print-certs dist/Mindbug-Training.apk
-            python3 tool/release_manifest.py "$VERSION" "$CODE" "$TAG"
+            python3 scripts/android/release_manifest.py "$VERSION" "$CODE" "$TAG"
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
             echo '::warning::Clé permanente absente ou build de PR : APK de test uniquement, aucune Release.'

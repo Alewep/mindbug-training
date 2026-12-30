@@ -8,7 +8,7 @@
 git clone https://github.com/Alewep/mindbug-training.git
 cd mindbug-training
 gh auth login
-bash tool/setup_release_key.sh
+bash scripts/android/setup_release_key.sh
 ```
 
 | Secret GitHub Actions | Contenu |

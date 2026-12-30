@@ -18,7 +18,7 @@ jobs:
           flutter-version: '3.32.8'
           channel: stable
       - run: flutter pub get
-      - run: dart compile exe tool/ismcts_leaf_study.dart -o /tmp/study
+      - run: dart compile exe lab/experiments/ismcts_leaf/study.dart -o /tmp/study
       - run: |
           /tmp/study 0 smoke
           /tmp/study 10 smoke
@@ -39,7 +39,7 @@ jobs:
           flutter-version: '3.32.8'
           channel: stable
       - run: flutter pub get
-      - run: dart compile exe tool/ismcts_leaf_study.dart -o /tmp/study
+      - run: dart compile exe lab/experiments/ismcts_leaf/study.dart -o /tmp/study
       - run: /tmp/study ${{ matrix.job }}
       - uses: actions/upload-artifact@v4
         if: always()
@@ -56,7 +56,7 @@ jobs:
         with:
           pattern: leaf-study-*
           path: leaf_parts
-      - run: python3 tool/report_ismcts_leaf.py
+      - run: python3 lab/experiments/ismcts_leaf/report.py
       - uses: actions/upload-artifact@v4
         with:
           name: ismcts-leaf-report

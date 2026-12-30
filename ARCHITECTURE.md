@@ -27,7 +27,7 @@ flowchart TD
 | `lib/features/battle/` | Configuration et combat |
 | `lib/features/analysis/` | Revue et classification |
 | `assets/models/` | Poids et métriques |
-| `tool/lab/` | Génération et entraînement |
+| `lab/` | Génération et entraînement |
 
 ## Données
 

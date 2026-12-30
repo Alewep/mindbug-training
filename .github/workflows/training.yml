@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tool/lab/**'
+      - 'lab/dataset/legacy/minimax_g1.dart'
       - '.github/workflows/training.yml'
   workflow_dispatch:
     inputs:
@@ -37,18 +37,18 @@ jobs:
       - run: python -m pip install numpy==2.2.6
       - name: Compile headless simulation and benchmark
         run: |
-          dart compile exe tool/lab/generate.dart -o /tmp/mindbug-generate
-          dart compile exe tool/lab/tournament.dart -o /tmp/mindbug-tournament
+          dart compile exe lab/dataset/legacy/minimax_g1.dart -o /tmp/mindbug-generate
+          dart compile exe lab/evaluation/legacy/minimax_g1.dart -o /tmp/mindbug-tournament
       - name: Smoke test entire training pipeline
         run: |
           /tmp/mindbug-generate 50
-          python tool/lab/train.py
+          python lab/training/legacy/train_mlp.py
           /tmp/mindbug-tournament 2
           rm -rf lab_out
       - name: Generate full V4 self-play dataset
         run: /tmp/mindbug-generate "$GAMES"
       - name: Train both networks from scratch
-        run: python tool/lab/train.py
+        run: python lab/training/legacy/train_mlp.py
       - name: Independent paired tournaments (1600 games)
         run: /tmp/mindbug-tournament 100
       - uses: actions/upload-artifact@v4
@@ -82,7 +82,7 @@ jobs:
           name: mindbug-eval-v4-comparison
           path: lab_out
       - name: Validate and embed real trained weights
-        run: python3 tool/lab/package_models.py
+        run: python3 lab/training/legacy/package_models.py
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test

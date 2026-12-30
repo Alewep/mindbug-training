@@ -3,8 +3,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tool/quiescence_study.dart'
-      - 'tool/analyze_quiescence_study.py'
+      - 'lab/experiments/quiescence/study.dart'
+      - 'lab/experiments/quiescence/report.py'
       - '.github/workflows/quiescence-study.yml'
   workflow_dispatch:
 permissions:
@@ -26,7 +26,7 @@ jobs:
           flutter-version: '3.32.8'
           channel: stable
       - run: flutter pub get
-      - run: dart compile exe tool/quiescence_study.dart -o /tmp/qstudy
+      - run: dart compile exe lab/experiments/quiescence/study.dart -o /tmp/qstudy
       - run: /tmp/qstudy ${{ matrix.protocol }} ${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         if: always()
@@ -44,7 +44,7 @@ jobs:
         with:
           pattern: study-*
           path: study-input
-      - run: python3 tool/analyze_quiescence_study.py
+      - run: python3 lab/experiments/quiescence/report.py
       - uses: actions/upload-artifact@v4
         with:
           name: quiescence-study-report
