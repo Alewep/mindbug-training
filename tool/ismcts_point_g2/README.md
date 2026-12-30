@@ -62,15 +62,17 @@ The current engine stores pending tasks, not executed action history. Encode it 
 
 ## Training protocol
 
+The authoritative shared protocol is [lab-v1](../lab/generations/README.md).
+
 - Teacher artifact run 52142932004, G1-S SHA256 verified in every generation job.
-- Self-play 100,000 finished games, 40 shards of 2,500; 600 iterations per non-forced decision, depth cap 25, no Q, 15% random move execution. Search still run on random-exploration decisions so targets describe teacher, not sampled noise. A deeper cap than the old P2 generation was chosen for better teacher targets; this is not a controlled replication of that generation.
+- Self-play 100,000 finished games, 40 shards of 2,500; 600 iterations per non-forced decision, depth cap 2, no Q, 15% random move execution. Search still run on random-exploration decisions so targets describe teacher, not sampled noise. The shared generation recipe uses the historical P2/600 budget and seeds. The learned teacher changes trajectories; identical positions are not guaranteed.
 - Up to 16 uniformly sampled decision positions per game; both seats via acting-player perspective. Completed games only; capped games replaced and reported.
 - Value target win=1, draw=.5, loss=0. Policy target normalized root arm visits. Duplicate equivalent hand moves share a canonical arm; its visits are divided equally among corresponding legal instances, and merged again when used in tree selection.
-- Train/validation/test split by disjoint whole game shards: 67,500 / 15,000 / 17,500 games. Smoke 60 games only. No fixed row/sequence length in model.
+- Train/validation/test split by disjoint whole game IDs: 66,667 / 16,667 / 16,666 games. Smoke 60 games only. No fixed row/sequence length in model.
 - Joint objective binary cross entropy (Value) + masked cross entropy (Policy, nonforced only), equal weights. AdamW .001, weight decay .0001, gradient norm clip 5, batch 256, up to 12 epochs, validation combined loss, patience 3.
 - Torch CPU, streamed gzip JSONL, no full dataset in RAM. Weights exported to JSON with PyTorch row-major layout and GRU reset/update/new gate order. Dart inference validated against 32 independently sampled test rows, max absolute error 1e-4; then a complete PUCT smoke game.
-- Learned PUCT: one root world per simulation, leaf Value, cached Policy per acting player's information set, cpuct 1.35, root visits select action, no extra determinization for priors. Root sampling still has strategy fusion limitations. Value trained on actor perspective and sign-inverted for root player. No Q. Fixed 50ms budget for later paired playing-strength tests.
-- Metrics are prediction quality, not Elo. No automatic promotion. Full playing-strength tournament is a separate follow-up; this workflow trains and verifies the model and inference only.
+- Learned PUCT: one root world per simulation, leaf Value, cached Policy per acting player's information set, cpuct 1.35, root visits select action, no extra determinization for priors. Root sampling still has strategy fusion limitations. Value trained on actor perspective and sign-inverted for root player. No Q. Shared P2/600 and P25/50ms budgets for paired playing-strength tests.
+- Metrics are prediction quality, not Elo. No automatic promotion. A mandatory paired tournament against IS-G1 and ablations follows training and Dart parity. The shared lab runner executes 4,000 games at matched P2/600 and P25/50ms budgets; the report is required for validation.
 
 ## Files and reproduction
 

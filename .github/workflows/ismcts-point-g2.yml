@@ -2,16 +2,26 @@ name: IA - ISMCTS G2 Point Policy Value
 on:
   push:
     branches: [ismcts-point-policy-g2]
-    paths:
-      - '.github/workflows/ismcts-point-g2.yml'
-      - 'tool/ismcts_point_g2/**'
-      - 'lib/ai/point_*.dart'
+    paths: ['tool/lab/generations/launch.json']
   workflow_dispatch:
+concurrency:
+  group: lab-is-g2-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
   actions: read
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.config.outputs.shards }}
+      matches: ${{ steps.config.outputs.matches }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: config
+        run: python3 tool/lab/generations/prepare.py
   smoke:
+    needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -35,15 +45,20 @@ jobs:
       - run: python3 -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python3 tool/ismcts_point_g2/train.py --smoke
       - run: /tmp/parity
+      - run: dart compile exe tool/lab/generations/tournament.dart -o /tmp/tournament
+      - run: |
+          /tmp/tournament 0 smoke
+          /tmp/tournament 24 smoke
+          /tmp/tournament 40 smoke
   generate:
-    needs: smoke
+    needs: [prepare, smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
       fail-fast: false
       max-parallel: 20
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+        shard: ${{ fromJSON(needs.prepare.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -81,12 +96,6 @@ jobs:
       - run: python3 -m pip install numpy
       - run: python3 -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python3 tool/ismcts_point_g2/train.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: point-g2-model
-          path: point_result/
-          if-no-files-found: error
-          retention-days: 90
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.32.8'
@@ -94,3 +103,60 @@ jobs:
       - run: flutter pub get
       - run: dart compile exe tool/ismcts_point_g2/parity.dart -o /tmp/parity
       - run: /tmp/parity
+      - uses: actions/upload-artifact@v4
+        with:
+          name: point-g2-model
+          path: point_result/
+          if-no-files-found: error
+          retention-days: 90
+  compare:
+    needs: [prepare, train]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJSON(needs.prepare.outputs.matches) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ismcts-g1-models
+          run-id: 52142932004
+          github-token: ${{ github.token }}
+          path: ismcts_weights
+      - run: echo '7518ed5507f8d0ee05a0a7c525e207f5c89e553e050f0016b4fb97cea396fa3a  ismcts_weights/eval_mlp-ismcts-g1-s.json' | sha256sum -c -
+      - uses: actions/download-artifact@v4
+        with:
+          name: point-g2-model
+          path: point_result
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe tool/lab/generations/tournament.dart -o /tmp/tournament
+      - run: /tmp/tournament ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-match-${{ matrix.job }}
+          path: lab_matches/
+          if-no-files-found: error
+          retention-days: 14
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lab-match-*
+          path: lab_matches
+      - run: python3 tool/lab/generations/report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IS-G2-vs-IS-G1-report
+          path: lab-report.json
+          if-no-files-found: error
+          retention-days: 90

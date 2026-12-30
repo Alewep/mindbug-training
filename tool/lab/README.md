@@ -1,4 +1,8 @@
-# Laboratoire IA — Neural Eval V4
+# Laboratoire IA
+
+**Nouvelles générations : [registre, protocole commun et tournoi](generations/README.md).** Les sections ci-dessous décrivent la chaîne historique Neural Eval V4, conservée pour la reproductibilité.
+
+## Historique — Neural Eval V4
 
 ## Données
 

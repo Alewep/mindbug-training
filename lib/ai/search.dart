@@ -475,7 +475,7 @@ class SearchJob{
 }
 
 /// Experimental leaf-value ISMCTS, only used in the offline study.
-({SearchResult result,int iterations,int depthSum}) leafIsmcts(SearchRequest r,{int maxIterations=1000000,void Function(List<double>)? onRootVisits}){
+({SearchResult result,int iterations,int depthSum}) leafIsmcts(SearchRequest r,{int maxIterations=1000000,void Function(List<double>)? onRootVisits,PositionScore? leafScore}){
   final obs=r.observation!,random=Random(r.seed),watch=Stopwatch()..start();
   final roots=obs.legal;
   if(roots.isEmpty)throw StateError('No legal action');
@@ -516,7 +516,7 @@ class SearchJob{
     }
     if(path.isEmpty)break;
     if(r.millis!=null&&watch.elapsedMilliseconds>=r.millis!)break;
-    final PositionScore score=r.model?.score??heuristicScore;
+    final PositionScore score=leafScore??r.model?.score??heuristicScore;
     double value;
     try{
       if(r.quiescence){

@@ -14,20 +14,29 @@ args=ap.parse_args()
 torch.set_num_threads(2)
 torch.manual_seed(42)
 random.seed(42)
+protocol=json.loads(Path('tool/lab/generations/protocol.json').read_text())
+cfg=protocol['data']; search=protocol['generation']
 root=Path(args.data)
 out=Path(args.out);out.mkdir(exist_ok=True,parents=True)
 metas=sorted(root.rglob("meta_*.json"),key=lambda p:int(p.stem.split("_")[-1]))
 meta=[json.loads(p.read_text()) for p in metas]
-assert len(meta)==(1 if args.smoke else 40)
+assert len(meta)==(1 if args.smoke else cfg['shards'])
 assert [m["shard"] for m in meta]==list(range(len(meta)))
-schema_keys=["schema","cards","primitives","tasks","card_features","globals","pool","data_revision","rotation_id","rotation_revision","teacher","depth","iterations"]
+schema_keys=["schema","cards","primitives","tasks","card_features","globals","pool","data_revision","rotation_id","rotation_revision","teacher","depth","iterations","protocol"]
 schema={k:meta[0][k] for k in schema_keys}
 for m in meta:
     assert all(m[k]==schema[k] for k in schema_keys)
-    assert m["smoke"]==args.smoke and m["games"]==(60 if args.smoke else 2500)
-    assert m["iteration_sum"]==m["searches"]*600
+    assert m["smoke"]==args.smoke and m["games"]==(cfg['smoke_games'] if args.smoke else cfg['games_per_shard'])
+    assert m["protocol"]==protocol and m["depth"]==search["depth"] and m["iterations"]==search["iterations"]
+    assert m["iteration_sum"]==m["searches"]*search["iterations"]
 files=[p.parent/("shard_%02d.jsonl.gz"%m["shard"]) for p,m in zip(metas,meta)]
 assert all(p.is_file() for p in files)
+from collections import Counter
+splits=Counter()
+for m in meta:splits.update(m["splits"])
+total=cfg["smoke_games"] if args.smoke else cfg["games"]
+expected=Counter("train" if i<total*2/3 else "validation" if i<total*5/6 else "test" for i in range(total))
+assert splits==expected
 assert len(schema["cards"])==32 and len(schema["card_features"])==14 and len(schema["globals"])==11
 # Resolve known task kinds to elementary operation where appropriate.
 # Distinct control flow remains in a separate task embedding, never Policy.
@@ -119,8 +128,11 @@ def batches(split,epoch=0):
         with gzip.open(files[i],"rt") as f:
             for line in f:
                 r=json.loads(line)
-                assert r["game"]//2500==meta[i]["shard"]
+                assert r["game"]//cfg["games_per_shard"]==meta[i]["shard"]
                 rows+=1;games.add(r["game"])
+                total=cfg["smoke_games"] if args.smoke else cfg["games"]
+                expected="train" if r["game"]<total*2/3 else "validation" if r["game"]<total*5/6 else "test"
+                assert r["split"]==expected
                 if r["split"]!=split:continue
                 buf.append(r)
                 if len(buf)>=256:
