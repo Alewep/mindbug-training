@@ -16,7 +16,7 @@ torch.manual_seed(42)
 random.seed(42)
 root=Path(args.data)
 out=Path(args.out);out.mkdir(exist_ok=True,parents=True)
-metas=sorted(root.rglob("meta_*.json"))
+metas=sorted(root.rglob("meta_*.json"),key=lambda p:int(p.stem.split("_")[-1]))
 meta=[json.loads(p.read_text()) for p in metas]
 assert len(meta)==(1 if args.smoke else 40)
 assert [m["shard"] for m in meta]==list(range(len(meta)))
