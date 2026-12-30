@@ -1,0 +1,6 @@
+{
+  "generation": "ismcts/g2",
+  "protocol": "lab-v1",
+  "run": "erpv-g2-001",
+  "purpose": "full training and paired tournament"
+}
