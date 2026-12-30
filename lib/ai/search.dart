@@ -475,7 +475,7 @@ class SearchJob{
 }
 
 /// Experimental leaf-value ISMCTS, only used in the offline study.
-({SearchResult result,int iterations,int depthSum}) leafIsmcts(SearchRequest r,{int maxIterations=1000000}){
+({SearchResult result,int iterations,int depthSum}) leafIsmcts(SearchRequest r,{int maxIterations=1000000,void Function(List<double>)? onRootVisits}){
   final obs=r.observation!,random=Random(r.seed),watch=Stopwatch()..start();
   final roots=obs.legal;
   if(roots.isEmpty)throw StateError('No legal action');
@@ -536,6 +536,11 @@ class SearchJob{
   for(final m in roots){
     final arm=root?[rootMoveKeys[m]];
     if(arm!=null&&arm.visits>0&&arm.visits>count){count=arm.visits;best=m;value=arm.total/max(1,arm.visits);}
+  }
+  if(onRootVisits!=null){
+    final multiplicity=<String,int>{};
+    for(final m in roots){final k=rootMoveKeys[m];if(k!=null)multiplicity.update(k,(v)=>v+1,ifAbsent:()=>1);}
+    onRootVisits([for(final m in roots) (root?[rootMoveKeys[m]]?.visits??0)/(multiplicity[rootMoveKeys[m]]??1)]);
   }
   return (result:SearchResult(best,value,nodes,maxDepth,r.quiescence?'Leaf ISMCTS + Q':'Leaf ISMCTS',quiescenceNodes:qNodes),iterations:iterations,depthSum:depthSum);
 }
