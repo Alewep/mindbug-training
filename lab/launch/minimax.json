@@ -1,0 +1,8 @@
+{
+  "generation": "minimax/g2",
+  "protocol": "lab-v2",
+  "depth": 5,
+  "search_time_limit": null,
+  "requested_at": "2026-12-31",
+  "validation_run": 52878943412
+}
