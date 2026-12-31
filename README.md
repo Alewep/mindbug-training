@@ -10,7 +10,7 @@ Application Android non officielle d'entraînement à Mindbug, hors ligne.
 
 ## Application
 
-Catalogue FR/EN, rotations, combat local/IA, paramètres de profondeur, analyse et revue des coups. Aucun délai maximum de recherche. Nom des agents : `ALGO-ARCHI-Gn-Pn`.
+Catalogue FR/EN, rotations, combat local/IA, paramètres de profondeur, analyse et revue des coups. Limite de temps optionnelle en jeu et en analyse (désactivée par défaut) ; jamais de limite de temps dans les entraînements et tournois du Lab. Nom des agents : `ALGO-ARCHI-Gn-Pn`.
 
 | Document | Contenu |
 |---|---|

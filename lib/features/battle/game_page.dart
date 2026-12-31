@@ -18,10 +18,11 @@ class GamePage extends StatefulWidget {
   final Game game;
   final AiMode mode;
   final int depth;
+  final int? budgetMs;
   final NeuralModel? model;
   final String modelId;
   final bool coaching,quiescence;
-  const GamePage({super.key,required this.game,required this.mode,required this.depth,this.model,this.modelId='heuristic',this.coaching=false,this.quiescence=true});
+  const GamePage({super.key,required this.game,required this.mode,required this.depth,this.model,this.modelId='heuristic',this.budgetMs,this.coaching=false,this.quiescence=true});
   @override State<GamePage> createState()=>_GamePageState();
 }
 class _GamePageState extends State<GamePage>{
@@ -138,8 +139,8 @@ class _GamePageState extends State<GamePage>{
     }
     final worker=SearchJob();job=worker;
     final request=widget.mode==AiMode.hidden||widget.mode==AiMode.sampled
-      ?SearchRequest.hidden(GameObservation.fromGame(game,1),player:1,depth:widget.depth,millis:null,seed:random.nextInt(1<<30),model:widget.model,sampled:widget.mode==AiMode.sampled,quiescence:widget.quiescence)
-      :SearchRequest.full(game.clone(),player:1,depth:widget.depth,millis:null,model:widget.model,quiescence:widget.quiescence);
+      ?SearchRequest.hidden(GameObservation.fromGame(game,1),player:1,depth:widget.depth,millis:widget.budgetMs,seed:random.nextInt(1<<30),model:widget.model,sampled:widget.mode==AiMode.sampled,quiescence:widget.quiescence)
+      :SearchRequest.full(game.clone(),player:1,depth:widget.depth,millis:widget.budgetMs,model:widget.model,quiescence:widget.quiescence);
     try{
       final watch=Stopwatch()..start();
       final result=await worker.run(request);
@@ -166,7 +167,7 @@ class _GamePageState extends State<GamePage>{
     setState(()=>adviceJob=worker);
     try{
       final a=await worker.run(AnalysisRequest(GameObservation.fromGame(game,0),
-        model:coachModel,depth:widget.mode==AiMode.random?4:widget.depth,millis:null,seed:game.turn*8191+decisions.length,quiescence:widget.quiescence));
+        model:coachModel,depth:widget.mode==AiMode.random?4:widget.depth,millis:widget.budgetMs,seed:game.turn*8191+decisions.length,quiescence:widget.quiescence));
       if(!mounted||id!=adviceTicket)return;
       setState(()=>advice=a);
     }catch(e){if(mounted&&id==adviceTicket)setState(()=>adviceError=tr('Analyse indisponible','Analysis unavailable'));}
@@ -204,7 +205,7 @@ class _GamePageState extends State<GamePage>{
   Future<void> _review()async{
     await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReviewPage(
       decisions:decisions,model:coachModel,winner:game.winner,depth:widget.mode==AiMode.random?4:widget.depth,
-      quiescence:widget.quiescence)));
+      millis:widget.budgetMs,quiescence:widget.quiescence)));
   }
   void _cancel(){ticket++;job?.cancel();job=null;setState((){thinking=false;paused=true;});}
   String get prompt=>switch(game.phase){

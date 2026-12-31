@@ -4,7 +4,7 @@
 
 ## Nomenclature
 
-`ALGO-ARCHI-Gn-Pn` : algorithme, architecture, génération, profondeur. P désigne la profondeur de génération des données pour un modèle entraîné ; la profondeur effective de recherche est indiquée séparément dans les rapports. Dans l'application, le nom de l'agent actif utilise sa profondeur de jeu choisie. Les variantes historiques de même nom sont distinguées par le protocole et le run.
+`ALGO-ARCHI-Gn-Pn` : algorithme, architecture, génération, profondeur. P désigne la profondeur de génération des données pour un modèle entraîné ; la profondeur effective de recherche est indiquée séparément dans les rapports. Dans l'application, le nom de l'agent actif utilise sa profondeur de jeu choisie. La limite de temps optionnelle dans l'App est un paramètre de session, jamais un élément du nom ou du protocole d'entraînement. Les variantes historiques de même nom sont distinguées par le protocole et le run.
 
 | Famille | Génération | Agents | Teacher |
 |---|---|---|---|

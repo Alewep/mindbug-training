@@ -15,8 +15,10 @@ class _TrainingMenuState extends State<TrainingMenu>{
   AiMode mode=AiMode.sampled;
   String evaluator=ModelStore.preferredId;
   bool quiescence=true;
+  bool timeLimited=false;
   bool coaching=false;
   final depth=TextEditingController(text:'5');
+  final seconds=TextEditingController(text:'2');
   GlobalKey<FormState> form=GlobalKey<FormState>();
   final store=DataStore.instance;
   bool get usesSearch=>mode!=AiMode.local&&mode!=AiMode.random;
@@ -33,13 +35,13 @@ class _TrainingMenuState extends State<TrainingMenu>{
   void _reset(String id){
     FocusScope.of(context).unfocus();
     setState((){
-      mode=AiMode.sampled;coaching=false;
+      mode=AiMode.sampled;coaching=false;timeLimited=false;seconds.text='2';
       _loadPreset(id);
       // Recreate FormFields so initial values and error states reset too.
       form=GlobalKey<FormState>();
     });
   }
-  @override void dispose(){depth.dispose();super.dispose();}
+  @override void dispose(){depth.dispose();seconds.dispose();super.dispose();}
   String? range(String? value,int min,int max){
     final n=int.tryParse(value??'');
     return n==null||n<min||n>max?tr('De $min à $max','From $min to $max'):null;
@@ -113,7 +115,9 @@ class _TrainingMenuState extends State<TrainingMenu>{
               const SizedBox(height:16),
               number(depth,'ai-depth',tr('Profondeur','Depth'),mode==AiMode.hidden?2:1,25),
               ValueListenableBuilder<TextEditingValue>(valueListenable:depth,builder:(context,value,_)=>Text('Agent : ${ModelStore.agentLabel(mode,chosen,int.tryParse(value.text)??0)}',key:const ValueKey('agent-name'),style:Theme.of(context).textTheme.titleSmall)),
-              Text(tr('Sans limite de temps','No time limit'),style:Theme.of(context).textTheme.bodySmall),
+              SwitchListTile(key:const ValueKey('time-limit-toggle'),contentPadding:EdgeInsets.zero,
+                title:Text(tr('Limite de temps','Time limit')),value:timeLimited,onChanged:(v)=>setState(()=>timeLimited=v)),
+              if(timeLimited)number(seconds,'ai-time',tr('Temps max.','Max time'),1,60,unit:'s'),
               SwitchListTile(key:const ValueKey('quiescence-toggle'),contentPadding:EdgeInsets.zero,title:Text(tr('Quiescence','Quiescence')),value:quiescence,onChanged:(v)=>setState(()=>quiescence=v)),
             ],
             if(mode!=AiMode.local)...[
@@ -131,11 +135,12 @@ class _TrainingMenuState extends State<TrainingMenu>{
                 try{
                   final game=Game.start(data,r,trainingSubset:!exact);
                   final selectedMode=mode,selectedDepth=usesSearch?int.parse(depth.text):1;
+                  final budget=usesSearch&&timeLimited?int.parse(seconds.text)*1000:null;
                   final model=usesSearch?models[chosen]:null;
                   final modelId=usesSearch?chosen:'heuristic';
                   final analysisEnabled=coaching&&selectedMode!=AiMode.local;
                   Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GamePage(game:game,mode:selectedMode,
-                    depth:selectedDepth,model:model,modelId:modelId,coaching:analysisEnabled,quiescence:usesSearch&&quiescence)));
+                    depth:selectedDepth,model:model,modelId:modelId,budgetMs:budget,coaching:analysisEnabled,quiescence:usesSearch&&quiescence)));
                 }catch(e){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}
               },child:Text(tr('Jouer','Play'))),
           ])),

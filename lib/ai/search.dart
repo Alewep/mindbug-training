@@ -442,7 +442,7 @@ SearchResult search(SearchRequest request){
     return sampledDecision(request.observation!,request.player,request.depth,Random(request.seed),
       model?.score??heuristicScore,millis:request.millis,iterative:true,quiescence:request.quiescence);
   }
-  return request.millis==null?leafIsmcts(request,maxIterations:600).result:hiddenSearch(request);
+  return leafIsmcts(request,maxIterations:600).result;
 }
 
 void _worker((SendPort,SearchRequest) input){

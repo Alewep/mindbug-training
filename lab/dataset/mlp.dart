@@ -9,7 +9,7 @@ import '../../lib/ai/neural_features.dart';
 
 import '../protocol.dart';
 import '../generation.dart';
-Future<void> main(List<String> args,{required GenerationConfig config})async{
+Future<void> generate(List<String> args,{required GenerationConfig config})async{
   final protocol=LabProtocol.load(),cfg=protocol.data,settings=protocol.generation;
   final shards=cfg['shards'] as int,gamesPerShard=cfg['games_per_shard'] as int,total=cfg['games'] as int,depth=settings['depth'] as int;
   final teacherConfig=config.raw['teacher'] as Map;

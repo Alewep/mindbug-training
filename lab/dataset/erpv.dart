@@ -9,7 +9,7 @@ import '../../lib/ai/erpv_features.dart';
 
 import '../protocol.dart';
 import '../generation.dart';
-Future<void> main(List<String> args,{required GenerationConfig config})async{
+Future<void> generate(List<String> args,{required GenerationConfig config})async{
   final protocol=LabProtocol.load(),cfg=protocol.data,search=protocol.generation;
   final shards=cfg['shards'] as int,gamesPerShard=cfg['games_per_shard'] as int,iterations=search['iterations'] as int,depth=search['depth'] as int;
   final total=cfg['games'] as int,smokeGames=cfg['smoke_games'] as int;
