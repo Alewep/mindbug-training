@@ -1,0 +1,20 @@
+{
+  "family": "minimax",
+  "generation": 1,
+  "agent": "MINIMAX-MLP-L-G1-P2",
+  "algorithm": "MINIMAX",
+  "architecture": "MLP-L",
+  "training_depth": 2,
+  "weights": "assets/models/eval_deep.json",
+  "blob": "e57673c1e6f906e3967ba6fbcb8c071db7f7983d",
+  "selection": {
+    "run_id": 52161816464,
+    "protocol": "depth2",
+    "depth": 2,
+    "millis": null,
+    "mean_score": 0.5692857142857143,
+    "elo": 1042.6282535675634,
+    "complete": true,
+    "native_family": true
+  }
+}

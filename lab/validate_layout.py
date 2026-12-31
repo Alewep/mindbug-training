@@ -10,10 +10,15 @@ for rel in registry["generations"]:
     cfg=json.loads(path.read_text())
     if cfg["parent"]:
         assert (base/"generations"/(cfg["parent"]+".json")).is_file()
-    if cfg["backend"]=="erpv":
+    if cfg["backend"] in ("erpv","mlp"):
         assert cfg["protocol"]==protocol["version"]
         assert cfg["required_matches"]
         assert Path(cfg["workflow"]).is_file()
+        teacher=json.loads((base/"generations"/"champions"/cfg["family"]/f'g{cfg["generation"]-1}.json').read_text())
+        assert cfg["teacher"]==teacher and teacher["family"]==cfg["family"]
+        assert teacher["selection"]["millis"] is None and teacher["selection"]["complete"]
+        assert cfg["depth"]==protocol["generation"]["depth"]
+        assert protocol["generation"]["millis"] is None and all(m["millis"] is None for m in protocol["evaluation"]["modes"].values())
 for path,sha in protocol["data"]["blobs"].items():
     assert subprocess.check_output(["git","hash-object",path],text=True).strip()==sha
 for root in (Path("lab"),Path("lib"),Path("test")):

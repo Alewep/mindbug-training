@@ -77,9 +77,8 @@ class ReviewPage extends StatefulWidget {
   final List<ReviewDecision> decisions;
   final NeuralModel? model;
   final int winner,depth;
-  final int? millis;
   final bool quiescence;
-  const ReviewPage({super.key,required this.decisions,required this.model,required this.winner,this.depth=4,this.millis=1000,this.quiescence=true});
+  const ReviewPage({super.key,required this.decisions,required this.model,required this.winner,this.depth=4,this.quiescence=true});
   @override State<ReviewPage> createState()=>_ReviewPageState();
 }
 class _ReviewPageState extends State<ReviewPage>{
@@ -101,7 +100,7 @@ class _ReviewPageState extends State<ReviewPage>{
         if(d.analysis!=null)continue;
         final worker=AnalysisJob();job=worker;
         final a=await worker.run(AnalysisRequest(d.observation,model:widget.model,
-          depth:widget.depth,millis:widget.millis,seed:i+17031,quiescence:widget.quiescence));
+          depth:widget.depth,millis:null,seed:i+17031,quiescence:widget.quiescence));
         if(!mounted||id!=ticket)return;
         setState(()=>d.analysis=a);
       }

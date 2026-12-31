@@ -6,7 +6,7 @@ class LabProtocol {
   LabProtocol._(this.raw);
   factory LabProtocol.load(){
     final j=jsonDecode(File('lab/protocol.json').readAsStringSync()) as Map<String,dynamic>;
-    if(j['version']!='lab-v1')throw StateError('Unknown protocol');
+    if(j['version']!='lab-v2')throw StateError('Unknown protocol');
     return LabProtocol._(j);
   }
   Map<String,dynamic> get data=>Map<String,dynamic>.from(raw['data'] as Map);

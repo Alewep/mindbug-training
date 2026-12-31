@@ -18,11 +18,10 @@ class GamePage extends StatefulWidget {
   final Game game;
   final AiMode mode;
   final int depth;
-  final int? budgetMs;
   final NeuralModel? model;
   final String modelId;
   final bool coaching,quiescence;
-  const GamePage({super.key,required this.game,required this.mode,required this.depth,this.model,this.modelId='heuristic',this.budgetMs=2000,this.coaching=false,this.quiescence=true});
+  const GamePage({super.key,required this.game,required this.mode,required this.depth,this.model,this.modelId='heuristic',this.coaching=false,this.quiescence=true});
   @override State<GamePage> createState()=>_GamePageState();
 }
 class _GamePageState extends State<GamePage>{
@@ -138,17 +137,16 @@ class _GamePageState extends State<GamePage>{
       final moves=game.legal();await _present(moves[random.nextInt(moves.length)]);return;
     }
     final worker=SearchJob();job=worker;
-    final duration=widget.budgetMs;
     final request=widget.mode==AiMode.hidden||widget.mode==AiMode.sampled
-      ?SearchRequest.hidden(GameObservation.fromGame(game,1),player:1,depth:widget.depth,millis:duration,seed:random.nextInt(1<<30),model:widget.model,sampled:widget.mode==AiMode.sampled,quiescence:widget.quiescence)
-      :SearchRequest.full(game.clone(),player:1,depth:widget.depth,millis:duration,model:widget.model,quiescence:widget.quiescence);
+      ?SearchRequest.hidden(GameObservation.fromGame(game,1),player:1,depth:widget.depth,millis:null,seed:random.nextInt(1<<30),model:widget.model,sampled:widget.mode==AiMode.sampled,quiescence:widget.quiescence)
+      :SearchRequest.full(game.clone(),player:1,depth:widget.depth,millis:null,model:widget.model,quiescence:widget.quiescence);
     try{
       final watch=Stopwatch()..start();
       final result=await worker.run(request);
       if(!mounted||current!=ticket)return;
       job=null;
       if(result!=null&&game.legal().contains(result.move)){
-        final level=widget.mode==AiMode.hidden?tr('${result.depth} simulations','${result.depth} simulations'):tr('Profondeur ${result.depth}/${widget.depth}','Depth ${result.depth}/${widget.depth}');
+        final level=tr('Profondeur ${result.depth}/${widget.depth}','Depth ${result.depth}/${widget.depth}');
         journal.add(BattleEvent('effect',tr('Calcul IA','AI search'), '$level · ${result.nodes} n · Q ${result.quiescenceNodes} · ${watch.elapsedMilliseconds} ms'));
         await _present(result.move);
       }
@@ -168,7 +166,7 @@ class _GamePageState extends State<GamePage>{
     setState(()=>adviceJob=worker);
     try{
       final a=await worker.run(AnalysisRequest(GameObservation.fromGame(game,0),
-        model:coachModel,depth:widget.mode==AiMode.random?4:widget.depth,millis:widget.mode==AiMode.random?1000:widget.budgetMs,seed:game.turn*8191+decisions.length,quiescence:widget.quiescence));
+        model:coachModel,depth:widget.mode==AiMode.random?4:widget.depth,millis:null,seed:game.turn*8191+decisions.length,quiescence:widget.quiescence));
       if(!mounted||id!=adviceTicket)return;
       setState(()=>advice=a);
     }catch(e){if(mounted&&id==adviceTicket)setState(()=>adviceError=tr('Analyse indisponible','Analysis unavailable'));}
@@ -206,7 +204,7 @@ class _GamePageState extends State<GamePage>{
   Future<void> _review()async{
     await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReviewPage(
       decisions:decisions,model:coachModel,winner:game.winner,depth:widget.mode==AiMode.random?4:widget.depth,
-      millis:widget.mode==AiMode.random?1000:widget.budgetMs,quiescence:widget.quiescence)));
+      quiescence:widget.quiescence)));
   }
   void _cancel(){ticket++;job?.cancel();job=null;setState((){thinking=false;paused=true;});}
   String get prompt=>switch(game.phase){
@@ -313,7 +311,7 @@ class _GamePageState extends State<GamePage>{
     final p=displayPlayer,o=1-p,own=visible.sides[p],enemy=visible.sides[o];
     return Scaffold(appBar:AppBar(toolbarHeight:40,title:Text(
       local?tr('Partie locale','Local game'):widget.mode==AiMode.random?tr('Aléatoire','Random'):
-      '${ModelStore.label(widget.modelId)} · ${widget.mode==AiMode.hidden?"ISMCTS":"P${widget.depth}"}${widget.quiescence?"+Q":""}',
+      '${ModelStore.agentLabel(widget.mode,widget.modelId,widget.depth)}${widget.quiescence?"+Q":""}',
       style:const TextStyle(fontSize:15),maxLines:1,overflow:TextOverflow.ellipsis),
       actions:[
         if(coaching)IconButton(tooltip:tr('Actions possibles','Legal actions'),onPressed:canChoose&&advice!=null?_showAdvice:null,icon:const Icon(LucideIcons.chartLine)),

@@ -1,0 +1,136 @@
+name: IA - MINIMAX G2 P5 (sans limite de temps)
+on:
+  push:
+    branches: [ismcts-point-policy-g2]
+    paths: ['lab/launch/minimax.json']
+  workflow_dispatch:
+concurrency:
+  group: lab-mm-g2-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.config.outputs.shards }}
+      matches: ${{ steps.config.outputs.matches }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: config
+        run: python3 lab/prepare.py minimax/g2
+  smoke:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe lab/dataset/generate.dart -o /tmp/generate
+      - run: /tmp/generate minimax/g2 0 smoke
+      - run: python3 -m pip install numpy
+      - run: OPENBLAS_NUM_THREADS=2 python3 lab/training/train.py minimax/g2 --smoke
+      - run: dart compile exe lab/evaluation/tournament.dart -o /tmp/tournament
+      - run: |
+          /tmp/tournament minimax/g2 0 smoke
+          /tmp/tournament minimax/g2 8 smoke
+          /tmp/tournament minimax/g2 16 smoke
+  generate:
+    needs: [prepare, smoke]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(needs.prepare.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe lab/dataset/generate.dart -o /tmp/generate
+      - run: /tmp/generate minimax/g2 ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mlp-shard-${{ matrix.shard }}
+          path: mlp_data/
+          if-no-files-found: error
+          retention-days: 7
+  train:
+    needs: generate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mlp-shard-*
+          path: mlp_data
+      - run: python3 lab/dataset/merge_mlp.py
+      - run: python3 -m pip install numpy
+      - run: OPENBLAS_NUM_THREADS=2 python3 lab/training/train.py minimax/g2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minimax-g2-models
+          path: |
+            lab_out/eval_*.json
+            lab_out/metrics.json
+            lab_out/dataset.json
+          if-no-files-found: error
+          retention-days: 90
+  compare:
+    needs: [prepare, train]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJSON(needs.prepare.outputs.matches) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: minimax-g2-models
+          path: lab_out
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe lab/evaluation/tournament.dart -o /tmp/tournament
+      - run: /tmp/tournament minimax/g2 ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-match-${{ matrix.job }}
+          path: lab_matches/
+          if-no-files-found: error
+          retention-days: 14
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lab-match-*
+          path: lab_matches
+      - uses: actions/download-artifact@v4
+        with:
+          name: minimax-g2-models
+          path: lab_out
+      - run: python3 lab/evaluation/report.py minimax/g2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MM-G2-P5-report
+          path: |
+            lab-report.json
+            lab-report.md
+            lab-report.csv
+            champion.json
+          if-no-files-found: error
+          retention-days: 90

@@ -1,19 +1,64 @@
 {
-  "id": "MM-G2",
+  "id": "MINIMAX-G2-P5",
+  "family": "minimax",
+  "generation": 2,
+  "depth": 5,
   "parent": "minimax/g1",
   "encoding": "aggregate-v4-582",
   "network": "MLP",
-  "variants": [
-    "S",
-    "L"
-  ],
-  "search": "sampled-minimax",
   "teacher": {
-    "model": "minimax/g1/S",
-    "search": "sampled-minimax"
+    "family": "minimax",
+    "generation": 1,
+    "agent": "MINIMAX-MLP-L-G1-P2",
+    "algorithm": "MINIMAX",
+    "architecture": "MLP-L",
+    "training_depth": 2,
+    "weights": "assets/models/eval_deep.json",
+    "blob": "e57673c1e6f906e3967ba6fbcb8c071db7f7983d",
+    "selection": {
+      "run_id": 52161816464,
+      "protocol": "depth2",
+      "depth": 2,
+      "millis": null,
+      "mean_score": 0.5692857142857143,
+      "elo": 1042.6282535675634,
+      "complete": true,
+      "native_family": true
+    }
   },
-  "protocol": "historical-mm-g2",
-  "backend": "legacy",
-  "status": "historical",
-  "source_run": 52015818540
+  "protocol": "lab-v2",
+  "backend": "mlp",
+  "status": "prepared-unvalidated",
+  "candidates": [
+    "MINIMAX-MLP-S-G2-P5",
+    "MINIMAX-MLP-L-G2-P5"
+  ],
+  "required_matches": [
+    [
+      "MINIMAX-MLP-S-G2-P5",
+      "MINIMAX-MLP-L-G2-P5"
+    ],
+    [
+      "MINIMAX-MLP-S-G2-P5",
+      "MINIMAX-MLP-L-G1-P2"
+    ],
+    [
+      "MINIMAX-MLP-L-G2-P5",
+      "MINIMAX-MLP-L-G1-P2"
+    ]
+  ],
+  "previous_champion": "MINIMAX-MLP-L-G1-P2",
+  "workflow": ".github/workflows/minimax-mlp-g2.yml",
+  "historical_variant": {
+    "ids": [
+      "MINIMAX-MLP-S-G2-P5",
+      "MINIMAX-MLP-L-G2-P5"
+    ],
+    "run_id": 52015818540,
+    "protocol": "historical-mm-g2",
+    "teacher": "MINIMAX-MLP-S-G1-P2",
+    "depth": 5,
+    "quiescence": true,
+    "millis": 2000
+  }
 }

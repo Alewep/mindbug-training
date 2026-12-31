@@ -1,5 +1,5 @@
 {
-  "id": "IS-G1",
+  "id": "UCT-G1-P2",
   "parent": null,
   "encoding": "aggregate-v4-582",
   "network": "MLP",
@@ -20,5 +20,12 @@
     "name": "ismcts-g1-models",
     "file": "eval_mlp-ismcts-g1-s.json",
     "sha256": "7518ed5507f8d0ee05a0a7c525e207f5c89e553e050f0016b4fb97cea396fa3a"
-  }
+  },
+  "family": "ismcts",
+  "generation": 1,
+  "depth": 2,
+  "agents": [
+    "UCT-MLP-S-G1-P2",
+    "UCT-MLP-L-G1-P2"
+  ]
 }

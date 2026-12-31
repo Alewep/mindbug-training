@@ -1,8 +1,8 @@
-name: IA - ISMCTS G2 ERPV-Net
+name: IA - ISMCTS G2 P5 (sans limite de temps)
 on:
   push:
     branches: [ismcts-point-policy-g2]
-    paths: ['lab/launch.json']
+    paths: ['lab/launch/ismcts.json']
   workflow_dispatch:
 concurrency:
   group: lab-is-g2-${{ github.ref }}
@@ -32,7 +32,7 @@ jobs:
           run-id: 52142932004
           github-token: ${{ github.token }}
           path: ismcts_weights
-      - run: echo '7518ed5507f8d0ee05a0a7c525e207f5c89e553e050f0016b4fb97cea396fa3a  ismcts_weights/eval_mlp-ismcts-g1-s.json' | sha256sum -c -
+      - run: echo '58fcb95629e5c0239207e00c733f3e87c9a58bb5ea03aff9dd64dd74cf239c77  ismcts_weights/eval_mlp-ismcts-g1-l.json' | sha256sum -c -
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.32.8'
@@ -48,8 +48,8 @@ jobs:
       - run: dart compile exe lab/evaluation/tournament.dart -o /tmp/tournament
       - run: |
           /tmp/tournament ismcts/g2 0 smoke
-          /tmp/tournament ismcts/g2 24 smoke
-          /tmp/tournament ismcts/g2 40 smoke
+          /tmp/tournament ismcts/g2 8 smoke
+          /tmp/tournament ismcts/g2 16 smoke
   generate:
     needs: [prepare, smoke]
     runs-on: ubuntu-latest
@@ -67,7 +67,7 @@ jobs:
           run-id: 52142932004
           github-token: ${{ github.token }}
           path: ismcts_weights
-      - run: echo '7518ed5507f8d0ee05a0a7c525e207f5c89e553e050f0016b4fb97cea396fa3a  ismcts_weights/eval_mlp-ismcts-g1-s.json' | sha256sum -c -
+      - run: echo '58fcb95629e5c0239207e00c733f3e87c9a58bb5ea03aff9dd64dd74cf239c77  ismcts_weights/eval_mlp-ismcts-g1-l.json' | sha256sum -c -
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.32.8'
@@ -126,7 +126,7 @@ jobs:
           run-id: 52142932004
           github-token: ${{ github.token }}
           path: ismcts_weights
-      - run: echo '7518ed5507f8d0ee05a0a7c525e207f5c89e553e050f0016b4fb97cea396fa3a  ismcts_weights/eval_mlp-ismcts-g1-s.json' | sha256sum -c -
+      - run: echo '58fcb95629e5c0239207e00c733f3e87c9a58bb5ea03aff9dd64dd74cf239c77  ismcts_weights/eval_mlp-ismcts-g1-l.json' | sha256sum -c -
       - uses: actions/download-artifact@v4
         with:
           name: erpv-g2-model
@@ -165,5 +165,6 @@ jobs:
             lab-report.json
             lab-report.md
             lab-report.csv
+            champion.json
           if-no-files-found: error
           retention-days: 90

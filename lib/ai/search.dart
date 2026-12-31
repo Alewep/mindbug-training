@@ -351,7 +351,7 @@ class AnalysisRequest {
   final int depth,seed,worlds;
   final int? millis;
   final bool quiescence;
-  const AnalysisRequest(this.observation,{this.model,this.depth=4,this.millis=1000,this.seed=0,this.worlds=4,this.quiescence=true});
+  const AnalysisRequest(this.observation,{this.model,this.depth=4,this.millis,this.seed=0,this.worlds=4,this.quiescence=true});
 }
 PositionAnalysis analyzePosition(AnalysisRequest request){
   final obs=request.observation,p=obs.viewer,roots=obs.legal;
@@ -442,7 +442,7 @@ SearchResult search(SearchRequest request){
     return sampledDecision(request.observation!,request.player,request.depth,Random(request.seed),
       model?.score??heuristicScore,millis:request.millis,iterative:true,quiescence:request.quiescence);
   }
-  return hiddenSearch(request);
+  return request.millis==null?leafIsmcts(request,maxIterations:600).result:hiddenSearch(request);
 }
 
 void _worker((SendPort,SearchRequest) input){

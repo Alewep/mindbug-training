@@ -2,14 +2,17 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import '../data/game_data.dart';
 import 'neural_model.dart';
+import 'search.dart' show AiMode;
 
 class ModelStore{
   ModelStore._();
   static final instance=ModelStore._();
   final Map<String,NeuralModel> models={};
   final Map<String,double> accuracy={};
-  static const labels={'small':'MLP-G1-S','deep':'MLP-G1-L','mlp-g2-s':'MLP-G2-S','mlp-g2-l':'MLP-G2-L'};
-  static String label(String id)=>id=='heuristic'?'H':labels[id]??id;
+  static const labels={'small':'MLP-S-G1','deep':'MLP-L-G1','mlp-g2-s':'MLP-S-G2','mlp-g2-l':'MLP-L-G2'};
+  static String algorithm(AiMode mode)=>switch(mode){AiMode.sampled=>'MINIMAX',AiMode.minimax=>'MINIMAX-FULL',AiMode.hidden=>'UCT',AiMode.random=>'RANDOM',AiMode.local=>'LOCAL'};
+  static String agentLabel(AiMode mode,String id,int depth)=>'${algorithm(mode)}-${id=="heuristic"?"H-G0":labels[id]??id}-P$depth';
+  static String label(String id)=>id=='heuristic'?'H-G0':'MINIMAX-${labels[id]??id}-P${trainingDepth(id)}';
   // Frozen tournament 52107079277, artifact 17978840509. Scores are
   // sampled minimax, two worlds, random=0, observed V4 pool only.
   // P5+Q is descriptive (47 incomplete searches), not strict fixed depth.

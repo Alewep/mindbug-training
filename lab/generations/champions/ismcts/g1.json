@@ -1,0 +1,24 @@
+{
+  "family": "ismcts",
+  "generation": 1,
+  "agent": "UCT-MLP-L-G1-P2",
+  "algorithm": "UCT",
+  "architecture": "MLP-L",
+  "training_depth": 2,
+  "weights": "ismcts_weights/eval_mlp-ismcts-g1-l.json",
+  "sha256": "58fcb95629e5c0239207e00c733f3e87c9a58bb5ea03aff9dd64dd74cf239c77",
+  "artifact": {
+    "run_id": 52142932004,
+    "name": "ismcts-g1-models"
+  },
+  "selection": {
+    "run_id": 52161816464,
+    "protocol": "depth2",
+    "depth": 2,
+    "millis": null,
+    "mean_score": 0.47535714285714287,
+    "elo": 984.8987798967755,
+    "complete": true,
+    "native_family": true
+  }
+}

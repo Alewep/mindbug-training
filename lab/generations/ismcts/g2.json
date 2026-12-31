@@ -1,41 +1,71 @@
 {
-  "id": "IS-G2",
+  "id": "ISMCTS-G2-P5",
+  "family": "ismcts",
+  "generation": 2,
+  "depth": 5,
   "parent": "ismcts/g1",
   "encoding": "entity-relational-v1",
   "network": "ERPV-Net",
-  "search": "puct",
   "teacher": {
-    "model": "ismcts/g1/S",
-    "search": "uct"
+    "family": "ismcts",
+    "generation": 1,
+    "agent": "UCT-MLP-L-G1-P2",
+    "algorithm": "UCT",
+    "architecture": "MLP-L",
+    "training_depth": 2,
+    "weights": "ismcts_weights/eval_mlp-ismcts-g1-l.json",
+    "sha256": "58fcb95629e5c0239207e00c733f3e87c9a58bb5ea03aff9dd64dd74cf239c77",
+    "artifact": {
+      "run_id": 52142932004,
+      "name": "ismcts-g1-models"
+    },
+    "selection": {
+      "run_id": 52161816464,
+      "protocol": "depth2",
+      "depth": 2,
+      "millis": null,
+      "mean_score": 0.47535714285714287,
+      "elo": 984.8987798967755,
+      "complete": true,
+      "native_family": true
+    }
   },
-  "targets": [
-    "value",
-    "policy"
-  ],
-  "protocol": "lab-v1",
+  "protocol": "lab-v2",
   "backend": "erpv",
   "status": "prepared-unvalidated",
+  "candidates": [
+    "UCT-ERPV-G2-P5",
+    "PUCT-ERPV-G2-P5"
+  ],
   "required_matches": [
     [
-      "IS-G2/PUCT",
-      "IS-G1/UCT"
+      "UCT-ERPV-G2-P5",
+      "PUCT-ERPV-G2-P5"
     ],
     [
-      "IS-G2/PUCT-uniform",
-      "IS-G1/UCT"
+      "UCT-ERPV-G2-P5",
+      "UCT-MLP-L-G1-P2"
     ],
     [
-      "IS-G2/PUCT",
-      "IS-G2/PUCT-uniform"
+      "PUCT-ERPV-G2-P5",
+      "UCT-MLP-L-G1-P2"
     ],
     [
-      "IS-G2/UCT",
-      "IS-G1/UCT"
+      "PUCT-UNIFORM-ERPV-G2-P5",
+      "UCT-MLP-L-G1-P2"
     ],
     [
-      "IS-G2/PUCT",
-      "IS-G2/UCT"
+      "PUCT-ERPV-G2-P5",
+      "PUCT-UNIFORM-ERPV-G2-P5"
     ]
   ],
-  "workflow": ".github/workflows/ismcts-erpv-g2.yml"
+  "previous_champion": "UCT-MLP-L-G1-P2",
+  "workflow": ".github/workflows/ismcts-erpv-g2.yml",
+  "historical_variant": {
+    "id": "PUCT-ERPV-G2-P2",
+    "run_id": 52802187825,
+    "protocol": "lab-v1",
+    "teacher": "UCT-MLP-S-G1-P2",
+    "depth": 2
+  }
 }

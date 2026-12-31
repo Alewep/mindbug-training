@@ -4,13 +4,13 @@ Application Android non officielle d'entraînement à Mindbug, hors ligne.
 
 | Version | Catalogue | IA embarquée |
 |---|---|---|
-| 0.11.4 | 32 créatures / 46 exemplaires | MLP-G1/G2 |
+| 0.11.4 | 32 créatures / 46 exemplaires | MINIMAX-MLP-S/L-G1/G2 |
 
 [Releases](https://github.com/Alewep/mindbug-training/releases) · [APK de test](https://github.com/Alewep/mindbug-training/actions/runs/51977531093/artifacts/17922958513)
 
 ## Application
 
-Catalogue FR/EN, rotations, combat local/IA, paramètres de recherche, analyse et revue des coups.
+Catalogue FR/EN, rotations, combat local/IA, paramètres de profondeur, analyse et revue des coups. Aucun délai maximum de recherche. Nom des agents : `ALGO-ARCHI-Gn-Pn`.
 
 | Document | Contenu |
 |---|---|

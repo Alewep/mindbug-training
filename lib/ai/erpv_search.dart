@@ -11,7 +11,7 @@ class _ErpvNode{
   _ErpvNode(this.priors);
 }
 /// Root-sampled information-set PUCT. No extra worlds for prior calculation.
-({SearchResult result,int iterations,int depthSum}) erpvPuct(GameObservation obs,int player,ErpvNet model,{required int seed,int depth=25,int? millis=50,int cap=1000000,double cpuct=1.35,bool guided=true}){
+({SearchResult result,int iterations,int depthSum}) erpvPuct(GameObservation obs,int player,ErpvNet model,{required int seed,int depth=25,int? millis,int cap=600,double cpuct=1.35,bool guided=true}){
   final random=Random(seed),watch=Stopwatch()..start(),roots=obs.legal;
   if(roots.isEmpty)throw StateError('Empty root');
   final tree=<String,_ErpvNode>{};

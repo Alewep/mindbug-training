@@ -12,11 +12,11 @@ import '../generation.dart';
 
 // Current generation adapters. Add new model adapters here, without changing
 // the runner, seeds, seat balance, or budget.
-const modes=['depth2','time50'];
 void main(List<String> args){
   final config=GenerationConfig.load(args.first),matches=config.matches;
-  if(config.backend!='erpv')throw StateError('Unsupported tournament backend');
+  if(!['erpv','mlp'].contains(config.backend))throw StateError('Unsupported tournament backend');
   final protocol=LabProtocol.load(),cfg=protocol.data,ev=protocol.evaluation;
+  final modes=(ev['modes'] as Map).keys.cast<String>().toList();
   final smoke=args.contains('smoke'),job=int.parse(args[1]);
   final pairCount=ev['pairs_per_match'] as int,perShard=ev['pairs_per_shard'] as int;
   if(pairCount%perShard!=0)throw StateError('Uneven pair shards');
@@ -24,13 +24,23 @@ void main(List<String> args){
   if(job<0||job>=modes.length*matches.length*shards)throw ArgumentError('Invalid job');
   final mode=modes[job~/(matches.length*shards)],match=job~/shards%matches.length,shard=job%shards;
   final (a,b)=matches[match];
-  final settings=protocol.mode(mode),depth=settings['depth'] as int,millis=settings['millis'] as int?,cap=settings['iterations'] as int;
+  final settings=protocol.mode(mode),depth=settings['depth'] as int,cap=settings['iterations'] as int;
+  if(settings['millis']!=null)throw StateError('Timed tournament forbidden');
   final data=GameData.fromParts(File('data/cards/catalog.json').readAsStringSync(),[File('data/rotations/online_capture.json').readAsStringSync()],revision:cfg['revision'] as int);
   final rotation=data.rotations[cfg['rotation']]!;
-  final old=NeuralModel(jsonDecode(File('ismcts_weights/eval_mlp-ismcts-g1-s.json').readAsStringSync()) as Map<String,dynamic>);
-  final next=ErpvNet(jsonDecode(File('erpv_result/erpv-net.json').readAsStringSync()) as Map<String,dynamic>);
+  final teacher=config.raw['teacher'] as Map, previous=teacher['agent'] as String;
+  NeuralModel loadMlp(String path)=>NeuralModel(jsonDecode(File(path).readAsStringSync()) as Map<String,dynamic>);
+  final old=loadMlp(teacher['weights'] as String);
+  final ErpvNet? next=config.backend=='erpv'?ErpvNet(jsonDecode(File('erpv_result/erpv-net.json').readAsStringSync()) as Map<String,dynamic>):null;
+  final models=<String,NeuralModel>{previous:old};
+  if(config.backend=='mlp'){
+    for(final id in config.raw['candidates'] as List){
+      final name=(id as String).contains('-MLP-S-')?'small':'deep';
+      models[id]=loadMlp('lab_out/eval_$name.json');
+    }
+  }
   final probe=Game.start(data,rotation,seed:1,trainingSubset:true);
-  if(!old.compatibleGame(probe)||!next.compatibleGame(probe))throw StateError('Incompatible model');
+  if(!models.values.every((m)=>m.compatibleGame(probe))||(next!=null&&!next.compatibleGame(probe)))throw StateError('Incompatible model');
   final rows=<Map<String,dynamic>>[];
   final watch=Stopwatch()..start();
   for(int i=0;i<(smoke?2:perShard);i++){
@@ -47,18 +57,24 @@ void main(List<String> args){
         if(legal.length==1){s['forced']=s['forced']!+1;move=legal.single;}
         else{
           final timer=Stopwatch()..start(),obs=GameObservation.fromGame(g,p),choiceSeed=rng[p].nextInt(1<<30);
-          final result=agent.endsWith('/UCT')
-            ?leafIsmcts(SearchRequest.hidden(obs,player:p,depth:depth,millis:millis,seed:choiceSeed,model:agent=='IS-G1/UCT'?old:null,quiescence:ev['quiescence'] as bool),maxIterations:cap,leafScore:agent=='IS-G2/UCT'?next.score:null)
-            :erpvPuct(obs,p,next,seed:choiceSeed,depth:depth,millis:millis,cap:cap,cpuct:(protocol.search['puct_c'] as num).toDouble(),guided:agent=='IS-G2/PUCT');
+          late final SearchResult r;
+          int iterations=0,depthSum=0;
+          if(config.backend=='mlp'){
+            r=sampledDecision(obs,p,depth,Random(choiceSeed),models[agent]!.score,worlds:protocol.generation['worlds'] as int,millis:null,iterative:false,quiescence:ev['quiescence'] as bool);
+            if(r.depth!=depth)throw StateError('Fixed minimax depth not reached');
+          }else{
+            final result=agent.startsWith('UCT-')
+              ?leafIsmcts(SearchRequest.hidden(obs,player:p,depth:depth,millis:null,seed:choiceSeed,model:agent==previous?old:null,quiescence:ev['quiescence'] as bool),maxIterations:cap,leafScore:agent==previous?null:next!.score)
+              :erpvPuct(obs,p,next!,seed:choiceSeed,depth:depth,millis:null,cap:cap,cpuct:(protocol.search['puct_c'] as num).toDouble(),guided:!agent.startsWith('PUCT-UNIFORM-'));
+            r=result.result;iterations=result.iterations;depthSum=result.depthSum;
+            if(iterations!=cap)throw StateError('Fixed iteration budget not reached');
+          }
           timer.stop();
-          final r=result.result;
           if(!legal.contains(r.move)||r.depth>depth||r.quiescenceNodes!=0)throw StateError('Invalid search');
-          if(millis==null&&result.iterations!=cap)throw StateError('Fixed iteration budget not reached');
           s['choices']=s['choices']!+1;s['nodes']=s['nodes']!+r.nodes;
-          s['iterations']=s['iterations']!+result.iterations;s['depth_sum']=s['depth_sum']!+r.depth;
-          s['path_depth_sum']=s['path_depth_sum']!+result.depthSum;s['microseconds']=s['microseconds']!+timer.elapsedMicroseconds;
+          s['iterations']=s['iterations']!+iterations;s['depth_sum']=s['depth_sum']!+r.depth;
+          s['path_depth_sum']=s['path_depth_sum']!+depthSum;s['microseconds']=s['microseconds']!+timer.elapsedMicroseconds;
           s['fallback']=s['fallback']!+(r.depth==0?1:0);
-          s['over_budget']=s['over_budget']!+(millis!=null&&timer.elapsedMicroseconds>millis*1000?1:0);
           move=r.move;
         }
         g=g.afterLegal(move);decisions++;
@@ -69,5 +85,5 @@ void main(List<String> args){
   }
   if(smoke&&rows.any((r)=>(r['winner'] as int)<0))throw StateError('Incomplete smoke game');
   Directory('lab_matches').createSync(recursive:true);
-  File('lab_matches/match_$job.json').writeAsStringSync(jsonEncode({'protocol':protocol.raw,'job':job,'mode':mode,'a':a,'b':b,'smoke':smoke,'seconds':watch.elapsedMilliseconds/1000,'rows':rows}));
+  File('lab_matches/match_$job.json').writeAsStringSync(jsonEncode({'protocol':protocol.raw,'generation':config.key,'job':job,'mode':mode,'a':a,'b':b,'smoke':smoke,'seconds':watch.elapsedMilliseconds/1000,'rows':rows}));
 }

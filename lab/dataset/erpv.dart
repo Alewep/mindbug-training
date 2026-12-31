@@ -8,7 +8,8 @@ import '../../lib/ai/search.dart';
 import '../../lib/ai/erpv_features.dart';
 
 import '../protocol.dart';
-Future<void> main(List<String> args)async{
+import '../generation.dart';
+Future<void> main(List<String> args,{required GenerationConfig config})async{
   final protocol=LabProtocol.load(),cfg=protocol.data,search=protocol.generation;
   final shards=cfg['shards'] as int,gamesPerShard=cfg['games_per_shard'] as int,iterations=search['iterations'] as int,depth=search['depth'] as int;
   final total=cfg['games'] as int,smokeGames=cfg['smoke_games'] as int;
@@ -18,7 +19,9 @@ Future<void> main(List<String> args)async{
   final data=GameData.fromParts(File('data/cards/catalog.json').readAsStringSync(),
     [File('data/rotations/online_capture.json').readAsStringSync()],revision:cfg['revision'] as int);
   final rotation=data.rotations[cfg['rotation']]!;
-  final model=NeuralModel(jsonDecode(File('ismcts_weights/eval_mlp-ismcts-g1-s.json').readAsStringSync()) as Map<String,dynamic>);
+  final teacher=config.raw['teacher'] as Map;
+  if(teacher['family']!='ismcts'||teacher['algorithm']!='UCT'||search['millis']!=null)throw StateError('Unsupported teacher or timed search');
+  final model=NeuralModel(jsonDecode(File(teacher['weights'] as String).readAsStringSync()) as Map<String,dynamic>);
   final probe=Game.start(data,rotation,seed:3,trainingSubset:true);
   if(!model.compatibleGame(probe)||probe.pool.length!=cfg['card_types']||rotation.total!=cfg['copies'])throw StateError('Incompatible teacher/pool');
   final p=probe.actor,swapped=probe.clone(),hidden=swapped.sides[1-p].hand,deck=swapped.sides[p].deck;
@@ -48,7 +51,7 @@ Future<void> main(List<String> args)async{
         else{
           final obs=GameObservation.fromGame(g,p);
           if(obs.legal.length!=legal.length||List.generate(legal.length,(i)=>obs.legal[i]==legal[i]).any((x)=>!x))throw StateError('Observation legal order mismatch');
-          final a=leafIsmcts(SearchRequest.hidden(obs,player:p,depth:depth,millis:search['millis'] as int?,seed:teacherRng.nextInt(1<<30),model:model,quiescence:search['quiescence'] as bool),maxIterations:iterations,onRootVisits:(v){visits=v;});
+          final a=leafIsmcts(SearchRequest.hidden(obs,player:p,depth:depth,millis:null,seed:teacherRng.nextInt(1<<30),model:model,quiescence:search['quiescence'] as bool),maxIterations:iterations,onRootVisits:(v){visits=v;});
           if(a.iterations!=iterations||!legal.contains(a.result.move)||visits.length!=legal.length||visits.any((v)=>!v.isFinite||v<0)||visits.fold<double>(0,(s,v)=>s+v)<=0)throw StateError('Invalid teacher search');
           searches++;iterationSum+=a.iterations;
           if(rng.nextDouble()<(cfg['exploration'] as num)){explored++;move=legal[rng.nextInt(legal.length)];}else{move=a.result.move;}
@@ -68,7 +71,7 @@ Future<void> main(List<String> args)async{
     }
   }finally{await out.close();}
   final meta={'schema':1,'shard':shard,'smoke':smoke,'games':finished,'capped':capped,'rows':rows,'splits':splitCounts,'wins':wins,
-    'teacher':'ISMCTS G1-S','protocol':protocol.raw,'iterations':iterations,'depth':depth,'searches':searches,'iteration_sum':iterationSum,'explored':explored,'forced':forced,'seconds':watch.elapsedMilliseconds/1000,
+    'teacher':teacher['agent'],'protocol':protocol.raw,'iterations':iterations,'depth':depth,'searches':searches,'iteration_sum':iterationSum,'explored':explored,'forced':forced,'seconds':watch.elapsedMilliseconds/1000,
     'cards':probe.pool.keys.toList()..sort(),'primitives':primitiveTypes,'tasks':taskTypes,'card_features':cardFeatureNames,'globals':globalNames,'pool':probe.pool,'data_revision':cfg['revision'],'rotation_id':rotation.id,'rotation_revision':rotation.revision};
   File('${dir.path}/meta_${shard.toString().padLeft(2,'0')}.json').writeAsStringSync(jsonEncode(meta));
   stdout.writeln('DATASET '+jsonEncode(meta));

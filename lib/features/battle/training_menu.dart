@@ -15,10 +15,8 @@ class _TrainingMenuState extends State<TrainingMenu>{
   AiMode mode=AiMode.sampled;
   String evaluator=ModelStore.preferredId;
   bool quiescence=true;
-  bool timeLimited=false;
   bool coaching=false;
   final depth=TextEditingController(text:'5');
-  final seconds=TextEditingController(text:'2');
   GlobalKey<FormState> form=GlobalKey<FormState>();
   final store=DataStore.instance;
   bool get usesSearch=>mode!=AiMode.local&&mode!=AiMode.random;
@@ -31,8 +29,6 @@ class _TrainingMenuState extends State<TrainingMenu>{
     evaluator=id;
     depth.text=ModelStore.trainingDepth(id).toString();
     quiescence=ModelStore.trainingQ(id);
-    timeLimited=false;
-    seconds.text='2';
   }
   void _reset(String id){
     FocusScope.of(context).unfocus();
@@ -43,7 +39,7 @@ class _TrainingMenuState extends State<TrainingMenu>{
       form=GlobalKey<FormState>();
     });
   }
-  @override void dispose(){depth.dispose();seconds.dispose();super.dispose();}
+  @override void dispose(){depth.dispose();super.dispose();}
   String? range(String? value,int min,int max){
     final n=int.tryParse(value??'');
     return n==null||n<min||n>max?tr('De $min à $max','From $min to $max'):null;
@@ -86,9 +82,9 @@ class _TrainingMenuState extends State<TrainingMenu>{
               key:const ValueKey('ai-method'),value:mode,isExpanded:true,decoration:field(tr('Mode de jeu','Game mode')),
               items:[
                 for(final (m,label) in [
-                  (AiMode.sampled,tr('IA · Information cachée','AI · Hidden information')),
-                  (AiMode.hidden,'IA · ISMCTS'),
-                  (AiMode.minimax,tr('IA · Information complète','AI · Perfect information')),
+                  (AiMode.sampled,'MINIMAX'),
+                  (AiMode.hidden,'UCT (ISMCTS)'),
+                  (AiMode.minimax,'MINIMAX-FULL'),
                   (AiMode.random,tr('IA · Aléatoire','AI · Random')),
                   (AiMode.local,tr('Deux joueurs','Two players')),
                 ])DropdownMenuItem(value:m,child:Text(label,overflow:TextOverflow.ellipsis)),
@@ -96,13 +92,13 @@ class _TrainingMenuState extends State<TrainingMenu>{
             if(usesSearch)...[
               const SizedBox(height:16),
               DropdownButtonFormField<String>(
-                key:const ValueKey('ai-network'),value:chosen,isExpanded:true,decoration:field(tr('Évaluation','Evaluation')),
+                key:const ValueKey('ai-network'),value:chosen,isExpanded:true,decoration:field(tr('Modèle entraîné','Trained model')),
                 items:[
                   for(final id in ordered)
-                    DropdownMenuItem(value:id,child:Text(id=='heuristic'?tr('H · Heuristique','H · Heuristic'):ModelStore.label(id))),
+                    DropdownMenuItem(value:id,child:Text(ModelStore.label(id),overflow:TextOverflow.ellipsis)),
                 ],onChanged:(v)=>setState(()=>_loadPreset(v!))),
               if(chosen!='heuristic')Padding(padding:const EdgeInsets.only(top:6),child:Text('[${models[chosen]!.arch.join(", ")}]',style:Theme.of(context).textTheme.bodySmall)),
-              if(rated)...[
+              if(rated&&mode==AiMode.sampled)...[
                 const SizedBox(height:8),
                 Row(key:const ValueKey('model-elo'),children:[
                   Expanded(child:Text('Elo P1${quiescence?"+Q":""} : ${rating(chosen,1)}',style:Theme.of(context).textTheme.bodyMedium)),
@@ -115,10 +111,9 @@ class _TrainingMenuState extends State<TrainingMenu>{
               if(models.isEmpty)Padding(padding:const EdgeInsets.only(top:6),
                 child:Text(tr('Aucun réseau compatible.','No compatible network.'),style:Theme.of(context).textTheme.bodySmall)),
               const SizedBox(height:16),
-              number(depth,'ai-depth',mode==AiMode.hidden?tr('Horizon max.','Max horizon'):tr('Profondeur max.','Max depth'),mode==AiMode.hidden?2:1,25),
-              SwitchListTile(key:const ValueKey('time-limit-toggle'),contentPadding:EdgeInsets.zero,
-                title:Text(tr('Limite de temps','Time limit')),value:timeLimited,onChanged:(v)=>setState(()=>timeLimited=v)),
-              if(timeLimited)number(seconds,'ai-time',tr('Temps max.','Max time'),1,60,unit:'s'),
+              number(depth,'ai-depth',tr('Profondeur','Depth'),mode==AiMode.hidden?2:1,25),
+              ValueListenableBuilder<TextEditingValue>(valueListenable:depth,builder:(context,value,_)=>Text('Agent : ${ModelStore.agentLabel(mode,chosen,int.tryParse(value.text)??0)}',key:const ValueKey('agent-name'),style:Theme.of(context).textTheme.titleSmall)),
+              Text(tr('Sans limite de temps','No time limit'),style:Theme.of(context).textTheme.bodySmall),
               SwitchListTile(key:const ValueKey('quiescence-toggle'),contentPadding:EdgeInsets.zero,title:Text(tr('Quiescence','Quiescence')),value:quiescence,onChanged:(v)=>setState(()=>quiescence=v)),
             ],
             if(mode!=AiMode.local)...[
@@ -136,12 +131,11 @@ class _TrainingMenuState extends State<TrainingMenu>{
                 try{
                   final game=Game.start(data,r,trainingSubset:!exact);
                   final selectedMode=mode,selectedDepth=usesSearch?int.parse(depth.text):1;
-                  final budget=usesSearch?(timeLimited?int.parse(seconds.text)*1000:null):1000;
                   final model=usesSearch?models[chosen]:null;
                   final modelId=usesSearch?chosen:'heuristic';
                   final analysisEnabled=coaching&&selectedMode!=AiMode.local;
                   Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GamePage(game:game,mode:selectedMode,
-                    depth:selectedDepth,model:model,modelId:modelId,budgetMs:budget,coaching:analysisEnabled,quiescence:usesSearch&&quiescence)));
+                    depth:selectedDepth,model:model,modelId:modelId,coaching:analysisEnabled,quiescence:usesSearch&&quiescence)));
                 }catch(e){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}
               },child:Text(tr('Jouer','Play'))),
           ])),

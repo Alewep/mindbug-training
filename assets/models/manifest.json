@@ -10,7 +10,12 @@
         1
       ],
       "test_accuracy": 0.7268790631818915,
-      "test_log_loss": 0.5230733156204224
+      "test_log_loss": 0.5230733156204224,
+      "algorithm": "MINIMAX",
+      "architecture_name": "MLP-S",
+      "generation": 1,
+      "training_depth": 2,
+      "agent_name": "MINIMAX-MLP-S-G1-P2"
     },
     {
       "id": "deep",
@@ -23,7 +28,12 @@
         1
       ],
       "test_accuracy": 0.7263044433511228,
-      "test_log_loss": 0.5246071219444275
+      "test_log_loss": 0.5246071219444275,
+      "algorithm": "MINIMAX",
+      "architecture_name": "MLP-L",
+      "generation": 1,
+      "training_depth": 2,
+      "agent_name": "MINIMAX-MLP-L-G1-P2"
     },
     {
       "id": "mlp-g2-s",
@@ -37,7 +47,11 @@
       "test_log_loss": 0.5342974066734314,
       "generation": 2,
       "family": "MLP",
-      "source_run": 52015818540
+      "source_run": 52015818540,
+      "algorithm": "MINIMAX",
+      "architecture_name": "MLP-S",
+      "training_depth": 5,
+      "agent_name": "MINIMAX-MLP-S-G2-P5"
     },
     {
       "id": "mlp-g2-l",
@@ -53,7 +67,11 @@
       "test_log_loss": 0.5320659279823303,
       "generation": 2,
       "family": "MLP",
-      "source_run": 52015818540
+      "source_run": 52015818540,
+      "algorithm": "MINIMAX",
+      "architecture_name": "MLP-L",
+      "training_depth": 5,
+      "agent_name": "MINIMAX-MLP-L-G2-P5"
     }
   ]
 }

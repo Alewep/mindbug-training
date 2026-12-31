@@ -1,5 +1,5 @@
 {
-  "id": "MM-G1",
+  "id": "MINIMAX-G1-P2",
   "parent": null,
   "encoding": "aggregate-v4-582",
   "network": "MLP",
@@ -15,5 +15,12 @@
   "protocol": "historical-mm-g1",
   "backend": "legacy",
   "status": "historical",
-  "source_run": 51897300812
+  "source_run": 51897300812,
+  "family": "minimax",
+  "generation": 1,
+  "depth": 2,
+  "agents": [
+    "MINIMAX-MLP-S-G1-P2",
+    "MINIMAX-MLP-L-G1-P2"
+  ]
 }

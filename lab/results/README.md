@@ -1,38 +1,46 @@
 # Résultats IA
 
-## Générations
+## Nouveaux runs — lab-v2 (sans temps)
 
-| Génération | Parties | Positions | Test Value | Score vs parent | Run |
-|---|---:|---:|---|---|---|
-| MM-G1 | 100 000 | 1 597 553 | S 72.69 % / L 72.63 % | — | [51897300812](https://github.com/Alewep/mindbug-training/actions/runs/51897300812) |
-| MM-G2 | 100 000 | 1 599 822 | Voir rapport | S 74 % sans Q / 77.25 % Q | [52015818540](https://github.com/Alewep/mindbug-training/actions/runs/52015818540) |
-| IS-G1 | 100 000 | 1 595 080 | Voir artefact | — | [52142932004](https://github.com/Alewep/mindbug-training/actions/runs/52142932004) |
-| IS-G2 ERPV-Net | — | — | — | — | Non entraîné |
+| Famille | Teacher | Génération | Tournoi | État |
+|---|---|---|---|---|
+| Minimax | MINIMAX-MLP-L-G1-P2 | G2/P5 | P5 · 1 200 parties | Préparé, non lancé |
+| ISMCTS | UCT-MLP-L-G1-P2 | G2/P5 | P5/600 · 2 000 parties | Préparé, non lancé |
 
-MM-G2 : P5 / 2 s, 400 parties par confrontation ; ne pas comparer directement avec lab-v1.
+## Sélection G1 (P2 fixe)
 
-## Études de recherche
-
-| Étude | Parties | Run | État |
-|---|---:|---|---|
-| PUCT Extra2 | 2 400 | [52185258958](https://github.com/Alewep/mindbug-training/actions/runs/52185258958) | Terminé |
-| PUCT reuse-world | 4 000 | [52188067286](https://github.com/Alewep/mindbug-training/actions/runs/52188067286) | Terminé |
-| ERPV-Net ancien lancement | 0 | [52773435057](https://github.com/Alewep/mindbug-training/actions/runs/52773435057) | Annulé avant génération |
-
-## IS-G2 — tournoi lab-v1
-
-| A | B | P2 / 600 | P25 / 50 ms |
+| Famille | Champion nominal | Score moyen | Elo du tournoi |
 |---|---|---:|---:|
-| ERPV PUCT | G1 UCT | — | — |
-| ERPV UCT | G1 UCT | — | — |
-| ERPV PUCT | ERPV UCT | — | — |
-| ERPV PUCT | ERPV PUCT uniforme | — | — |
-| ERPV PUCT uniforme | G1 UCT | — | — |
+| Minimax | MINIMAX-MLP-L-G1-P2 | 56,93 % | 1042,63 |
+| ISMCTS | UCT-MLP-L-G1-P2 | 47,54 % | 984,90 |
 
-400 parties par case. Score apparié, IC 95 %, ΔElo descriptif, simulations et durée. Aucun résultat anticipé.
+[Tournoi croisé G1](https://github.com/Alewep/mindbug-training/actions/runs/52161816464) · 11 200 parties P2, 600 simulations ISMCTS, sans temps. Classements nominaux des modèles natifs de chaque famille, pas de champion global imposé.
 
-## Trace des runs
+## Modèles historiques
 
-Chaque nouveau run produit `lab-report.md`, `lab-report.csv`, `lab-report.json` dans les artefacts et le résumé GitHub Actions (ID, commit, configuration et protocole). Conserver le rapport JSON/CSV sous `results/<génération>/<run-id>/` après validation ; mettre à jour ce tableau sans écraser un run ancien. Les poids restent dans les artefacts.
+| Modèle | Positions | Value test | Score vs G1 | Run |
+|---|---:|---:|---|---|
+| MINIMAX-MLP-S-G1-P2 | 1 597 553 | 72,69 % | — | [51897300812](https://github.com/Alewep/mindbug-training/actions/runs/51897300812) |
+| MINIMAX-MLP-L-G1-P2 | idem | 72,63 % | — | idem |
+| MINIMAX-MLP-S-G2-P5 | 1 599 822 | 70,98 % | 74 % sans Q / 77,25 % Q | [52015818540](https://github.com/Alewep/mindbug-training/actions/runs/52015818540) |
+| MINIMAX-MLP-L-G2-P5 | idem | 71,10 % | 72,5 % sans Q / 75,75 % Q | idem |
+| UCT-MLP-S/L-G1-P2 | 1 595 080 | Artefact | — | [52142932004](https://github.com/Alewep/mindbug-training/actions/runs/52142932004) |
+| PUCT-ERPV-G2-P2 | 1 598 845 | 71,27 % | 72,5 % P2/600 | [52802187825](https://github.com/Alewep/mindbug-training/actions/runs/52802187825) |
 
-[Résultats historiques détaillés](archive/historical-results.md) · [MM-G1](archive/minimax-g1.md) · [MM-G2](archive/minimax-g2.md) · [IS-G1](archive/ismcts-g1.md)
+ERPV G2 P2 : 26 970 paramètres, Policy top-1 67,31 %, log-loss 0,5300, Brier 0,1807. Teacher historique UCT-MLP-S-G1-P2. Minimax G2 historique : teacher MLP-S, P5+Q, budget 2 s. Les données historiques ne satisfont pas lab-v2.
+
+| ERPV G2 P2 : confrontation historique | P2/600 | 50 ms (archive) |
+|---|---:|---:|
+| PUCT vs G1 UCT-S | 72,50 % | 72,75 % |
+| PUCT uniforme vs G1 UCT-S | 64,75 % | 60,25 % |
+| UCT vs G1 UCT-S | 63,75 % | 53,50 % |
+| PUCT vs UCT | 61,50 % | 57,75 % |
+| PUCT vs PUCT uniforme | 62,25 % | 55,50 % |
+
+400 parties par confrontation. Aucun Elo commun avec Minimax G2.
+
+## Trace
+
+`lab-report.md`, `lab-report.csv`, `lab-report.json`, `champion.json` : run, commit, scores et teacher de sa famille. Archiver dans `results/<famille>/gN/<run-id>/` après validation. Les anciens workflows chronométrés sont dans [archive/workflows](archive/workflows).
+
+[Archives](archive/historical-results.md) · [MM-G1](archive/minimax-g1.md) · [MM-G2](archive/minimax-g2.md) · [IS-G1](archive/ismcts-g1.md) · [lab-v1](archive/protocol-lab-v1.json)

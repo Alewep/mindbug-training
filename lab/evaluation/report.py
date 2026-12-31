@@ -16,7 +16,7 @@ assert len(parts)==len(modes)*len(matches)*shards
 assert sorted(p["job"] for p in parts)==list(range(len(parts)))
 groups=defaultdict(list)
 for p in parts:
-    assert p["protocol"]==protocol and not p["smoke"]
+    assert p["protocol"]==protocol and p["generation"]==sys.argv[1] and not p["smoke"]
     j=p["job"];mode=modes[j//(len(matches)*shards)];a,b=matches[j//shards%len(matches)]
     assert (p["mode"],p["a"],p["b"])==(mode,a,b)
     lo=(j%shards)*ev["pairs_per_shard"];hi=lo+ev["pairs_per_shard"]
@@ -42,9 +42,16 @@ for (mode,a,b),rows in sorted(groups.items()):
         c=max(1,s["choices"]);it=max(1,s["iterations"])
         return dict(s,mean_ms=s["microseconds"]/c/1000,mean_iterations=s["iterations"]/c,mean_depth=s["depth_sum"]/c,mean_path_depth=s["path_depth_sum"]/it)
     out.append(dict(mode=mode,a=a,b=b,games=len(rows),win=counts["win"],loss=counts["loss"],draw=counts["draw"],capped=counts["capped"],complete_pairs=n,paired_score=mean,approx_95_ci=ci,elo_difference=elo,a_stats=metrics(stats[0]),b_stats=metrics(stats[1])))
-training=json.loads(Path('erpv_result/metrics.json').read_text())
-assert training['schema']['protocol']==protocol and not training['smoke']
-report=dict(training=training,generation=config['id'],network=config['network'],parent=config['parent'],protocol=protocol,run_id=os.environ.get('GITHUB_RUN_ID'),commit=os.environ.get('GITHUB_SHA'),matches=out,automatic_promotion=False)
+if config["backend"]=="erpv":
+    training=json.loads(Path("erpv_result/metrics.json").read_text())
+    assert training["schema"]["protocol"]==protocol and not training["smoke"]
+else:
+    training=json.loads(Path("lab_out/metrics.json").read_text())
+    assert training["dataset"]["protocol"]==protocol and training["dataset"]["games_finished"]==protocol["data"]["games"]
+from select_teacher import select
+champion=select(config,protocol,out)
+report=dict(training=training,generation=config['id'],family=config['family'],network=config['network'],parent=config['parent'],protocol=protocol,run_id=os.environ.get('GITHUB_RUN_ID'),commit=os.environ.get('GITHUB_SHA'),matches=out,teacher_candidate=champion,automatic_promotion=False)
+Path("champion.json").write_text(json.dumps(champion,indent=2)+"\n")
 Path("lab-report.json").write_text(json.dumps(report,indent=2))
 print(json.dumps(report,indent=2))
 
@@ -59,9 +66,16 @@ for r in out:
     table.append([r["mode"],r["a"],r["b"],str(r["games"]),f'{r["win"]}/{r["loss"]}/{r["draw"]}',str(r["capped"]),pct(r["paired_score"]),"—" if ci is None else " – ".join(map(pct,ci)),num(r["elo_difference"]),f'{r["a_stats"]["mean_iterations"]:.0f}/{r["b_stats"]["mean_iterations"]:.0f}'])
 md="# "+config["id"]+" — "+config["network"]+"\n\n"
 if report["run_id"]:md+="[Run](https://github.com/"+os.environ.get("GITHUB_REPOSITORY","Alewep/mindbug-training")+"/actions/runs/"+report["run_id"]+") · "+str(report["commit"])[:8]+"\n\n"
-test=training["test"]
-md+=f'Parties : {training["games"]:,} · Positions : {training["rows"]:,} · Paramètres : {training["parameters"]:,} · Epoch : {training["best_epoch"]}\\n\\n'.replace('\\n','\n')
-md+=f'Value accuracy : {pct(test["value_accuracy"])} · Log-loss : {test["value_log_loss"]:.4f} · Policy top-1 : {pct(test["policy_top1"])} · CE : {test["policy_cross_entropy"]:.4f}\\n\\n'.replace('\\n','\n')
+if config["backend"]=="erpv":
+    test=training["test"]
+    md+=f'Parties : {training["games"]:,} · Positions : {training["rows"]:,} · Paramètres : {training["parameters"]:,} · Epoch : {training["best_epoch"]}\\n\\n'.replace('\\n','\n')
+    md+=f'Value accuracy : {pct(test["value_accuracy"])} · Log-loss : {test["value_log_loss"]:.4f} · Policy top-1 : {pct(test["policy_top1"])}\\n\\n'.replace('\\n','\n')
+else:
+    meta=training["dataset"]
+    md+=f'Parties : {meta["games_finished"]:,} · Positions : {meta["positions"]:,}\\n\\n'.replace('\\n','\n')
+    for name,m in training["models"].items():
+        md+=f'{name}: Value {pct(m["test"]["accuracy"])} · Log-loss {m["test"]["log_loss"]:.4f}\\n\\n'.replace('\\n','\n')
+md+="Teacher candidat "+config["family"]+": **"+champion["agent"]+"**\\n\\n".replace('\\n','\n')
 md+="| "+" | ".join(header)+" |\n| "+" | ".join(["---"]*len(header))+" |\n"
 md+="".join("| "+" | ".join(row)+" |\n" for row in table)
 md+="\nPaired score: complete seed pairs only. ΔElo is descriptive; no automatic promotion.\n"
