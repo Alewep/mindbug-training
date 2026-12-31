@@ -1,0 +1,114 @@
+name: IA - Tournoi croise G2 P5 (6000 parties)
+on:
+  push:
+    branches: [ismcts-point-policy-g2]
+    paths: ['lab/launch/cross-g2-p5.json']
+  workflow_dispatch:
+concurrency:
+  group: lab-cross-g2-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.config.outputs.jobs }}
+      smoke: ${{ steps.config.outputs.smoke }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: minimax-g2-models
+          run-id: 52971216466
+          github-token: ${{ github.token }}
+          path: lab_out
+      - uses: actions/download-artifact@v4
+        with:
+          name: erpv-g2-model
+          run-id: 52971216364
+          github-token: ${{ github.token }}
+          path: erpv_result
+      - uses: actions/download-artifact@v4
+        with:
+          name: ismcts-g1-models
+          run-id: 52142932004
+          github-token: ${{ github.token }}
+          path: ismcts_weights
+      - id: config
+        run: python3 lab/evaluation/prepare_cross_g2.py
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe lab/evaluation/cross_g2.dart -o cross-bin
+      - run: tar -czf cross-ready.tar.gz cross-bin cross-weights.json lab_out/eval_small.json lab_out/eval_deep.json erpv_result/erpv-net.json ismcts_weights/eval_mlp-ismcts-g1-l.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-ready
+          path: cross-ready.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+  smoke:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        job: ${{ fromJSON(needs.prepare.outputs.smoke) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-ready
+      - run: tar -xzf cross-ready.tar.gz
+      - run: ./cross-bin ${{ matrix.job }} smoke
+  compare:
+    needs: [prepare, smoke]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJSON(needs.prepare.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-ready
+      - run: tar -xzf cross-ready.tar.gz
+      - run: ./cross-bin ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-match-${{ matrix.job }}
+          path: lab_matches/
+          if-no-files-found: error
+          retention-days: 30
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cross-match-*
+          path: lab_matches
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-ready
+      - run: tar -xzf cross-ready.tar.gz
+      - run: python3 lab/evaluation/report_cross_g2.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-g2-p5-report
+          path: |
+            cross-report.json
+            cross-report.md
+            cross-ratings.csv
+            cross-matrix.csv
+            cross-weights.json
+          if-no-files-found: error
+          retention-days: 90

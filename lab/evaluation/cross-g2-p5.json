@@ -1,0 +1,125 @@
+{
+  "id": "cross-g2-p5",
+  "protocol": "lab-v2",
+  "depth": 5,
+  "agents": [
+    {
+      "id": "MINIMAX-MLP-S-G2-P5",
+      "algorithm": "MINIMAX",
+      "architecture": "MLP",
+      "path": "lab_out/eval_small.json",
+      "run_id": 52971216466,
+      "artifact": "minimax-g2-models",
+      "artifact_id": 18336919525
+    },
+    {
+      "id": "MINIMAX-MLP-L-G2-P5",
+      "algorithm": "MINIMAX",
+      "architecture": "MLP",
+      "path": "lab_out/eval_deep.json",
+      "run_id": 52971216466,
+      "artifact": "minimax-g2-models",
+      "artifact_id": 18336919525,
+      "sha256": "3fbf80d44099463d70595983ec002ffef8e7c4d1c12fb02eff298a09374e01b1"
+    },
+    {
+      "id": "UCT-ERPV-G2-P5",
+      "algorithm": "UCT",
+      "architecture": "ERPV",
+      "path": "erpv_result/erpv-net.json",
+      "run_id": 52971216364,
+      "artifact": "erpv-g2-model",
+      "artifact_id": 18342060735,
+      "sha256": "804457ad9a58e668cf5e825d6c7ead0162a963d93ee9d739a73bc8a39eb1dd91"
+    },
+    {
+      "id": "PUCT-ERPV-G2-P5",
+      "algorithm": "PUCT",
+      "architecture": "ERPV",
+      "path": "erpv_result/erpv-net.json",
+      "run_id": 52971216364,
+      "artifact": "erpv-g2-model",
+      "artifact_id": 18342060735,
+      "sha256": "804457ad9a58e668cf5e825d6c7ead0162a963d93ee9d739a73bc8a39eb1dd91"
+    },
+    {
+      "id": "MINIMAX-MLP-L-G1-P2",
+      "algorithm": "MINIMAX",
+      "architecture": "MLP",
+      "path": "assets/models/eval_deep.json",
+      "blob": "e57673c1e6f906e3967ba6fbcb8c071db7f7983d"
+    },
+    {
+      "id": "UCT-MLP-L-G1-P2",
+      "algorithm": "UCT",
+      "architecture": "MLP",
+      "path": "ismcts_weights/eval_mlp-ismcts-g1-l.json",
+      "run_id": 52142932004,
+      "artifact": "ismcts-g1-models",
+      "artifact_id": 17992104006,
+      "sha256": "58fcb95629e5c0239207e00c733f3e87c9a58bb5ea03aff9dd64dd74cf239c77"
+    }
+  ],
+  "required_matches": [
+    [
+      "MINIMAX-MLP-S-G2-P5",
+      "MINIMAX-MLP-L-G2-P5"
+    ],
+    [
+      "MINIMAX-MLP-S-G2-P5",
+      "UCT-ERPV-G2-P5"
+    ],
+    [
+      "MINIMAX-MLP-S-G2-P5",
+      "PUCT-ERPV-G2-P5"
+    ],
+    [
+      "MINIMAX-MLP-S-G2-P5",
+      "MINIMAX-MLP-L-G1-P2"
+    ],
+    [
+      "MINIMAX-MLP-S-G2-P5",
+      "UCT-MLP-L-G1-P2"
+    ],
+    [
+      "MINIMAX-MLP-L-G2-P5",
+      "UCT-ERPV-G2-P5"
+    ],
+    [
+      "MINIMAX-MLP-L-G2-P5",
+      "PUCT-ERPV-G2-P5"
+    ],
+    [
+      "MINIMAX-MLP-L-G2-P5",
+      "MINIMAX-MLP-L-G1-P2"
+    ],
+    [
+      "MINIMAX-MLP-L-G2-P5",
+      "UCT-MLP-L-G1-P2"
+    ],
+    [
+      "UCT-ERPV-G2-P5",
+      "PUCT-ERPV-G2-P5"
+    ],
+    [
+      "UCT-ERPV-G2-P5",
+      "MINIMAX-MLP-L-G1-P2"
+    ],
+    [
+      "UCT-ERPV-G2-P5",
+      "UCT-MLP-L-G1-P2"
+    ],
+    [
+      "PUCT-ERPV-G2-P5",
+      "MINIMAX-MLP-L-G1-P2"
+    ],
+    [
+      "PUCT-ERPV-G2-P5",
+      "UCT-MLP-L-G1-P2"
+    ],
+    [
+      "MINIMAX-MLP-L-G1-P2",
+      "UCT-MLP-L-G1-P2"
+    ]
+  ]
+}

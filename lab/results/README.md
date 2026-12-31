@@ -4,8 +4,23 @@
 
 | Famille | Teacher | Génération | Tournoi | État |
 |---|---|---|---|---|
-| Minimax | MINIMAX-MLP-L-G1-P2 | G2/P5 | P5 · 1 200 parties | Préparé, non lancé |
-| ISMCTS | UCT-MLP-L-G1-P2 | G2/P5 | P5/600 · 2 000 parties | Préparé, non lancé |
+| Minimax | MINIMAX-MLP-L-G1-P2 | G2/P5 | P5 · 1 200 parties | [Terminé](https://github.com/Alewep/mindbug-training/actions/runs/52971216466) |
+| ISMCTS | UCT-MLP-L-G1-P2 | G2/P5 | P5/600 · 2 000 parties | [Terminé](https://github.com/Alewep/mindbug-training/actions/runs/52971216364) |
+
+## G2 lab-v2 : résultats
+
+| Agent | Value test | Score vs teacher | Duel G2 |
+|---|---:|---:|---:|
+| MINIMAX-MLP-S-G2-P5 | 70,12 % | 63,00 % | 49,75 % vs L |
+| MINIMAX-MLP-L-G2-P5 | 70,32 % | 62,75 % | 50,25 % vs S |
+| UCT-ERPV-G2-P5 | 71,59 % | 56,75 % | 39,50 % vs PUCT |
+| PUCT-ERPV-G2-P5 | 71,59 % | 77,25 % | 60,50 % vs UCT |
+
+Champions nominaux : MINIMAX-MLP-L-G2-P5 et PUCT-ERPV-G2-P5.
+
+## Tournoi croisé G2 P5
+
+[Configuration](../evaluation/cross-g2-p5.json) : six agents (quatre G2, deux teachers G1), 15 confrontations × 200 paires = 6 000 parties. Profondeur commune P5, sans temps, 600 simulations ISMCTS, deux mondes Minimax, sans Q. Même seed et sièges inversés. Le rapport donne un classement Elo commun centré sur 1000, la matrice des scores et les IC appariés. Aucun changement de teacher ni réentraînement.
 
 ## Sélection G1 (P2 fixe)
 

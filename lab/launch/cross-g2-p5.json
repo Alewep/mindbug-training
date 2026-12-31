@@ -1,0 +1,7 @@
+{
+  "tournament": "cross-g2-p5",
+  "protocol": "lab-v2",
+  "depth": 5,
+  "requested_at": "2026-12-31",
+  "games": 6000
+}
