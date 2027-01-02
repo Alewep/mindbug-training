@@ -3,5 +3,6 @@
   "protocol": "lab-v3",
   "depth": 7,
   "search_time_limit": null,
-  "games": 100000
+  "games": 100000,
+  "launch_revision": 2
 }
