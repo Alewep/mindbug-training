@@ -1,7 +1,7 @@
 name: IA - ISMCTS G3 P7 (sans limite de temps)
 on:
   push:
-    branches: [ismcts-point-policy-g3]
+    branches: [ismcts-point-policy-g2]
     paths: ['lab/launch/ismcts-g3.json']
   workflow_dispatch:
 concurrency:
