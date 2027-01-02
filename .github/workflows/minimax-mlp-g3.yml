@@ -1,0 +1,164 @@
+name: IA - MINIMAX G3 P7 (sans limite de temps)
+on:
+  push:
+    branches: [ismcts-point-policy-g3]
+    paths: ['lab/launch/minimax-g3.json']
+  workflow_dispatch:
+concurrency:
+  group: lab-mm-g3-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.config.outputs.shards }}
+      matches: ${{ steps.config.outputs.matches }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: config
+        run: python3 lab/prepare.py minimax/g3
+  smoke:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: minimax-g2-models
+          run-id: 52971216466
+          github-token: ${{ github.token }}
+          path: teacher_weights
+      - run: echo '3fbf80d44099463d70595983ec002ffef8e7c4d1c12fb02eff298a09374e01b1  teacher_weights/eval_deep.json' | sha256sum -c -
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe lab/dataset/generate.dart -o /tmp/generate
+      - run: /tmp/generate minimax/g3 0 smoke
+      - run: python3 -m pip install numpy
+      - run: OPENBLAS_NUM_THREADS=2 python3 lab/training/train.py minimax/g3 --smoke
+      - run: dart compile exe lab/evaluation/tournament.dart -o /tmp/tournament
+      - run: |
+          /tmp/tournament minimax/g3 0 smoke
+          /tmp/tournament minimax/g3 8 smoke
+          /tmp/tournament minimax/g3 16 smoke
+  generate:
+    needs: [prepare, smoke]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(needs.prepare.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: minimax-g2-models
+          run-id: 52971216466
+          github-token: ${{ github.token }}
+          path: teacher_weights
+      - run: echo '3fbf80d44099463d70595983ec002ffef8e7c4d1c12fb02eff298a09374e01b1  teacher_weights/eval_deep.json' | sha256sum -c -
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe lab/dataset/generate.dart -o /tmp/generate
+      - run: /tmp/generate minimax/g3 ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mlp-shard-${{ matrix.shard }}
+          path: mlp_data/
+          if-no-files-found: error
+          retention-days: 7
+  train:
+    needs: generate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: minimax-g2-models
+          run-id: 52971216466
+          github-token: ${{ github.token }}
+          path: teacher_weights
+      - run: echo '3fbf80d44099463d70595983ec002ffef8e7c4d1c12fb02eff298a09374e01b1  teacher_weights/eval_deep.json' | sha256sum -c -
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mlp-shard-*
+          path: mlp_data
+      - run: python3 lab/dataset/merge_mlp.py minimax/g3
+      - run: python3 -m pip install numpy
+      - run: OPENBLAS_NUM_THREADS=2 python3 lab/training/train.py minimax/g3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minimax-g3-models
+          path: |
+            lab_out/eval_*.json
+            lab_out/metrics.json
+            lab_out/dataset.json
+          if-no-files-found: error
+          retention-days: 90
+  compare:
+    needs: [prepare, train]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJSON(needs.prepare.outputs.matches) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: minimax-g2-models
+          run-id: 52971216466
+          github-token: ${{ github.token }}
+          path: teacher_weights
+      - run: echo '3fbf80d44099463d70595983ec002ffef8e7c4d1c12fb02eff298a09374e01b1  teacher_weights/eval_deep.json' | sha256sum -c -
+      - uses: actions/download-artifact@v4
+        with:
+          name: minimax-g3-models
+          path: lab_out
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe lab/evaluation/tournament.dart -o /tmp/tournament
+      - run: /tmp/tournament minimax/g3 ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-match-${{ matrix.job }}
+          path: lab_matches/
+          if-no-files-found: error
+          retention-days: 14
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lab-match-*
+          path: lab_matches
+      - uses: actions/download-artifact@v4
+        with:
+          name: minimax-g3-models
+          path: lab_out
+      - run: python3 lab/evaluation/report.py minimax/g3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MM-G3-P7-report
+          path: |
+            lab-report.json
+            lab-report.md
+            lab-report.csv
+            champion.json
+          if-no-files-found: error
+          retention-days: 90

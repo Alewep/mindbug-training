@@ -4,9 +4,9 @@ import 'dart:io';
 class LabProtocol {
   final Map<String,dynamic> raw;
   LabProtocol._(this.raw);
-  factory LabProtocol.load(){
-    final j=jsonDecode(File('lab/protocol.json').readAsStringSync()) as Map<String,dynamic>;
-    if(j['version']!='lab-v2')throw StateError('Unknown protocol');
+  factory LabProtocol.load([String version='lab-v2']){
+    final j=jsonDecode(File(version=='lab-v3'?'lab/protocol-v3.json':'lab/protocol.json').readAsStringSync()) as Map<String,dynamic>;
+    if(j['version']!=version||!['lab-v2','lab-v3'].contains(version))throw StateError('Unknown protocol');
     return LabProtocol._(j);
   }
   Map<String,dynamic> get data=>Map<String,dynamic>.from(raw['data'] as Map);

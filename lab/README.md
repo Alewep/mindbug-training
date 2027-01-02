@@ -13,6 +13,10 @@
 | ISMCTS | G1/P2 | UCT-MLP-S/L-G1-P2 | H |
 | ISMCTS | [G2/P5](generations/ismcts/g2.json) | UCT/PUCT-ERPV-G2-P5 | [UCT-MLP-L-G1-P2](generations/champions/ismcts/g1.json) |
 
+## G3 — P7
+
+[Protocole lab-v3](protocol-v3.json) · 100 000 parties par famille (200 × 500), recherche P7 sans temps, 600 simulations ISMCTS, deux mondes Minimax, pas de Q. Teachers : [MINIMAX-MLP-L-G2-P5](generations/champions/minimax/g2.json) et [PUCT-ERPV-G2-P5](generations/champions/ismcts/g2.json). Les cibles Policy G3 sont les visites racine PUCT normalisées, avec partage des visites entre actions équivalentes. Les candidats G3 sont comparés à leur teacher à P7. Les protocoles G2 restent inchangés.
+
 ## Protocole lab-v2
 
 | Données | Génération | Évaluation |
@@ -33,6 +37,6 @@ Tournoi intra-famille à profondeur égale, avec sièges inversés et parties co
 
 Config → smoke 60 parties → dataset 100k → entraînement → tournoi → rapport + champion. Pour ERPV : parité PyTorch/Dart avant tournoi.
 
-Les workflows G2 sont déclenchables volontairement via `lab/launch/minimax.json` ou `lab/launch/ismcts.json` sur la branche expérimentale. G3 nécessite une configuration et un workflow de lancement adaptés ; ne pas réutiliser un ancien run comme s'il satisfaisait lab-v2.
+Les workflows G2 sont déclenchables volontairement via `lab/launch/minimax.json` ou `lab/launch/ismcts.json` sur la branche expérimentale. G3 utilise lab/launch/minimax-g3.json et lab/launch/ismcts-g3.json ; les runs historiques restent distincts.
 
 `generations/` configurations et champions · `encoding/`, `networks/`, `search/` modules · `dataset/`, `training/`, `evaluation/` pipeline · `results/` rapports et archives.

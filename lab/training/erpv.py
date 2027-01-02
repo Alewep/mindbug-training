@@ -16,7 +16,8 @@ args=ap.parse_args()
 torch.set_num_threads(2)
 torch.manual_seed(42)
 random.seed(42)
-protocol=json.loads(Path('lab/protocol.json').read_text())
+import os
+protocol=json.loads(Path('lab/protocol-v3.json' if os.environ.get('LAB_PROTOCOL')=='lab-v3' else 'lab/protocol.json').read_text())
 cfg=protocol['data']; search=protocol['generation']
 root=Path(args.data)
 out=Path(args.out);out.mkdir(exist_ok=True,parents=True)

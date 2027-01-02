@@ -1,0 +1,30 @@
+{
+  "family": "minimax",
+  "generation": 2,
+  "agent": "MINIMAX-MLP-L-G2-P5",
+  "algorithm": "MINIMAX",
+  "architecture": "MLP-L",
+  "training_depth": 5,
+  "weights": "eval_deep.json",
+  "sha256": "3fbf80d44099463d70595983ec002ffef8e7c4d1c12fb02eff298a09374e01b1",
+  "artifact": {
+    "run_id": "52971216466",
+    "name": "minimax-g2-models"
+  },
+  "selection": {
+    "protocol": "lab-v2",
+    "depth": 5,
+    "millis": null,
+    "complete": true,
+    "mean_score": 0.5025,
+    "scores": {
+      "MINIMAX-MLP-S-G2-P5": 0.4975,
+      "MINIMAX-MLP-L-G2-P5": 0.5025
+    },
+    "tied": [
+      "MINIMAX-MLP-L-G2-P5"
+    ],
+    "run_id": "52971216466",
+    "commit": "6436cd83ea046c20a601571718f8f3a7191f4b81"
+  }
+}

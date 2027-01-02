@@ -1,8 +1,10 @@
 """Merge complete deterministic MLP shards; reject protocol or teacher drift."""
-import collections,json,hashlib
+import collections,json,hashlib,sys
+sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parents[1]))
+from generation import generation,protocol_for,teacher_path
 from pathlib import Path
-p=json.loads(Path("lab/protocol.json").read_text())
-g=json.loads(Path("lab/generations/minimax/g2.json").read_text())
+g=generation(sys.argv[1] if len(sys.argv)>1 else "minimax/g2")
+p=protocol_for(g)
 cfg=p["data"];n=cfg["games"];per=cfg["games_per_shard"]
 parts=sorted([(json.loads(x.read_text()),x.parent) for x in Path("mlp_data").rglob("dataset.json")],key=lambda t:t[0]["shard"])
 assert [m["shard"] for m,_ in parts]==list(range(cfg["shards"]))
@@ -30,5 +32,5 @@ with (out/"positions.jsonl").open("w") as dest:
         rows+=m["positions"];capped+=m["games_capped"];seconds+=m["seconds"]
 assert sum(splits.values())==n and sum(wins)==n and search["below_target"]==0 and search["fallback"]==0
 meta={k:base[k] for k in fixed}
-meta.update(games_requested=n,games_finished=n,games_capped=capped,games_attempted=n+capped,positions=rows,split_games=dict(splits),wins=wins,seconds=seconds,search=dict(search),teacher_sha256=hashlib.sha256(Path(g["teacher"]["weights"]).read_bytes()).hexdigest())
+meta.update(games_requested=n,games_finished=n,games_capped=capped,games_attempted=n+capped,positions=rows,split_games=dict(splits),wins=wins,seconds=seconds,search=dict(search),teacher_sha256=hashlib.sha256(Path(teacher_path(g)).read_bytes()).hexdigest())
 (out/"dataset.json").write_text(json.dumps(meta,indent=2))

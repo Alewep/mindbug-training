@@ -2,12 +2,12 @@
 import json, math, sys, statistics, csv, os
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from generation import generation
+from generation import generation,protocol_for
 from collections import Counter, defaultdict
 from pathlib import Path
-protocol=json.loads(Path("lab/protocol.json").read_text())
-ev=protocol["evaluation"]
 config=generation(sys.argv[1])
+protocol=protocol_for(config)
+ev=protocol["evaluation"]
 matches=[tuple(x) for x in config["required_matches"]]
 modes=list(ev["modes"])
 shards=ev["pairs_per_match"]//ev["pairs_per_shard"]

@@ -1,17 +1,17 @@
 """Validate fixed data and construct the generation/tournament job matrices."""
 import json, os, subprocess, sys
-from generation import generation
+from generation import generation,protocol_for
 from pathlib import Path
 base=Path("lab")
-p=json.loads((base/"protocol.json").read_text())
+g=generation(sys.argv[1])
+p=protocol_for(g)
 
 d=p["data"];e=p["evaluation"]
-assert p["version"]=="lab-v2"
+assert p["version"] in ("lab-v2","lab-v3")
 assert d["games"]==d["shards"]*d["games_per_shard"]
 assert e["pairs_per_match"]%e["pairs_per_shard"]==0
 for path,sha in d["blobs"].items():
     assert subprocess.check_output(["git","hash-object",path],text=True).strip()==sha, f"Data drift: {path}"
-g=generation(sys.argv[1])
 assert g["protocol"]==p["version"] and g["parent"] is not None
 assert g["backend"] in ("erpv","mlp")
 assert p["generation"]["millis"] is None and all(m["millis"] is None for m in e["modes"].values())

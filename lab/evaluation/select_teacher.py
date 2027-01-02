@@ -25,8 +25,8 @@ def select(config,protocol,rows):
     winner=ranked[0]
     tied=[a for a in ranked if scores[a]==scores[winner]]
     if config["backend"]=="erpv":
-        weights=Path("erpv_result/erpv-net.json");architecture="ERPV";algorithm=winner.split("-")[0];artifact="erpv-g2-model"
+        weights=Path("erpv_result/erpv-net.json");architecture="ERPV";algorithm=winner.split("-")[0];artifact=f"erpv-g{config['generation']}-model"
     else:
         architecture="MLP-S" if "-MLP-S-" in winner else "MLP-L";algorithm="MINIMAX"
-        weights=Path("lab_out")/("eval_small.json" if architecture=="MLP-S" else "eval_deep.json");artifact="minimax-g2-models"
+        weights=Path("lab_out")/("eval_small.json" if architecture=="MLP-S" else "eval_deep.json");artifact=f"minimax-g{config['generation']}-models"
     return dict(family=config["family"],generation=config["generation"],agent=winner,algorithm=algorithm,architecture=architecture,training_depth=depth,weights=weights.name,sha256=hashlib.sha256(weights.read_bytes()).hexdigest(),artifact=dict(run_id=os.environ.get("GITHUB_RUN_ID"),name=artifact),selection=dict(protocol=protocol["version"],depth=depth,millis=None,complete=True,mean_score=scores[winner],scores=scores,tied=tied,run_id=os.environ.get("GITHUB_RUN_ID"),commit=os.environ.get("GITHUB_SHA")))

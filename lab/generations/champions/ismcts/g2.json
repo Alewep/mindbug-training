@@ -1,0 +1,30 @@
+{
+  "family": "ismcts",
+  "generation": 2,
+  "agent": "PUCT-ERPV-G2-P5",
+  "algorithm": "PUCT",
+  "architecture": "ERPV",
+  "training_depth": 5,
+  "weights": "erpv-net.json",
+  "sha256": "804457ad9a58e668cf5e825d6c7ead0162a963d93ee9d739a73bc8a39eb1dd91",
+  "artifact": {
+    "run_id": "52971216364",
+    "name": "erpv-g2-model"
+  },
+  "selection": {
+    "protocol": "lab-v2",
+    "depth": 5,
+    "millis": null,
+    "complete": true,
+    "mean_score": 0.605,
+    "scores": {
+      "UCT-ERPV-G2-P5": 0.395,
+      "PUCT-ERPV-G2-P5": 0.605
+    },
+    "tied": [
+      "PUCT-ERPV-G2-P5"
+    ],
+    "run_id": "52971216364",
+    "commit": "6436cd83ea046c20a601571718f8f3a7191f4b81"
+  }
+}

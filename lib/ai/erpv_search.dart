@@ -11,7 +11,7 @@ class _ErpvNode{
   _ErpvNode(this.priors);
 }
 /// Root-sampled information-set PUCT. No extra worlds for prior calculation.
-({SearchResult result,int iterations,int depthSum}) erpvPuct(GameObservation obs,int player,ErpvNet model,{required int seed,int depth=25,int? millis,int cap=600,double cpuct=1.35,bool guided=true}){
+({SearchResult result,int iterations,int depthSum}) erpvPuct(GameObservation obs,int player,ErpvNet model,{required int seed,int depth=25,int? millis,int cap=600,double cpuct=1.35,bool guided=true,void Function(List<double>)? onRootVisits}){
   final random=Random(seed),watch=Stopwatch()..start(),roots=obs.legal;
   if(roots.isEmpty)throw StateError('Empty root');
   final tree=<String,_ErpvNode>{};
@@ -61,6 +61,11 @@ class _ErpvNode{
   for(final m in roots){
     final a=root?.arms[rootKeys[m]];
     if(a!=null&&a.visits>0&&a.visits>count){count=a.visits;best=m;value=a.total/a.visits;}
+  }
+  if(onRootVisits!=null){
+    final multiplicity=<String,int>{};
+    for(final m in roots){final k=rootKeys[m];if(k!=null)multiplicity.update(k,(v)=>v+1,ifAbsent:()=>1);}
+    onRootVisits([for(final m in roots)(root?.arms[rootKeys[m]]?.visits??0)/(multiplicity[rootKeys[m]]??1)]);
   }
   return (result:SearchResult(best,value,nodes,maxDepth,'ERPV PUCT'),iterations:iterations,depthSum:depthSum);
 }

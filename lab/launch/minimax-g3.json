@@ -1,0 +1,7 @@
+{
+  "generation": "minimax/g3",
+  "protocol": "lab-v3",
+  "depth": 7,
+  "search_time_limit": null,
+  "games": 100000
+}

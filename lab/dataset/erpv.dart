@@ -6,11 +6,13 @@ import '../../lib/engine/game_engine.dart';
 import '../../lib/ai/neural_model.dart';
 import '../../lib/ai/search.dart';
 import '../../lib/ai/erpv_features.dart';
+import '../../lib/ai/erpv_model.dart';
+import '../../lib/ai/erpv_search.dart';
 
 import '../protocol.dart';
 import '../generation.dart';
 Future<void> generate(List<String> args,{required GenerationConfig config})async{
-  final protocol=LabProtocol.load(),cfg=protocol.data,search=protocol.generation;
+  final protocol=LabProtocol.load(config.raw['protocol'] as String),cfg=protocol.data,search=protocol.generation;
   final shards=cfg['shards'] as int,gamesPerShard=cfg['games_per_shard'] as int,iterations=search['iterations'] as int,depth=search['depth'] as int;
   final total=cfg['games'] as int,smokeGames=cfg['smoke_games'] as int;
   final shard=int.parse(args[0]),smoke=args.contains('smoke');
@@ -20,10 +22,12 @@ Future<void> generate(List<String> args,{required GenerationConfig config})async
     [File('data/rotations/online_capture.json').readAsStringSync()],revision:cfg['revision'] as int);
   final rotation=data.rotations[cfg['rotation']]!;
   final teacher=config.raw['teacher'] as Map;
-  if(teacher['family']!='ismcts'||teacher['algorithm']!='UCT'||search['millis']!=null)throw StateError('Unsupported teacher or timed search');
-  final model=NeuralModel(jsonDecode(File(teacher['weights'] as String).readAsStringSync()) as Map<String,dynamic>);
+  if(teacher['family']!='ismcts'||!['UCT','PUCT'].contains(teacher['algorithm'])||search['millis']!=null)throw StateError('Unsupported teacher or timed search');
+  final weights=jsonDecode(File(config.teacherPath).readAsStringSync()) as Map<String,dynamic>;
+  final model=teacher['architecture']=='ERPV'?null:NeuralModel(weights);
+  final net=teacher['architecture']=='ERPV'?ErpvNet(weights):null;
   final probe=Game.start(data,rotation,seed:3,trainingSubset:true);
-  if(!model.compatibleGame(probe)||probe.pool.length!=cfg['card_types']||rotation.total!=cfg['copies'])throw StateError('Incompatible teacher/pool');
+  if(!(net?.compatibleGame(probe)??model!.compatibleGame(probe))||probe.pool.length!=cfg['card_types']||rotation.total!=cfg['copies'])throw StateError('Incompatible teacher/pool');
   final p=probe.actor,swapped=probe.clone(),hidden=swapped.sides[1-p].hand,deck=swapped.sides[p].deck;
   final x=hidden.first;hidden[0]=deck.first;deck[0]=x;
   if(jsonEncode(erpvEncode(probe,p).data)!=jsonEncode(erpvEncode(swapped,p).data))throw StateError('Hidden information leak');
@@ -51,7 +55,8 @@ Future<void> generate(List<String> args,{required GenerationConfig config})async
         else{
           final obs=GameObservation.fromGame(g,p);
           if(obs.legal.length!=legal.length||List.generate(legal.length,(i)=>obs.legal[i]==legal[i]).any((x)=>!x))throw StateError('Observation legal order mismatch');
-          final a=leafIsmcts(SearchRequest.hidden(obs,player:p,depth:depth,millis:null,seed:teacherRng.nextInt(1<<30),model:model,quiescence:search['quiescence'] as bool),maxIterations:iterations,onRootVisits:(v){visits=v;});
+          final teacherSeed=teacherRng.nextInt(1<<30);
+          final a=teacher['algorithm']=='PUCT'?erpvPuct(obs,p,net!,seed:teacherSeed,depth:depth,millis:null,cap:iterations,cpuct:(protocol.search['puct_c'] as num).toDouble(),onRootVisits:(v){visits=v;}):leafIsmcts(SearchRequest.hidden(obs,player:p,depth:depth,millis:null,seed:teacherSeed,model:model,quiescence:search['quiescence'] as bool),maxIterations:iterations,leafScore:net?.score,onRootVisits:(v){visits=v;});
           if(a.iterations!=iterations||!legal.contains(a.result.move)||visits.length!=legal.length||visits.any((v)=>!v.isFinite||v<0)||visits.fold<double>(0,(s,v)=>s+v)<=0)throw StateError('Invalid teacher search');
           searches++;iterationSum+=a.iterations;
           if(rng.nextDouble()<(cfg['exploration'] as num)){explored++;move=legal[rng.nextInt(legal.length)];}else{move=a.result.move;}

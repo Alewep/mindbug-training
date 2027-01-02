@@ -15,7 +15,7 @@ import '../generation.dart';
 void main(List<String> args){
   final config=GenerationConfig.load(args.first),matches=config.matches;
   if(!['erpv','mlp'].contains(config.backend))throw StateError('Unsupported tournament backend');
-  final protocol=LabProtocol.load(),cfg=protocol.data,ev=protocol.evaluation;
+  final protocol=LabProtocol.load(config.raw['protocol'] as String),cfg=protocol.data,ev=protocol.evaluation;
   final modes=(ev['modes'] as Map).keys.cast<String>().toList();
   final smoke=args.contains('smoke'),job=int.parse(args[1]);
   final pairCount=ev['pairs_per_match'] as int,perShard=ev['pairs_per_shard'] as int;
@@ -30,9 +30,10 @@ void main(List<String> args){
   final rotation=data.rotations[cfg['rotation']]!;
   final teacher=config.raw['teacher'] as Map, previous=teacher['agent'] as String;
   NeuralModel loadMlp(String path)=>NeuralModel(jsonDecode(File(path).readAsStringSync()) as Map<String,dynamic>);
-  final old=loadMlp(teacher['weights'] as String);
+  final old=teacher['architecture']=='ERPV'?null:loadMlp(config.teacherPath);
+  final oldNet=teacher['architecture']=='ERPV'?ErpvNet(jsonDecode(File(config.teacherPath).readAsStringSync()) as Map<String,dynamic>):null;
   final ErpvNet? next=config.backend=='erpv'?ErpvNet(jsonDecode(File('erpv_result/erpv-net.json').readAsStringSync()) as Map<String,dynamic>):null;
-  final models=<String,NeuralModel>{previous:old};
+  final models=<String,NeuralModel>{if(old!=null)previous:old};
   if(config.backend=='mlp'){
     for(final id in config.raw['candidates'] as List){
       final name=(id as String).contains('-MLP-S-')?'small':'deep';
@@ -40,7 +41,7 @@ void main(List<String> args){
     }
   }
   final probe=Game.start(data,rotation,seed:1,trainingSubset:true);
-  if(!models.values.every((m)=>m.compatibleGame(probe))||(next!=null&&!next.compatibleGame(probe)))throw StateError('Incompatible model');
+  if(!models.values.every((m)=>m.compatibleGame(probe))||(next!=null&&!next.compatibleGame(probe))||(oldNet!=null&&!oldNet.compatibleGame(probe)))throw StateError('Incompatible model');
   final rows=<Map<String,dynamic>>[];
   final watch=Stopwatch()..start();
   for(int i=0;i<(smoke?2:perShard);i++){
@@ -64,8 +65,8 @@ void main(List<String> args){
             if(r.depth!=depth)throw StateError('Fixed minimax depth not reached');
           }else{
             final result=agent.startsWith('UCT-')
-              ?leafIsmcts(SearchRequest.hidden(obs,player:p,depth:depth,millis:null,seed:choiceSeed,model:agent==previous?old:null,quiescence:ev['quiescence'] as bool),maxIterations:cap,leafScore:agent==previous?null:next!.score)
-              :erpvPuct(obs,p,next!,seed:choiceSeed,depth:depth,millis:null,cap:cap,cpuct:(protocol.search['puct_c'] as num).toDouble(),guided:!agent.startsWith('PUCT-UNIFORM-'));
+              ?leafIsmcts(SearchRequest.hidden(obs,player:p,depth:depth,millis:null,seed:choiceSeed,model:agent==previous?old:null,quiescence:ev['quiescence'] as bool),maxIterations:cap,leafScore:agent==previous?oldNet?.score:next!.score)
+              :erpvPuct(obs,p,agent==previous?oldNet!:next!,seed:choiceSeed,depth:depth,millis:null,cap:cap,cpuct:(protocol.search['puct_c'] as num).toDouble(),guided:!agent.startsWith('PUCT-UNIFORM-'));
             r=result.result;iterations=result.iterations;depthSum=result.depthSum;
             if(iterations!=cap)throw StateError('Fixed iteration budget not reached');
           }

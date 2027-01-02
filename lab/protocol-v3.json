@@ -1,0 +1,52 @@
+{
+  "version": "lab-v3",
+  "data": {
+    "revision": 4,
+    "rotation": "online_capture",
+    "card_types": 32,
+    "copies": 46,
+    "games": 100000,
+    "shards": 200,
+    "games_per_shard": 500,
+    "smoke_games": 60,
+    "max_positions_per_game": 16,
+    "max_decisions": 500,
+    "seed": 20261227,
+    "shard_seed_stride": 10000,
+    "smoke_seed_offset": 10000000,
+    "exploration": 0.15,
+    "split": "whole-game-id-2/3-5/6",
+    "training_subset": true,
+    "blobs": {
+      "data/cards/catalog.json": "5827aa6fa60b125cd006fd47cc7ad2c4112dc269",
+      "data/rotations/online_capture.json": "0076da13c15be79488dcb7c65d8b00004b8e419d"
+    }
+  },
+  "generation": {
+    "depth": 7,
+    "millis": null,
+    "iterations": 600,
+    "quiescence": false,
+    "worlds": 2
+  },
+  "evaluation": {
+    "pairs_per_match": 200,
+    "pairs_per_shard": 25,
+    "seed": 1880000000,
+    "seed_stride": 7919,
+    "smoke_seed_offset": 10000000,
+    "modes": {
+      "depth7": {
+        "depth": 7,
+        "millis": null,
+        "iterations": 600
+      }
+    },
+    "quiescence": false
+  },
+  "search": {
+    "uct_c": 1.35,
+    "puct_c": 1.35,
+    "root_worlds_per_iteration": 1
+  }
+}

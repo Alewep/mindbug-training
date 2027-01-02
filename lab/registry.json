@@ -5,7 +5,9 @@
     "generations/minimax/g1.json",
     "generations/minimax/g2.json",
     "generations/ismcts/g1.json",
-    "generations/ismcts/g2.json"
+    "generations/ismcts/g2.json",
+    "generations/minimax/g3.json",
+    "generations/ismcts/g3.json"
   ],
   "studies": [
     {

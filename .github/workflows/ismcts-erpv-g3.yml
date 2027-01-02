@@ -1,0 +1,172 @@
+name: IA - ISMCTS G3 P7 (sans limite de temps)
+on:
+  push:
+    branches: [ismcts-point-policy-g3]
+    paths: ['lab/launch/ismcts-g3.json']
+  workflow_dispatch:
+concurrency:
+  group: lab-is-g3-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.config.outputs.shards }}
+      matches: ${{ steps.config.outputs.matches }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: config
+        run: python3 lab/prepare.py ismcts/g3
+  smoke:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: erpv-g2-model
+          run-id: 52971216364
+          github-token: ${{ github.token }}
+          path: teacher_weights
+      - run: echo '804457ad9a58e668cf5e825d6c7ead0162a963d93ee9d739a73bc8a39eb1dd91  teacher_weights/erpv-net.json' | sha256sum -c -
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe lab/dataset/generate.dart -o /tmp/generate
+      - run: dart compile exe lab/training/parity.dart -o /tmp/parity
+      - run: /tmp/generate ismcts/g3 0 smoke && gzip erpv_data/*.jsonl
+      - run: python3 -m pip install numpy
+      - run: python3 -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python3 lab/training/train.py ismcts/g3 --smoke
+      - run: /tmp/parity
+      - run: dart compile exe lab/evaluation/tournament.dart -o /tmp/tournament
+      - run: |
+          /tmp/tournament ismcts/g3 0 smoke
+          /tmp/tournament ismcts/g3 8 smoke
+          /tmp/tournament ismcts/g3 16 smoke
+          /tmp/tournament ismcts/g3 24 smoke
+          /tmp/tournament ismcts/g3 32 smoke
+  generate:
+    needs: [prepare, smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(needs.prepare.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: erpv-g2-model
+          run-id: 52971216364
+          github-token: ${{ github.token }}
+          path: teacher_weights
+      - run: echo '804457ad9a58e668cf5e825d6c7ead0162a963d93ee9d739a73bc8a39eb1dd91  teacher_weights/erpv-net.json' | sha256sum -c -
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe lab/dataset/generate.dart -o /tmp/generate
+      - run: /tmp/generate ismcts/g3 ${{ matrix.shard }}
+      - run: gzip erpv_data/*.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: erpv-shard-${{ matrix.shard }}
+          path: erpv_data/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+  train:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: erpv-shard-*
+          path: erpv_data
+      - run: python3 -m pip install numpy
+      - run: python3 -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python3 lab/training/train.py ismcts/g3
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe lab/training/parity.dart -o /tmp/parity
+      - run: /tmp/parity
+      - uses: actions/upload-artifact@v4
+        with:
+          name: erpv-g3-model
+          path: erpv_result/
+          if-no-files-found: error
+          retention-days: 90
+  compare:
+    needs: [prepare, train]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJSON(needs.prepare.outputs.matches) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: erpv-g2-model
+          run-id: 52971216364
+          github-token: ${{ github.token }}
+          path: teacher_weights
+      - run: echo '804457ad9a58e668cf5e825d6c7ead0162a963d93ee9d739a73bc8a39eb1dd91  teacher_weights/erpv-net.json' | sha256sum -c -
+      - uses: actions/download-artifact@v4
+        with:
+          name: erpv-g3-model
+          path: erpv_result
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: dart compile exe lab/evaluation/tournament.dart -o /tmp/tournament
+      - run: /tmp/tournament ismcts/g3 ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-match-${{ matrix.job }}
+          path: lab_matches/
+          if-no-files-found: error
+          retention-days: 14
+  report:
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lab-match-*
+          path: lab_matches
+      - uses: actions/download-artifact@v4
+        with:
+          name: erpv-g3-model
+          path: erpv_result
+      - run: python3 lab/evaluation/report.py ismcts/g3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IS-G3-vs-IS-G2-report
+          path: |
+            lab-report.json
+            lab-report.md
+            lab-report.csv
+            champion.json
+          if-no-files-found: error
+          retention-days: 90

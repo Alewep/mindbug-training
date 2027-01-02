@@ -1,5 +1,6 @@
 """Check migration invariants without running training or changing the repository."""
 import json,re,subprocess
+from generation import protocol_for
 from pathlib import Path
 assert not Path("tool").exists(), "old tool tree still present"
 base=Path("lab")
@@ -11,6 +12,7 @@ for rel in registry["generations"]:
     if cfg["parent"]:
         assert (base/"generations"/(cfg["parent"]+".json")).is_file()
     if cfg["backend"] in ("erpv","mlp"):
+        protocol=protocol_for(cfg)
         assert cfg["protocol"]==protocol["version"]
         assert cfg["required_matches"]
         assert Path(cfg["workflow"]).is_file()

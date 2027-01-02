@@ -10,7 +10,7 @@ import '../../lib/ai/neural_features.dart';
 import '../protocol.dart';
 import '../generation.dart';
 Future<void> generate(List<String> args,{required GenerationConfig config})async{
-  final protocol=LabProtocol.load(),cfg=protocol.data,settings=protocol.generation;
+  final protocol=LabProtocol.load(config.raw['protocol'] as String),cfg=protocol.data,settings=protocol.generation;
   final shards=cfg['shards'] as int,gamesPerShard=cfg['games_per_shard'] as int,total=cfg['games'] as int,depth=settings['depth'] as int;
   final teacherConfig=config.raw['teacher'] as Map;
   if(teacherConfig['family']!='minimax'||teacherConfig['algorithm']!='MINIMAX'||settings['millis']!=null)throw StateError('Unsupported teacher or timed search');
@@ -20,7 +20,7 @@ Future<void> generate(List<String> args,{required GenerationConfig config})async
   final data=GameData.fromParts(File('data/cards/catalog.json').readAsStringSync(),
     [File('data/rotations/online_capture.json').readAsStringSync()],revision:4);
   final rotation=data.rotations['online_capture']!;
-  final teacher=NeuralModel(jsonDecode(File(teacherConfig['weights'] as String).readAsStringSync()) as Map<String,dynamic>);
+  final teacher=NeuralModel(jsonDecode(File(config.teacherPath).readAsStringSync()) as Map<String,dynamic>);
   final probe=Game.start(data,rotation,seed:3,trainingSubset:true);
   if(!teacher.compatibleGame(probe)||data.cards.length!=32||rotation.total!=46||
       !data.cards.values.every(Game.supports))throw StateError('Incompatible teacher or pool');
